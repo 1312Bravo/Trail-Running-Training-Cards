@@ -1,4 +1,5 @@
 import { CARD_TYPES, type CardType } from "../types";
+import { validDay } from "./dates";
 
 export interface Placement {
   id: string;
@@ -10,11 +11,6 @@ export interface Placement {
 }
 
 export const STORAGE_KEY = "run-companion-deck.plan.v1";
-export const DRAFTS_STORAGE_KEY = "run-companion-deck.plan-drafts.v1";
-export const SCHEDULES_STORAGE_KEY = "run-companion-deck.plan-schedules.v1";
-export type SavedPathway = Record<CardType, string | null>;
-export type PlanDrafts = Record<string, SavedPathway>;
-export type BlockLevel = Exclude<CardType, "session">;
 export interface BlockSchedule {
   cardId: string;
   start: string;
@@ -23,30 +19,9 @@ export interface BlockSchedule {
   duration: number | null;
   customEnd: boolean;
 }
-export type PlanSchedules = Record<string, Partial<Record<BlockLevel, BlockSchedule>>>;
 export const LEVEL_NAMES: Record<CardType, string> = {
   macro: "Macro phase", mezzo: "Mezzo block", micro: "Micro week", session: "Session",
 };
-
-// Calendar dates stay in local time; UTC conversion can shift a day on some devices.
-export function dateKey(date: Date): string {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-}
-
-export function parseDay(day: string): Date {
-  const [year, month, date] = day.split("-").map(Number);
-  return new Date(year, month - 1, date, 12);
-}
-
-export function validDay(value: unknown): value is string {
-  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && dateKey(parseDay(value)) === value;
-}
-
-export function addDays(day: string, count: number): string {
-  const date = parseDay(day);
-  date.setDate(date.getDate() + count);
-  return dateKey(date);
-}
 
 export function covers(entry: Placement, day: string): boolean {
   return entry.start <= day && day <= entry.end;
@@ -90,40 +65,4 @@ export function decodePlan(raw: string | null): Placement[] {
   });
   if (new Set(entries.map((item) => item.id)).size !== entries.length || entries.some((item) => placementError(item, entries))) throw new Error("Invalid plan structure.");
   return entries;
-}
-
-export function decodeDrafts(raw: string | null): PlanDrafts {
-  if (!raw) return {};
-  const saved: unknown = JSON.parse(raw);
-  if (!saved || typeof saved !== "object" || !("version" in saved) || saved.version !== 1 || !("drafts" in saved) || !saved.drafts || typeof saved.drafts !== "object" || Array.isArray(saved.drafts)) throw new Error("Unsupported plan selections.");
-  const drafts: PlanDrafts = {};
-  for (const [day, value] of Object.entries(saved.drafts)) {
-    if (!validDay(day) || !value || typeof value !== "object" || Array.isArray(value)) throw new Error("Invalid plan selection.");
-    const pathway = value as Partial<SavedPathway>;
-    drafts[day] = Object.fromEntries(CARD_TYPES.map((type) => {
-      const cardId = pathway[type] ?? null;
-      if (cardId !== null && typeof cardId !== "string") throw new Error("Invalid plan selection.");
-      return [type, cardId];
-    })) as SavedPathway;
-  }
-  return drafts;
-}
-
-export function decodeSchedules(raw: string | null): PlanSchedules {
-  if (!raw) return {};
-  const saved: unknown = JSON.parse(raw);
-  if (!saved || typeof saved !== "object" || !("version" in saved) || saved.version !== 1 || !("schedules" in saved) || !saved.schedules || typeof saved.schedules !== "object" || Array.isArray(saved.schedules)) throw new Error("Unsupported block schedules.");
-  const schedules: PlanSchedules = {};
-  for (const [day, value] of Object.entries(saved.schedules)) {
-    if (!validDay(day) || !value || typeof value !== "object" || Array.isArray(value)) throw new Error("Invalid block schedule.");
-    const daySchedules: Partial<Record<BlockLevel, BlockSchedule>> = {};
-    for (const level of ["macro", "mezzo", "micro"] as const) {
-      const item = (value as Partial<Record<BlockLevel, BlockSchedule>>)[level];
-      if (item === undefined) continue;
-      if (!item || typeof item.cardId !== "string" || !item.cardId || !validDay(item.start) || !validDay(item.end) || item.start > item.end || !["weeks", "days"].includes(item.unit) || !(item.duration === null || (typeof item.duration === "number" && Number.isInteger(item.duration) && item.duration > 0)) || typeof item.customEnd !== "boolean") throw new Error("Invalid block schedule.");
-      daySchedules[level] = item;
-    }
-    schedules[day] = daySchedules;
-  }
-  return schedules;
 }

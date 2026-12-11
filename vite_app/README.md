@@ -39,17 +39,33 @@ Run `py -m training_cards.scripts.cache.audit_pipeline` after hierarchy, weekly 
 
 ## My Plan
 
-Open My Plan after Build pathway. Use the shared Macro-to-Session selector above the calendar. Selecting a calendar day loads the cards planned for that day into the selector. Choose the next linked card, set its date or date range in the inline editor, and add it to the calendar. Multiple sessions can share a day.
+Open My Plan after Build pathway. Start with a macro card, choose its dates, and use the add actions to grow mezzo blocks, micro blocks, and sessions when needed. Multiple sessions can share a day.
 
-Calendar labels and displayed dates use English. Enter planning dates as YYYY-MM-DD.
+Overview shows plain titles, block types, and stars. Branch shows one chosen placement and its ancestors. Show whole plan clears branch focus and expands the overview. Full tree uses smaller versions of the shared card preview. Tree size scales the tree without changing the card layout.
 
-Selecting a day loads its planned cards into the shared pathway selector and filters the next choices through the library's existing relationships. Use Show all to browse other cards at that level. Year gives an overview of marked days, and Month shows card titles. Open card shows the existing card details.
+Choose a start date and either a duration or an end date. Macro and mezzo duration inputs use weeks; micro uses days; sessions use a single date. The date range summary always uses weeks and days. The calendar popup, dates, and controls use English regardless of the browser language. Save to plan commits the choice. Open card shows existing card details; Edit dates revises a saved placement.
 
-Date entry appears inline after choosing a card. Children must stay inside their parent dates, and periods at the same level cannot overlap. To adjust a saved range, select that step again and save the updated dates.
+Child dates must stay inside their parent, and blocks at the same level cannot overlap. Removing a card asks for confirmation and removes its child branch too. Missing library cards retain their dates.
 
-Plans save automatically in localStorage for this site's address, browser profile, and device. Local development addresses and the published site have separate plans. Clearing site data removes the saved plan. Saving failures appear beside the inline date form. Missing library cards retain their dates.
+The calendar uses the same placements as the tree. Selecting a day changes the highlighted day. Month shows card titles and Year shows marked days. Navigation arrows appear above and below the calendar.
 
-The iteration plan is in `PLAN.md`. Week view, repeated weeks, and moving whole blocks can be added after reviewing this first version.
+Plans save in localStorage for this site's address, browser profile, and device. Local development addresses and the published site have separate plans. Clearing site data removes the saved plan. Saving failures pause or report the change rather than silently discarding data. Changes from another browser tab update this view and close a stale editor.
+
+## Source ownership
+
+- `src/App.tsx`: app modes, library loading, shared filters and detail navigation.
+- `src/components.tsx` and `src/styles.css`: shared card previews, text actions, filters, pagination and base visual styles. Reuse these when adding another card surface.
+- `src/data.ts` and `src/discovery.ts`: card lookup, relationships and discovery rules.
+- `src/plan/MyPlan.tsx`: plan placements, browser persistence and editor coordination.
+- `src/plan/PlanCalendar.tsx` and `PlanCalendar.css`: month/year rendering and calendar navigation.
+- `src/plan/PlanTree.tsx` and `PlanTree.css`: tree views, branch focus, collapse, scale and actions.
+- `src/plan/BlockScheduleForm.tsx` and `BlockScheduleForm.css`: date selection and scheduling form validation.
+- `src/plan/DatePicker.tsx` and `DatePicker.css`: shared English calendar popup and keyboard navigation.
+- `src/plan/dates.ts`: English date labels, formatting, date-only arithmetic and duration summaries.
+- `src/plan/model.ts`: placement types, active storage key, decoding and hierarchy/range validation. Preserve the active storage format when changing UI code.
+- `src/plan/plan.css`: shared plan/editor layout and component stylesheet imports. Keep component rules in their owning file rather than adding overrides at the bottom.
+
+The current feature decisions and future planning work are in `PLAN.md`. Keep new app modes separate if they outgrow App.tsx; avoid moving unrelated card-library or Python code during a UI change.
 
 ## Publish updated cards
 

@@ -1,11 +1,7 @@
 import { useRef, useState, type KeyboardEvent } from "react";
-import { addDays, dateKey, parseDay, validDay } from "./model";
+import { addDays, dateKey, formatDate, formatFullDate, MONTH_NAMES, parseDay, validDay, WEEKDAY_NAMES } from "./dates";
 import "./DatePicker.css";
 
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-const shortDate = (day: string) => parseDay(day).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-const fullDate = (day: string) => parseDay(day).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 const monthKey = (date: Date) => dateKey(new Date(date.getFullYear(), date.getMonth(), 1, 12));
 
 // Own the popup and labels so browser or system language cannot change this control.
@@ -91,8 +87,8 @@ export function DatePicker({ id, label, value, min, max, disabled, onChange }: {
 
   return <>
     <button ref={triggerRef} id={id} type="button" className="date-picker-trigger" disabled={disabled}
-      aria-label={`${label}: ${validDay(value) ? fullDate(value) : "Choose date"}`} aria-haspopup="dialog" aria-expanded={open} aria-controls={`${id}-calendar`} onClick={show}>
-      <span>{validDay(value) ? shortDate(value) : "Choose date"}</span>
+      aria-label={`${label}: ${validDay(value) ? formatFullDate(value) : "Choose date"}`} aria-haspopup="dialog" aria-expanded={open} aria-controls={`${id}-calendar`} onClick={show}>
+      <span>{validDay(value) ? formatDate(value) : "Choose date"}</span>
       <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2" /><path d="M8 3v4M16 3v4M4 10h16" /></svg>
     </button>
     <dialog ref={dialogRef} id={`${id}-calendar`} className="date-picker-popup" lang="en" aria-labelledby={`${id}-calendar-heading`}
@@ -102,7 +98,7 @@ export function DatePicker({ id, label, value, min, max, disabled, onChange }: {
         <button type="button" aria-label="Previous month" disabled={!canPrevious} onClick={() => changeMonth(previousMonth)}>‹</button>
         <div className="date-picker-month-year">
           <select aria-label="Month" value={monthIndex} onChange={(event) => changeMonth(monthKey(new Date(year, Number(event.target.value), 1, 12)))}>
-            {MONTHS.map((name, index) => <option key={name} value={index} disabled={(!!min && monthKey(new Date(year, index, 1, 12)) < monthKey(parseDay(min))) || (!!max && monthKey(new Date(year, index, 1, 12)) > monthKey(parseDay(max)))}>{name}</option>)}
+            {MONTH_NAMES.map((name, index) => <option key={name} value={index} disabled={(!!min && monthKey(new Date(year, index, 1, 12)) < monthKey(parseDay(min))) || (!!max && monthKey(new Date(year, index, 1, 12)) > monthKey(parseDay(max)))}>{name}</option>)}
           </select>
           <select aria-label="Year" value={year} onChange={(event) => changeMonth(monthKey(new Date(Number(event.target.value), monthIndex, 1, 12)))}>
             {Array.from({ length: Math.max(0, maxYear - minYear + 1) }, (_, index) => minYear + index).map((item) => <option key={item} value={item}>{item}</option>)}
@@ -110,12 +106,12 @@ export function DatePicker({ id, label, value, min, max, disabled, onChange }: {
         </div>
         <button type="button" aria-label="Next month" disabled={!canNext} onClick={() => changeMonth(nextMonth)}>›</button>
       </div>
-      <div className="date-picker-weekdays" aria-hidden="true">{WEEKDAYS.map((day) => <abbr key={day} title={day}>{day.slice(0, 2)}</abbr>)}</div>
-      <div className="date-picker-days" role="group" aria-label={`${MONTHS[monthIndex]} ${year}`}>
+      <div className="date-picker-weekdays" aria-hidden="true">{WEEKDAY_NAMES.map((day) => <abbr key={day} title={day}>{day.slice(0, 2)}</abbr>)}</div>
+      <div className="date-picker-days" role="group" aria-label={`${MONTH_NAMES[monthIndex]} ${year}`}>
         {Array.from({ length: offset }, (_, index) => <span key={`blank-${index}`} />)}
         {Array.from({ length: count }, (_, index) => {
           const day = dateKey(new Date(year, monthIndex, index + 1, 12));
-          return <button key={day} type="button" data-day={day} tabIndex={day === focusedDay ? 0 : -1} disabled={!allowed(day)} aria-label={fullDate(day)} aria-pressed={day === value} aria-current={day === today ? "date" : undefined}
+          return <button key={day} type="button" data-day={day} tabIndex={day === focusedDay ? 0 : -1} disabled={!allowed(day)} aria-label={formatFullDate(day)} aria-pressed={day === value} aria-current={day === today ? "date" : undefined}
             onKeyDown={(event) => moveFocus(day, event)} onClick={() => choose(day)}>{index + 1}</button>;
         })}
       </div>

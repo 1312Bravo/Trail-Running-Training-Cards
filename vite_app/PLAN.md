@@ -30,6 +30,14 @@ Build a dated tree of training cards that can grow gradually. The calendar below
 - [x] Preview the tree on desktop and phone, including persistence and multiple siblings.
 - [x] Check a Macro with two Mezzo siblings, a Micro and session, branch collapse, parent-date protection and branch removal. Remove sample placements after checking.
 
+## Maintenance
+- [x] Separate calendar rendering/navigation from plan persistence and editing.
+- [x] Centralize English date helpers and date-only arithmetic in dates.ts.
+- [x] Split calendar, tree and schedule CSS and consolidate old overrides.
+- [x] Remove unused decoders from the retired per-day selector flow; preserve active placement storage.
+- [x] Index tree children once per render and count descendants only when confirming removal.
+- [x] Update the app README with current behavior and source ownership.
+
 ## Later
 - Refine the connected calendar and the relationship between selected dates and tree focus.
 - Consider the tree view in other tabs after the My Plan interaction settles.

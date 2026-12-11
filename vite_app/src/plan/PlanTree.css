@@ -1,0 +1,68 @@
+/* Tree views, branch actions and uniform preview scaling. */
+.plan-tree { margin: 0 auto 2rem; }
+.plan-tree-toolbar { margin-bottom: 1.25rem; text-align: center; }
+.plan-tree-toolbar h2 { margin: 0; font-size: 1.3rem; font-weight: 600; }
+.plan-tree-toolbar p { margin: .25rem 0 0; color: var(--muted-ink); font-size: .9rem; }
+.plan-tree .text-action { color: var(--ink); text-decoration-color: var(--card-gold); }
+.plan-tree .text-action:disabled { opacity: .45; cursor: default; }
+.plan-tree-empty { max-width: 700px; margin: 1.5rem auto; padding: 2rem 1rem; border: 1px dashed #c9cac4; border-radius: 12px; text-align: center; background: #fcfcfa; }
+.plan-tree-empty h3 { margin: 0; font-size: 1.12rem; font-weight: 600; }
+.plan-tree-empty p { max-width: 28rem; margin: .6rem auto 1rem; color: var(--muted-ink); }
+.plan-tree-scroll { display: flex; overflow-x: auto; padding: .5rem .5rem 1rem; }
+.plan-tree ul { list-style: none; padding: 0; margin: 0; }
+.plan-tree .plan-tree-roots { display: flex; flex: 0 0 auto; justify-content: center; width: max-content; min-width: 0; gap: 2rem; margin-inline: auto; }
+.plan-tree-branch { display: flex; align-items: center; flex-direction: column; position: relative; flex: 0 0 auto; }
+.plan-tree-node { width: 220px; position: relative; }
+.plan-tree-add-root { display: flex; justify-content: center; margin: .25rem auto .5rem; }
+.plan-tree-dates { text-align: center; color: var(--ink); font-size: .7rem; margin-bottom: .45rem; }
+.plan-tree-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; margin-top: .45rem; padding-top: .35rem; }
+.plan-tree-actions .text-action { font-size: .74rem; padding-left: 0; }
+.plan-tree-branch-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .7rem; margin-top: .4rem; }
+.plan-tree .plan-tree-children { display: flex; gap: 1rem; padding-top: 1.75rem; position: relative; }
+.plan-tree-children::before { content: ""; position: absolute; top: 0; left: 50%; height: .85rem; border-left: 1px solid #d3d4ce; }
+.plan-tree-children > .plan-tree-branch::before { content: ""; position: absolute; top: -.9rem; left: 50%; height: .9rem; border-left: 1px solid #d3d4ce; }
+.plan-tree-children > .plan-tree-branch::after { content: ""; position: absolute; top: -.9rem; left: -.5rem; right: -.5rem; border-top: 1px solid #d3d4ce; }
+.plan-tree-children > .plan-tree-branch:first-child::after { left: 50%; }
+.plan-tree-children > .plan-tree-branch:last-child::after { right: 50%; }
+.plan-tree-remove { margin-top: .5rem; padding: .5rem; background: var(--soft-surface); font-size: .8rem; }
+.plan-tree-remove p { margin: 0 0 .35rem; }
+.plan-tree-remove button + button { margin-left: .5rem; }
+@media (max-width: 760px) {
+  .plan-tree-actions .text-action, .plan-tree-branch-actions .text-action { min-height: 2rem; }
+}
+.plan-tree-view-controls { display: flex; justify-content: center; gap: 1.4rem; margin-bottom: .45rem; }
+.plan-tree-view-controls .text-action { min-height: 2.5rem; padding: .3rem 0; border-bottom: 1px solid transparent; text-decoration: none; }
+.plan-tree-view-controls .text-action[aria-pressed="true"] { border-bottom-color: var(--card-gold); }
+.plan-tree-view-hint { margin: .4rem auto 1.1rem; text-align: center; color: var(--muted-ink); font-size: .8rem; }
+.plan-tree-summary { display: grid; gap: .35rem; padding: .25rem 0 .45rem; text-align: center; }
+.plan-tree-summary-level { display: flex; align-items: center; justify-content: center; gap: .45rem; color: var(--muted-ink); font-size: .65rem; text-transform: uppercase; letter-spacing: .06em; }
+.plan-tree-summary-title { padding: .15rem 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: .92rem; line-height: 1.3; cursor: pointer; text-align: center; }
+.plan-tree-summary-title:hover { text-decoration: underline; text-decoration-color: var(--card-gold); text-underline-offset: .2rem; }
+.plan-tree-view-full .plan-tree-node { width: 216px; }
+.plan-tree-view-branch .plan-tree-node { width: 280.8px; }
+.plan-tree-preview-scale { width: 432px; zoom: .5; }
+.plan-tree-view-branch .plan-tree-preview-scale { zoom: .65; }
+.plan-tree-focus-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem 1rem; margin: .75rem auto 1rem; }
+.plan-tree-focus-picker { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .5rem; max-width: 500px; margin: 0; color: var(--muted-ink); font-size: .8rem; }
+.plan-tree-focus-picker select { min-width: 0; max-width: 100%; padding: .4rem 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; }
+@media (max-width: 760px) {
+  .plan-tree-view-controls { gap: 1rem; }
+  .plan-tree-view-hint { font-size: .75rem; }
+}
+.plan-tree-size { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .55rem; margin: .35rem auto .7rem; color: var(--muted-ink); font-size: .73rem; }
+.plan-tree-size > label { margin-right: .25rem; }
+.plan-tree-size-adjust { display: flex; align-items: center; gap: .2rem; }
+.plan-tree-size-step { display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0; border: 0; background: transparent; color: #62645f; font: inherit; font-size: 1.15rem; cursor: pointer; }
+.plan-tree-size-step:hover { color: var(--ink); }
+.plan-tree-size-step:disabled { opacity: .3; cursor: default; }
+.plan-tree-size input { appearance: none; -webkit-appearance: none; width: clamp(80px, 16vw, 130px); height: 2rem; margin: 0; background: transparent; cursor: pointer; }
+.plan-tree-size input::-webkit-slider-runnable-track { height: 1px; background: linear-gradient(to right, var(--card-gold) 0%, var(--card-gold) var(--tree-size-progress), #d5d6d0 var(--tree-size-progress), #d5d6d0 100%); }
+.plan-tree-size input::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 11px; height: 11px; margin-top: -5px; border: 1px solid var(--card-gold); border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(40 41 35 / 12%); }
+.plan-tree-size input::-moz-range-track { height: 1px; background: #d5d6d0; }
+.plan-tree-size input::-moz-range-progress { height: 1px; background: var(--card-gold); }
+.plan-tree-size input::-moz-range-thumb { width: 11px; height: 11px; border: 1px solid var(--card-gold); border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(40 41 35 / 12%); }
+.plan-tree-size input:hover::-webkit-slider-thumb { background: #faf7ed; }
+.plan-tree-size input:hover::-moz-range-thumb { background: #faf7ed; }
+.plan-tree-size :focus-visible { outline: 1px solid var(--card-gold); outline-offset: 3px; border-radius: 3px; }
+.plan-tree-size-value { min-width: 2.8rem; min-height: 2rem; padding: .2rem 0; border: 0; background: transparent; color: #73756f; font: inherit; font-variant-numeric: tabular-nums; cursor: pointer; }
+.plan-tree-size-value:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--card-gold); text-underline-offset: .2rem; }

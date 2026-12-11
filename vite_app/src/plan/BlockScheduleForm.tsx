@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { formatFieldValue } from "../data";
 import type { CardType, TrainingCard } from "../types";
-import { addDays, parseDay, validDay } from "./model";
+import { addDays, formatDate, formatDuration, validDay } from "./dates";
 import type { BlockSchedule } from "./model";
 import { DatePicker } from "./DatePicker";
 
@@ -14,17 +14,8 @@ function recommendedDuration(card: TrainingCard, level: CardType) {
   return { text, midpoint: Number.isFinite(midpoint) ? midpoint : "" };
 }
 
-function durationBreakdown(start: string, end: string) {
-  if (!validDay(start) || !validDay(end) || end < start) return "";
-  // Dates include both the first and last day. Rounding absorbs daylight-saving offsets.
-  const totalDays = Math.round((parseDay(end).getTime() - parseDay(start).getTime()) / 86400000) + 1;
-  const weeks = Math.floor(totalDays / 7);
-  const days = totalDays % 7;
-  return [weeks ? `${weeks} ${weeks === 1 ? "week" : "weeks"}` : "", days ? `${days} ${days === 1 ? "day" : "days"}` : ""].filter(Boolean).join(", ");
-}
-
 function displayDate(day: string) {
-  return validDay(day) ? parseDay(day).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "Choose an end date";
+  return validDay(day) ? formatDate(day) : "Choose an end date";
 }
 
 export function BlockScheduleForm({ card, level, defaultStart, saved, minDate, maxDate, disabled, onSave }: {
@@ -97,7 +88,7 @@ export function BlockScheduleForm({ card, level, defaultStart, saved, minDate, m
         <span>{validDay(start) ? displayDate(start) : "Choose a start date"}</span>
         {level !== "session" && <><span className="plan-schedule-range-separator">to</span><span>{displayDate(end)}</span></>}
       </div>
-      {valid && <small>{durationBreakdown(start, end)}</small>}
+      {valid && <small>{formatDuration(start, end)}</small>}
     </div>
     {(error || (validDay(end) && !withinParent)) && <p className="plan-error" role="alert">{error || "Keep this block within its parent dates."}</p>}
     <div className="preview-select-row plan-schedule-save">
