@@ -98,10 +98,10 @@ export const DETAIL_SECTION_ORDER = [
 
 export const MODE_INFO: Record<AppMode, { intro: string; bullets: string[] }> = {
   "My Plan": {
-    intro: "Place training cards on a calendar and explore choices for the selected day.",
+    intro: "Build your training plan one dated card at a time.",
     bullets: [
-      "Start with a macro phase, then add blocks, weeks, and sessions inside it.",
-      "Use year and month views to see your plan at different scales.",
+      "Start with a macro, then add mezzo blocks, micro blocks and sessions as you go.",
+      "Each card shows its dates. Expand a branch to add cards or edit its dates.",
       "Your plan saves in this browser on this device.",
     ],
   },

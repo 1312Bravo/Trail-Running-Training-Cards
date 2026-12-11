@@ -1,10 +1,12 @@
 import { useState, type FormEvent } from "react";
 import { formatFieldValue } from "../data";
-import type { TrainingCard } from "../types";
+import type { CardType, TrainingCard } from "../types";
 import { addDays, parseDay, validDay } from "./model";
-import type { BlockLevel, BlockSchedule } from "./model";
+import type { BlockSchedule } from "./model";
+import { DatePicker } from "./DatePicker";
 
-function recommendedDuration(card: TrainingCard, level: BlockLevel) {
+function recommendedDuration(card: TrainingCard, level: CardType) {
+  if (level === "session") return { text: "Single day", midpoint: 1 };
   const field = level === "micro" ? "recommended_duration_days" : "recommended_duration_weeks";
   const text = formatFieldValue(field, card[field]).replace(/(\d)\s*[-–]\s*(\d)/g, "$1–$2");
   const numbers = [...text.matchAll(/\d+(?:\.\d+)?/g)].map((match) => Number(match[0]));
@@ -12,26 +14,13 @@ function recommendedDuration(card: TrainingCard, level: BlockLevel) {
   return { text, midpoint: Number.isFinite(midpoint) ? midpoint : "" };
 }
 
-function calendarMonthAfter(date: Date) {
-  const next = new Date(date);
-  const originalDay = date.getDate();
-  next.setDate(1);
-  next.setMonth(next.getMonth() + 1);
-  next.setDate(Math.min(originalDay, new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate()));
-  return next;
-}
-
 function durationBreakdown(start: string, end: string) {
   if (!validDay(start) || !validDay(end) || end < start) return "";
-  let cursor = parseDay(start);
-  const endExclusive = parseDay(addDays(end, 1));
-  let months = 0;
-  while (calendarMonthAfter(cursor) <= endExclusive) {
-    cursor = calendarMonthAfter(cursor);
-    months += 1;
-  }
-  const remainingDays = Math.round((endExclusive.getTime() - cursor.getTime()) / 86400000);
-  return `${months}M : ${Math.floor(remainingDays / 7)}W : ${remainingDays % 7}D`;
+  // Dates include both the first and last day. Rounding absorbs daylight-saving offsets.
+  const totalDays = Math.round((parseDay(end).getTime() - parseDay(start).getTime()) / 86400000) + 1;
+  const weeks = Math.floor(totalDays / 7);
+  const days = totalDays % 7;
+  return [weeks ? `${weeks} ${weeks === 1 ? "week" : "weeks"}` : "", days ? `${days} ${days === 1 ? "day" : "days"}` : ""].filter(Boolean).join(", ");
 }
 
 function displayDate(day: string) {
@@ -40,7 +29,7 @@ function displayDate(day: string) {
 
 export function BlockScheduleForm({ card, level, defaultStart, saved, minDate, maxDate, disabled, onSave }: {
   card: TrainingCard;
-  level: BlockLevel;
+  level: CardType;
   defaultStart: string;
   saved?: BlockSchedule;
   minDate?: string;
@@ -48,7 +37,7 @@ export function BlockScheduleForm({ card, level, defaultStart, saved, minDate, m
   disabled: boolean;
   onSave: (schedule: BlockSchedule) => void;
 }) {
-  const unit = level === "micro" ? "days" : "weeks";
+  const unit = level === "micro" || level === "session" ? "days" : "weeks";
   const recommendation = recommendedDuration(card, level);
   const initial = saved?.cardId === card.id && saved.unit === unit ? saved : undefined;
   const [start, setStart] = useState(initial?.start ?? defaultStart);
@@ -57,7 +46,7 @@ export function BlockScheduleForm({ card, level, defaultStart, saved, minDate, m
   const [endDate, setEndDate] = useState(initial?.end ?? "");
   const [error, setError] = useState("");
   const durationValue = Number(duration);
-  const end = customEnd ? endDate : validDay(start) && Number.isInteger(durationValue) && durationValue > 0
+  const end = level === "session" ? start : customEnd ? endDate : validDay(start) && Number.isInteger(durationValue) && durationValue > 0
     ? addDays(start, durationValue * (unit === "weeks" ? 7 : 1) - 1)
     : "";
   const withinParent = (!minDate || start >= minDate) && (!maxDate || end <= maxDate);
@@ -77,25 +66,42 @@ export function BlockScheduleForm({ card, level, defaultStart, saved, minDate, m
   }
 
   return <form className="plan-schedule-form" onSubmit={submit}>
-    <div className="plan-schedule-heading">
-      <span>{level === "macro" ? "Macro phase" : level === "mezzo" ? "Mezzo block" : "Micro week"}</span>
-      <h3>Set dates and duration</h3>
-    </div>
-    <p className="plan-schedule-recommendation">{recommendation.text ? <>Recommended from this card: <strong>{recommendation.text}</strong></> : "This card has no recommended duration."}</p>
+    <header className="plan-schedule-heading">
+      <h3 className="plan-schedule-title">Dates</h3>
+      {recommendation.text && <p className="plan-schedule-recommendation">Recommended: {recommendation.text}</p>}
+    </header>
     <div className="plan-schedule-fields">
-      <label>From<input type="date" value={start} min={minDate} max={maxDate} onChange={(event) => { setStart(event.target.value); setError(""); }} required /></label>
-      {!customEnd ? <label>Duration in {unit}<input type="number" min="1" step="1" value={duration} onChange={(event) => { setDuration(event.target.value); setError(""); }} required /></label>
-        : <label>Custom end date<input type="date" value={endDate || end} min={start} max={maxDate} onChange={(event) => { setEndDate(event.target.value); setError(""); }} required /></label>}
+      <div className="plan-schedule-field">
+        <label htmlFor="plan-start">{level === "session" ? "On" : "From"}</label>
+        <DatePicker id="plan-start" label={level === "session" ? "On" : "From"} value={start} min={minDate} max={maxDate} disabled={disabled} onChange={(day) => { setStart(day); setError(""); }} />
+      </div>
+      {level !== "session" && <div className="plan-schedule-field">
+        <label htmlFor={customEnd ? "plan-end" : "plan-duration"}>{customEnd ? "Until" : "For"}</label>
+        {customEnd ? <DatePicker id="plan-end" label="Until" value={endDate || end} min={validDay(start) ? start : minDate} max={maxDate} disabled={disabled} onChange={(day) => { setEndDate(day); setError(""); }} />
+          : <div className="plan-schedule-duration">
+            <input id="plan-duration" aria-label={`Duration in ${unit}`} type="number" min="1" step="1" value={duration} onChange={(event) => { setDuration(event.target.value); setError(""); }} required />
+            <span>{unit}</span>
+          </div>}
+      </div>}
     </div>
-    <div className="plan-schedule-method" role="group" aria-label="Choose how to set the block end">
-      <button className="text-action" type="button" aria-pressed={!customEnd} onClick={() => { setCustomEnd(false); setError(""); }}>Use duration</button>
-      <button className="text-action" type="button" aria-pressed={customEnd} onClick={() => { setEndDate(end || (validDay(start) ? addDays(start, 6) : "")); setCustomEnd(true); setError(""); }}>Use custom end date</button>
+    {level !== "session" && <div className="plan-schedule-modes" role="group" aria-label="Choose duration or end date">
+      <button className="text-action plan-schedule-mode" type="button" aria-pressed={!customEnd} onClick={() => { setCustomEnd(false); setError(""); }}>Duration</button>
+      <button className="text-action plan-schedule-mode" type="button" aria-pressed={customEnd} onClick={() => {
+        if (!customEnd) setEndDate(end || (validDay(start) ? addDays(start, 6) : ""));
+        setCustomEnd(true);
+        setError("");
+      }}>End date</button>
+    </div>}
+    <div className="plan-schedule-preview" aria-live="polite" aria-label="Selected dates">
+      <div className="plan-schedule-selected-range">
+        <span>{validDay(start) ? displayDate(start) : "Choose a start date"}</span>
+        {level !== "session" && <><span className="plan-schedule-range-separator">to</span><span>{displayDate(end)}</span></>}
+      </div>
+      {valid && <small>{durationBreakdown(start, end)}</small>}
     </div>
-    <div className="plan-schedule-preview" aria-live="polite">
-      <span>End date</span><strong>{displayDate(end)}</strong>
-      {valid && <small>M : W : D &nbsp; {durationBreakdown(start, end)}</small>}
+    {(error || (validDay(end) && !withinParent)) && <p className="plan-error" role="alert">{error || "Keep this block within its parent dates."}</p>}
+    <div className="preview-select-row plan-schedule-save">
+      <button className="text-action" type="submit" disabled={disabled || !valid}>Save to plan</button>
     </div>
-    {error && <p className="plan-error" role="alert">{error}</p>}
-    <button className="button plan-schedule-save" type="submit" disabled={disabled || !valid}>Save duration and continue</button>
   </form>;
 }
