@@ -35,7 +35,7 @@ export function PlanCardPicker({ data, level, parent, selectedTags, onToggleTag,
         <button type="button" className="text-action" aria-pressed={source === "linked"} onClick={() => { setSource("linked"); setPage(0); }}>Linked</button>
         <button type="button" className="text-action" aria-pressed={source === "free"} onClick={() => { setSource("free"); setPage(0); }}>Free choice</button>
       </div>
-      <p className="plan-card-source-note">{source === "linked" ? `Cards linked to ${parent.title}.` : `Other ${level} cards. Dates stay within ${parent.title}.`}</p>
+      <p className="plan-card-source-note">{source === "linked" ? `Cards linked to ${parent.title}.` : `Other ${level} cards in the library.`}</p>
     </>}
     <section className="mode-toolbar">
       <div className="toolbar-controls">

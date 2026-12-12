@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActiveFilters, CardsGrid, PaginatedCards, ProfileFilter } from "./components";
+import { ActiveFilters, CardsGrid, PaginatedCards, PathwaySteps, ProfileFilter } from "./components";
 import { cardMatchesSearch, cardsOfType, getChildCards, matchesAllTerms, matchesPhilosophies, sortCards } from "./data";
 import { CARD_TYPES, type CardType, type TrainingCard, type WebLibraryData } from "./types";
 
@@ -63,13 +63,11 @@ export function PathwaySelector({
 
   return <>
     <section className="pathway-selection">
-      <div className="pathway-steps">{CARD_TYPES.map((level) => {
+      <PathwaySteps steps={CARD_TYPES.map((level) => {
         const card = selected[level];
-        return <div className={`pathway-step pathway-step-${level}`} key={level}>
-          <div className="pathway-level-label">{level[0].toUpperCase() + level.slice(1)}</div><div className="pathway-level-rule" />
-          {card ? <><div className="pathway-selected-title">{card.title}</div><div className="pathway-step-actions"><button className="text-action" type="button" onClick={() => onOpen(card)}>Open card</button><button className="text-action" type="button" onClick={() => removeFrom(level)}>Reset</button></div></> : <div className="pathway-empty">Not selected</div>}
-        </div>;
-      })}</div>
+        return { level, title: card?.title, onOpen: card ? () => onOpen(card) : undefined,
+          actions: card ? <button className="text-action" type="button" onClick={() => removeFrom(level)}>Reset</button> : undefined };
+      })} />
       <div className="pathway-summary-footer-rule" />
       <button className="plain-button clear-pathway" type="button" disabled={!CARD_TYPES.some((level) => value[level])} onClick={() => onResetFrom ? onResetFrom("macro") : onChange({ macro: null, mezzo: null, micro: null, session: null })}>Reset pathway</button>
     </section>

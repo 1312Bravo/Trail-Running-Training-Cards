@@ -1,0 +1,35 @@
+.modal-backdrop.modal-day { align-items: center; padding: 1rem; background: rgb(28 29 26 / 24%); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+.modal-day .modal-panel { width: min(1020px, calc(100vw - 2rem)); border: 1px solid #d8cba6; border-radius: 14px; box-shadow: 0 12px 32px rgb(68 55 27 / 13%); }
+.modal-day .modal-body { padding: 2.25rem 1.6rem 1.6rem; }
+.plan-day-summary-heading { margin-bottom: 1.65rem; text-align: center; }
+.plan-day-summary-heading h2 { margin: 0; color: var(--ink); font-size: 1.25rem; font-weight: 500; }
+.plan-day-summary-heading p { display: flex; align-items: center; justify-content: center; gap: .75rem; margin: .4rem 0 0; color: var(--muted-ink); font-size: .88rem; }
+.plan-day-summary-heading p::before, .plan-day-summary-heading p::after { content: ""; width: 2rem; height: 1px; background: linear-gradient(90deg, transparent, var(--card-gold)); }
+.plan-day-summary-heading p::after { transform: rotate(180deg); }
+.plan-day-summary .text-action { color: var(--ink); text-decoration-color: var(--card-gold); }
+.plan-day-pathway { max-width: 940px; margin: 0 auto 1.35rem; }
+.plan-day-summary .pathway-selected-title { color: var(--ink); font-size: .88rem; }
+.plan-day-summary .pathway-step-description { color: #73756f; }
+.plan-day-summary .pathway-step-actions .text-action { font-size: .8rem; }
+.plan-day-branch-link { margin: .75rem auto 0; padding-top: .2rem; }
+.plan-day-session-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; padding-top: 1rem; border-top: 1px solid var(--line); margin-bottom: 1.1rem; }
+.plan-day-session-heading h3 { margin: 0; font-size: .77rem; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--muted-ink); }
+.plan-day-session-heading h3 span { color: var(--muted-ink); }
+.plan-day-empty, .plan-day-help { margin: .65rem auto 1rem; color: var(--muted-ink); font-size: .85rem; line-height: 1.6; text-align: center; }
+.plan-day-empty { max-width: 30rem; padding: 1rem .5rem .3rem; }
+.plan-day-empty::before { content: ""; display: block; width: 1.4rem; height: 1px; margin: 0 auto .8rem; background: #d8cba6; }
+.plan-day-summary > .card-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 432px), 432px)); justify-content: center; gap: 1.5rem; }
+.plan-day-summary .text-action:disabled { opacity: .4; cursor: default; }
+@media (max-width: 600px) {
+  .modal-day .modal-body { padding: 2.75rem .85rem 1rem; }
+  .plan-day-summary-heading { margin-bottom: 1rem; }
+  .plan-day-summary .pathway-steps { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .plan-day-summary .pathway-step, .plan-day-summary .pathway-step + .pathway-step { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr) auto; align-items: center; column-gap: .6rem; min-height: 4.1rem; padding: .6rem 0; border-left: 0; border-top: 0; }
+  .plan-day-summary .pathway-step + .pathway-step { border-top: 1px solid var(--line); }
+  .plan-day-summary .pathway-level-label { grid-column: 1; grid-row: 1 / 3; margin: 0; text-align: left; font-size: .8rem; }
+  .plan-day-summary .pathway-level-rule { display: none; }
+  .plan-day-summary .pathway-selected-title, .plan-day-summary .pathway-empty { grid-column: 2; grid-row: 1; text-align: left; font-size: .8rem; }
+  .plan-day-summary .pathway-step-description { grid-column: 2; grid-row: 2; margin-top: .15rem; text-align: left; font-size: .68rem; }
+  .plan-day-summary .pathway-step-actions { display: flex; grid-column: 3; grid-row: 1 / 3; margin: 0; padding: 0; }
+  .plan-day-summary .pathway-step-actions .text-action { font-size: .75rem; white-space: nowrap; }
+}

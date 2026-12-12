@@ -33,6 +33,10 @@ export function formatDuration(start: string, end: string) {
   if (!validDay(start) || !validDay(end) || end < start) return "";
   // Dates include both the first and last day. Rounding absorbs daylight-saving offsets.
   const totalDays = Math.round((parseDay(end).getTime() - parseDay(start).getTime()) / 86400000) + 1;
+  return formatDayCount(totalDays);
+}
+
+export function formatDayCount(totalDays: number) {
   const weeks = Math.floor(totalDays / 7);
   const days = totalDays % 7;
   return [weeks ? `${weeks} ${weeks === 1 ? "week" : "weeks"}` : "", days ? `${days} ${days === 1 ? "day" : "days"}` : ""].filter(Boolean).join(", ");

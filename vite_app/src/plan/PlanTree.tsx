@@ -27,14 +27,29 @@ export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day,
   const [focusDay, setFocusDay] = useState<string | null>(null);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [removing, setRemoving] = useState<string | null>(null);
+  const [focusNotice, setFocusNotice] = useState("");
   useEffect(() => {
     if (!calendarFocus) return;
+    setFocusNotice("");
     setFocusDay(calendarFocus.planned ? calendarFocus.day : null);
     setFocusId(null);
     setView(calendarFocus.planned ? "branch" : "overview");
     setCollapsed(new Set());
     setRemoving(null);
   }, [calendarFocus]);
+  useEffect(() => {
+    if (view !== "branch") return;
+    const emptyDay = focusDay && !entries.some((entry) => covers(entry, focusDay));
+    const missingCard = focusId && !entries.some((entry) => entry.id === focusId);
+    if (!emptyDay && !missingCard) return;
+    setFocusNotice(emptyDay ? `No cards planned for ${formatDate(focusDay!)}.` : "This branch is no longer in your plan.");
+    setFocusDay(null);
+    setFocusId(null);
+    setCollapsed(new Set());
+    setRemoving(null);
+    setView("overview");
+    document.getElementById("plan-tree")?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }, [entries, focusDay, focusId, view]);
   const sorted = entries.slice().sort((a, b) => a.start.localeCompare(b.start) || a.id.localeCompare(b.id));
   const entriesById = new Map(sorted.map((entry) => [entry.id, entry]));
   const removalTarget = removing ? entriesById.get(removing) : undefined;
@@ -62,11 +77,13 @@ export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day,
     childrenByParent.set(entry.parentId, siblings);
   }
   function focus(entry: Placement) {
+    setFocusNotice("");
     setFocusDay(null);
     setFocusId(entry.id);
     setView("branch");
   }
   function showWholePlan() {
+    setFocusNotice("");
     setFocusDay(null);
     setFocusId(null);
     setCollapsed(new Set());
@@ -105,10 +122,11 @@ export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day,
   }
   return <section id="plan-tree" className={`plan-tree plan-tree-view-${view}`} aria-label="Your training plan">
     <div className="plan-tree-toolbar"><div><h2>Your plan</h2><p>Build your plan one block at a time.</p></div></div>
+    {focusNotice && <p className="plan-tree-focus-notice" role="status">{focusNotice}</p>}
     {!entries.length ? <div className="plan-tree-empty"><h3>Start with a macro card</h3><p>Choose its dates, then add mezzo blocks, micro blocks and sessions when you need them.</p><button className="text-action" disabled={disabled} onClick={() => onAdd(null)}>Choose macro card</button></div>
       : <>
         <div className="plan-tree-view-controls plan-view-tabs" role="group" aria-label="Plan tree view">
-          {TREE_VIEWS.map((option) => <button key={option.id} className="text-action" aria-pressed={view === option.id} onClick={() => setView(option.id)}>{option.label}</button>)}
+          {TREE_VIEWS.map((option) => <button key={option.id} className="text-action" aria-pressed={view === option.id} onClick={() => { setFocusNotice(""); setView(option.id); }}>{option.label}</button>)}
         </div>
         <div className="plan-tree-size">
           <label htmlFor="plan-tree-size">Tree size</label>
@@ -120,7 +138,7 @@ export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day,
           <button type="button" className="plan-tree-size-value" title="Reset to 100%" aria-label={`Tree size ${treeSize}%. Reset to 100%`} onClick={() => setTreeSize(100)}><output htmlFor="plan-tree-size">{treeSize}%</output></button>
         </div>
         {view === "branch" ? <div className="plan-tree-focus-controls"><label className="plan-tree-focus-picker">Show branch to
-          <select value={focusDay ? "selected-day" : activeFocus?.id ?? ""} onChange={(event) => { setFocusDay(null); setFocusId(event.target.value); }}>
+          <select value={focusDay ? "selected-day" : activeFocus?.id ?? ""} onChange={(event) => { setFocusNotice(""); setFocusDay(null); setFocusId(event.target.value); }}>
             {focusDay && <option value="selected-day">Cards on {formatDate(focusDay)}</option>}
             {sorted.map((entry) => <option key={entry.id} value={entry.id}>{entry.level}: {cards.get(entry.cardId)?.title ?? "Unavailable card"} ({formatDate(entry.start)})</option>)}
           </select>

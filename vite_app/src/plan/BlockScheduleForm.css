@@ -27,3 +27,16 @@
   .plan-schedule-form { padding: .3rem 0; }
 }
 .plan-schedule-form > .plan-error { grid-column: 1 / -1; }
+
+.plan-schedule-suggestion { min-width: 0; text-align: center; }
+.plan-schedule-suggestion p { margin: 0; color: var(--muted-ink); font-size: .78rem; line-height: 1.5; }
+.plan-schedule-suggestion .text-action { margin-top: .35rem; font-size: .78rem; }
+
+/* Single-day sessions need one clear date, without a repeated range summary. */
+.plan-schedule-session { gap: .85rem; }
+.plan-schedule-session .plan-schedule-fields { grid-template-columns: minmax(0, 1fr); width: 100%; max-width: 280px; margin: .85rem auto .2rem; }
+.plan-schedule-session .plan-schedule-field { gap: .45rem; }
+.plan-schedule-session .plan-schedule-field > label { text-align: center; }
+.plan-schedule-session .date-picker-trigger { justify-content: center; gap: .8rem; min-height: 3.25rem; font-size: 1.25rem; text-align: center; font-variant-numeric: tabular-nums; }
+.plan-schedule-session .date-picker-trigger svg { width: 18px; height: 18px; }
+.plan-schedule-session .plan-schedule-save { margin-top: .5rem; }

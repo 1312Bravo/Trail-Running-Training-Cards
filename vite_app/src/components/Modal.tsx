@@ -14,7 +14,7 @@ export function Modal({
   onClose: () => void;
   wide?: boolean;
   contentKey?: string;
-  variant?: "details" | "confirmation" | "notice";
+  variant?: "details" | "confirmation" | "notice" | "day";
   label?: string;
   descriptionId?: string;
 }) {
@@ -49,7 +49,7 @@ export function Modal({
     };
   }, [onClose]);
   return createPortal(
-    <div className={`modal-backdrop${variant !== "details" ? " modal-confirmation" : ""}`} onMouseDown={(event) => { if (event.target === dialogRef.current) onClose(); }} ref={dialogRef}>
+    <div className={`modal-backdrop${variant === "day" ? " modal-day" : variant !== "details" ? " modal-confirmation" : ""}`} onMouseDown={(event) => { if (event.target === dialogRef.current) onClose(); }} ref={dialogRef}>
       <div className={`modal-panel ${wide ? "modal-wide" : ""}`} role={variant === "confirmation" ? "alertdialog" : "dialog"} aria-modal="true" aria-label={label} aria-describedby={descriptionId} ref={panelRef}>
         <button className="modal-close" type="button" aria-label="Close dialog" onClick={onClose} ref={closeRef}>×</button>
         <div className="modal-body" ref={bodyRef}>{children}</div>

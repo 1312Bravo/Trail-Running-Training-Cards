@@ -7,3 +7,4 @@ export { Modal } from "./Modal";
 export { fieldLabel, formatDetailValue } from "../presentation";
 export { PaginatedCards } from "./PaginatedCards";
 export { ScopeTabs } from "./ScopeTabs";
+export { PathwaySteps } from "./PathwaySteps";

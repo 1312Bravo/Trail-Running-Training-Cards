@@ -43,11 +43,11 @@ Open My Plan after Build pathway. Start with a macro card, choose its dates, and
 
 Overview shows plain titles, block types, and stars. Branch shows one chosen placement and its ancestors. Show whole plan clears branch focus and expands the overview. Full tree uses smaller versions of the shared card preview. Tree size scales the tree without changing the card layout.
 
-Choose a start date and either a duration or an end date. Macro and mezzo duration inputs use weeks; micro uses days; sessions use a single date. The date range summary always uses weeks and days. The calendar popup, dates, and controls use English regardless of the browser language. Save to plan commits the choice. Open card shows existing card details; Edit dates revises a saved placement.
+Choose a start date and either a duration or an end date. Macro and mezzo duration inputs use weeks; micro uses days; sessions use a single date. The date range summary always uses weeks and days. The calendar popup, dates, and controls use English regardless of the browser language. New placements suggest a full-duration free range, preferring the selected calendar day or a later gap, then an earlier gap within the parent. If nothing fits, the form explains the available room without reducing the requested duration or moving saved cards. Manually chosen dates stay fixed; Use suggested dates explicitly restores an available suggestion. Save to plan commits the choice. Open card shows existing card details; Edit dates revises a saved placement.
 
 Child dates must stay inside their parent, and blocks at the same level cannot overlap. Live date checks explain overlaps, exact shared dates, parent limits and children affected by an edit. View details opens a centered popup with a blurred backdrop. Duplicate sessions show a warning, and other same-day sessions show an informational note; both remain saveable. Checks never move or trim existing placements. Removing a card asks for confirmation and removes its child branch too. Missing library cards retain their dates.
 
-The calendar uses the same placements as the tree. Selecting a planned day opens its active cards and their ancestors in Branch view; unplanned days return to Overview. Month shows card titles and Year shows marked days. Navigation arrows appear above and below the calendar.
+The calendar uses the same placements as the tree. Selecting a day opens a centered popup and keeps the calendar scroll position. Its Macro/Mezzo/Micro selector shares the Build pathway component, with Open card actions above the day's session previews. Open tree branch explicitly navigates to the matching tree branch. Add session starts on the selected day; incomplete or empty days can add the next missing level. If edits or removals empty a focused day, Overview reappears with a small dated note. A removed manually focused branch also returns to Overview; valid remaining day branches stay open. Month puts session titles first, with small colored marks for active macro/mezzo/micro blocks and a count for additional sessions. Phone cells use session counts to stay readable; block-only days show the most specific active block. Year marks days with sessions more prominently. Whole-week rows, quiet weekend shading and selected/today indicators keep the calendar easy to scan. Today uses a gold underline. Level accents progress from charcoal to gold for sessions, with neutral text. Navigation arrows appear above and below the calendar.
 
 Plans save in localStorage for this site's address, browser profile, and device. Local development addresses and the published site have separate plans. Clearing site data removes the saved plan. Saving failures pause or report the change rather than silently discarding data. Changes from another browser tab update this view and close a stale editor.
 
@@ -64,12 +64,15 @@ Run `pnpm test:plan` for date conflict, overlap, hierarchy and saved-plan compat
 - `src/styles.css`: ordered imports of shared styles in `src/styles/`. Keep responsive overrides last to preserve the cascade.
 - `src/data.ts` and `src/discovery.ts`: card lookup, relationships and discovery rules.
 - `src/plan/MyPlan.tsx`: plan placements, browser persistence and editor coordination.
+- `src/components/PathwaySteps.tsx`: shared parent-card selector for Build pathway and calendar day details.
+- `src/plan/PlanDay.tsx` and `PlanDay.css`: selected-day popup, parent links, session previews and explicit planning/tree actions.
 - `src/plan/PlanCalendar.tsx` and `PlanCalendar.css`: month/year rendering and calendar navigation.
 - `src/plan/PlanTree.tsx` and `PlanTree.css`: tree views, branch focus, collapse, scale and actions.
 - `src/plan/BlockScheduleForm.tsx` and `BlockScheduleForm.css`: date selection and scheduling form validation.
 - `src/plan/PlanCardPicker.tsx` and `PlanCardPicker.css`: Linked / Free choice source selection, parent-aware filtering and shared card choices.
 - `src/plan/PlanConflicts.tsx` and `PlanConflicts.css`: live date feedback and detailed conflict explanations.
 - `src/plan/DatePicker.tsx` and `DatePicker.css`: shared English calendar popup and keyboard navigation.
+- `src/plan/suggestions.ts`: full-duration gap finding, selected-day priority, parent bounds and room explanations.
 - `src/plan/dates.ts`: English date labels, formatting, date-only arithmetic and duration summaries.
 - `src/plan/model.ts`: placement types, active storage key, decoding and hierarchy/range validation. Preserve the active storage format when changing UI code.
 - `src/plan/plan.css`: shared plan/editor layout and component stylesheet imports. Keep component rules in their owning file rather than adding overrides at the bottom.

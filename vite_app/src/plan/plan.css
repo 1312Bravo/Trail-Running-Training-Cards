@@ -5,10 +5,10 @@
 
 /* Shared plan surfaces, level colors and editor layout. */
 .my-plan { max-width: 1320px; margin: 0 auto; }
-.plan-color-macro { --plan-color: #a98b34; --plan-tint: #f3eddc; }
-.plan-color-mezzo { --plan-color: #527e68; --plan-tint: #e6f0e9; }
-.plan-color-micro { --plan-color: #627da5; --plan-tint: #e9eef6; }
-.plan-color-session { --plan-color: #997391; --plan-tint: #f1e9f0; }
+.plan-color-macro { --plan-color: #343630; --plan-tint: #eeefeb; }
+.plan-color-mezzo { --plan-color: #6f6b59; --plan-tint: #f0efea; }
+.plan-color-micro { --plan-color: #9a8552; --plan-tint: #f4f0e6; }
+.plan-color-session { --plan-color: #b99a3f; --plan-tint: #f8f3e4; }
 .plan-error { color: #8a332b; background: #fff2ef; padding: .7rem; font-size: .85rem; }
 .plan-notice { background: #f6f1df; padding: .7rem; font-size: .85rem; }
 .plan-schedule-layout { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 1.75rem; max-width: 1120px; margin: 1.25rem auto 1.75rem; }

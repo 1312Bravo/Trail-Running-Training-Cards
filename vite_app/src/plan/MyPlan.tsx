@@ -1,15 +1,17 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { CARD_TYPES, type TrainingCard, type WebLibraryData } from "../types";
 import { PlanTree } from "./PlanTree";
 import { PlanCardPicker } from "./PlanCardPicker";
 import { CardPreview } from "../components";
 import { BlockScheduleForm } from "./BlockScheduleForm";
 import { covers, decodePlan, descendantIds, LEVEL_NAMES, placementConflicts, placementError, STORAGE_KEY, type BlockSchedule, type Placement } from "./model";
-import { addDays, dateKey } from "./dates";
+import { dateKey } from "./dates";
 import { PlanCalendar } from "./PlanCalendar";
+import { PlanDay } from "./PlanDay";
+import { suggestDates } from "./suggestions";
 import "./plan.css";
 
-interface PlanEditor { parentId: string | null; cardId?: string; entryId?: string; }
+interface PlanEditor { preferredDay?: string; parentId: string | null; cardId?: string; entryId?: string; }
 
 export function MyPlan({ data, onOpen, selectedTags, onToggleTag, profiles, onProfilesChange, onSaveStatusChange }: {
   data: WebLibraryData;
@@ -28,6 +30,8 @@ export function MyPlan({ data, onOpen, selectedTags, onToggleTag, profiles, onPr
   const [storageError, setStorageError] = useState(initial.error);
   const [saveStatus, setSaveStatus] = useState("Saved in this browser");
   const [day, setDay] = useState(() => dateKey(new Date()));
+  const [showDay, setShowDay] = useState(false);
+  const closeDay = useCallback(() => setShowDay(false), []);
   const [calendarFocus, setCalendarFocus] = useState<{ day: string; planned: boolean } | null>(null);
   const [error, setError] = useState("");
   const [editor, setEditor] = useState<PlanEditor | null>(null);
@@ -37,9 +41,7 @@ export function MyPlan({ data, onOpen, selectedTags, onToggleTag, profiles, onPr
   const editing = editor?.entryId ? entries.find((item) => item.id === editor.entryId) : undefined;
   const activeCard = editor?.cardId ? cards.get(editor.cardId) : undefined;
   const level = parent ? CARD_TYPES[CARD_TYPES.indexOf(parent.level) + 1] : "macro";
-  const siblings = entries.filter((item) => item.parentId === (editor?.parentId ?? null) && item.id !== editing?.id).sort((a, b) => a.end.localeCompare(b.end));
-  const afterLast = siblings.length ? addDays(siblings[siblings.length - 1].end, 1) : parent?.start ?? day;
-  const defaultStart = parent && afterLast > parent.end ? parent.start : afterLast;
+
 
   useEffect(() => {
     onSaveStatusChange(storageError ? "Saving paused" : saveStatus);
@@ -67,15 +69,19 @@ export function MyPlan({ data, onOpen, selectedTags, onToggleTag, profiles, onPr
   }
 
   function openEditor(next: PlanEditor) {
-    setError(""); setEditor(next);
+    setError(""); setEditor({ ...next, preferredDay: day });
     window.setTimeout(() => document.getElementById("plan-editor")?.scrollIntoView({ block: "start", behavior: "smooth" }), 0);
   }
 
   function selectCalendarDay(next: string) {
-    const planned = entries.some((entry) => covers(entry, next));
     setDay(next);
-    setCalendarFocus({ day: next, planned });
-    if (planned) document.getElementById("plan-tree")?.scrollIntoView({ block: "start", behavior: "smooth" });
+    setShowDay(true);
+  }
+
+  function openDayBranch() {
+    closeDay();
+    setCalendarFocus({ day, planned: entries.some((entry) => covers(entry, day)) });
+    window.setTimeout(() => document.getElementById("plan-tree")?.scrollIntoView({ block: "start", behavior: "smooth" }), 0);
   }
 
   function closeEditor() {
@@ -122,7 +128,7 @@ export function MyPlan({ data, onOpen, selectedTags, onToggleTag, profiles, onPr
           </section>
           <BlockScheduleForm key={`${editor.entryId ?? "new"}-${activeCard.id}`} card={activeCard} level={activeCard.card_type}
             heading={editing ? "Edit dates" : "Choose dates"} context={parent ? `Within ${cards.get(parent.cardId)?.title ?? "parent block"}` : undefined} onClose={closeEditor}
-            defaultStart={defaultStart} saved={editing ? { cardId: editing.cardId, start: editing.start, end: editing.end, unit: editing.level === "macro" || editing.level === "mezzo" ? "weeks" : "days", duration: null, customEnd: true } : undefined}
+            getSuggestion={(durationDays) => suggestDates({ level: activeCard.card_type, preferredDay: editor.preferredDay ?? day, durationDays, entries, minDate: parent?.start, maxDate: parent?.end, excludeId: editing?.id })} saved={editing ? { cardId: editing.cardId, start: editing.start, end: editing.end, unit: editing.level === "macro" || editing.level === "mezzo" ? "weeks" : "days", duration: null, customEnd: true } : undefined}
             getConflicts={(start, end) => placementConflicts({ id: editing?.id ?? "", cardId: activeCard.id, level: activeCard.card_type, parentId: editor.parentId, start, end }, entries)}
             getCardTitle={(entry) => cards.get(entry.cardId)?.title ?? "Unavailable card"}
             minDate={parent?.start} maxDate={parent?.end} disabled={Boolean(storageError)} onSave={saveSchedule} />
@@ -134,5 +140,8 @@ export function MyPlan({ data, onOpen, selectedTags, onToggleTag, profiles, onPr
     </section>}
     {!editor && error && <p className="plan-error" role="alert">{error}</p>}
     <PlanCalendar entries={entries} cards={cards} day={day} onSelectDay={selectCalendarDay} />
+    {showDay && <PlanDay day={day} entries={entries} cards={cards} data={data} selectedTags={selectedTags} onToggleTag={onToggleTag}
+      onClose={closeDay} onOpenBranch={openDayBranch} disabled={Boolean(storageError)} editorOpen={Boolean(editor)}
+      onOpen={(card) => { closeDay(); onOpen(card); }} onAdd={(parentId) => { closeDay(); openEditor({ parentId }); }} /> }
   </div>;
 }
