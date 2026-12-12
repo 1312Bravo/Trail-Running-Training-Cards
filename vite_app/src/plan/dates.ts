@@ -3,6 +3,7 @@ export const MONTH_NAMES = ["January", "February", "March", "April", "May", "Jun
 export const WEEKDAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const shortDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" });
 const longDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" });
+const weekdayDate = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 const monthName = new Intl.DateTimeFormat("en-GB", { month: "long" });
 
 // Calendar dates stay in local time; UTC conversion can shift a day on some devices.
@@ -27,6 +28,7 @@ export function addDays(day: string, count: number): string {
 
 export const formatDate = (day: string) => shortDate.format(parseDay(day));
 export const formatFullDate = (day: string) => longDate.format(parseDay(day));
+export const formatWeekdayDate = (day: string) => weekdayDate.format(parseDay(day));
 export const formatMonth = (date: Date) => monthName.format(date);
 
 export function formatDuration(start: string, end: string) {

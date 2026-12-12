@@ -9,6 +9,7 @@ export function Modal({
   variant = "details",
   label = "Card library details",
   descriptionId,
+  returnFocusSelector,
 }: {
   children: ReactNode;
   onClose: () => void;
@@ -17,6 +18,7 @@ export function Modal({
   variant?: "details" | "confirmation" | "notice" | "day";
   label?: string;
   descriptionId?: string;
+  returnFocusSelector?: string;
 }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -45,9 +47,10 @@ export function Modal({
     return () => {
       document.body.style.overflow = oldOverflow;
       window.removeEventListener("keydown", handleKey);
-      previousFocus?.focus({ preventScroll: true });
+      const returnFocus = returnFocusSelector ? document.querySelector<HTMLElement>(returnFocusSelector) : previousFocus;
+      if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
     };
-  }, [onClose]);
+  }, [onClose, returnFocusSelector]);
   return createPortal(
     <div className={`modal-backdrop${variant === "day" ? " modal-day" : variant !== "details" ? " modal-confirmation" : ""}`} onMouseDown={(event) => { if (event.target === dialogRef.current) onClose(); }} ref={dialogRef}>
       <div className={`modal-panel ${wide ? "modal-wide" : ""}`} role={variant === "confirmation" ? "alertdialog" : "dialog"} aria-modal="true" aria-label={label} aria-describedby={descriptionId} ref={panelRef}>

@@ -141,7 +141,7 @@ export function MyPlan({ data, onOpen, selectedTags, onToggleTag, profiles, onPr
     {!editor && error && <p className="plan-error" role="alert">{error}</p>}
     <PlanCalendar entries={entries} cards={cards} day={day} onSelectDay={selectCalendarDay} />
     {showDay && <PlanDay day={day} entries={entries} cards={cards} data={data} selectedTags={selectedTags} onToggleTag={onToggleTag}
-      onClose={closeDay} onOpenBranch={openDayBranch} disabled={Boolean(storageError)} editorOpen={Boolean(editor)}
+      onClose={closeDay} onSelectDay={selectCalendarDay} onOpenBranch={openDayBranch} disabled={Boolean(storageError)} editorOpen={Boolean(editor)}
       onOpen={(card) => { closeDay(); onOpen(card); }} onAdd={(parentId) => { closeDay(); openEditor({ parentId }); }} /> }
   </div>;
 }

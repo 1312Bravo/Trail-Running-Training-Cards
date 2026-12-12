@@ -19,7 +19,9 @@
   .plan-schedule-layout { grid-template-columns: minmax(0, 1fr); gap: .85rem; margin-top: .9rem; }
   .plan-schedule-layout::before { display: none; }
 }
-.plan-editor-heading { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+.plan-editor-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: baseline; gap: .75rem; max-width: 1020px; margin: 0 auto .55rem; padding: 0 .4rem; }
+.plan-editor-heading > h3 { grid-column: 2; max-width: 38rem; text-align: center; }
+.plan-editor-heading > .text-action { grid-column: 3; justify-self: end; }
 .plan-editor .text-action { color: var(--ink); text-decoration-color: var(--card-gold); }
 .plan-editor { border-top: 1px solid var(--line); margin-bottom: 2rem; padding-top: 1rem; scroll-margin-top: 1rem; }
 .plan-editor-heading h3 { margin: 0; font-size: 1.1rem; font-weight: 600; }
@@ -29,3 +31,9 @@
 /* Shared active-only underline for tree views and date modes. */
 .plan-view-tabs .text-action { min-height: 2.5rem; padding: .3rem 0; border-bottom: 1px solid transparent; text-decoration: none; }
 .plan-view-tabs .text-action[aria-pressed="true"] { border-bottom-color: var(--card-gold); }
+
+@media (max-width: 600px) {
+  .plan-editor-heading { grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; padding: 0; }
+  .plan-editor-heading > h3 { grid-column: 1; text-align: left; }
+  .plan-editor-heading > .text-action { grid-column: 2; }
+}

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CARD_TYPES, type TrainingCard } from "../types";
 import { covers, LEVEL_NAMES, type Placement } from "./model";
 import { dateKey, formatDate, formatMonth, parseDay, WEEKDAY_NAMES } from "./dates";
@@ -12,6 +12,7 @@ export function PlanCalendar({ entries, cards, day, onSelectDay }: {
   const [cursor, setCursor] = useState(() => new Date());
   const [view, setView] = useState<"month" | "year">("month");
   const today = dateKey(new Date());
+  useEffect(() => { setCursor(parseDay(day)); }, [day]);
 
   function selectDay(next: string) {
     onSelectDay(next);
