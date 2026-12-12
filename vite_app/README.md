@@ -39,17 +39,19 @@ Run `py -m training_cards.scripts.cache.audit_pipeline` after hierarchy, weekly 
 
 ## My Plan
 
-Open My Plan after Build pathway. Start with a macro card, choose its dates, and use the add actions to grow mezzo blocks, micro blocks, and sessions when needed. Multiple sessions can share a day.
+Open My Plan after Build pathway. Start with a macro card, choose its dates, and use the add actions to grow mezzo blocks, micro blocks, and sessions when needed. Multiple sessions can share a day. Child pickers default to Linked cards from the selected parent. Free choice shows the remaining cards at that same level, with the same search, tag and philosophy filters. Free choices stay within the parent dates; they do not change library relationships.
 
 Overview shows plain titles, block types, and stars. Branch shows one chosen placement and its ancestors. Show whole plan clears branch focus and expands the overview. Full tree uses smaller versions of the shared card preview. Tree size scales the tree without changing the card layout.
 
 Choose a start date and either a duration or an end date. Macro and mezzo duration inputs use weeks; micro uses days; sessions use a single date. The date range summary always uses weeks and days. The calendar popup, dates, and controls use English regardless of the browser language. Save to plan commits the choice. Open card shows existing card details; Edit dates revises a saved placement.
 
-Child dates must stay inside their parent, and blocks at the same level cannot overlap. Removing a card asks for confirmation and removes its child branch too. Missing library cards retain their dates.
+Child dates must stay inside their parent, and blocks at the same level cannot overlap. Live date checks explain overlaps, exact shared dates, parent limits and children affected by an edit. View details opens a centered popup with a blurred backdrop. Duplicate sessions show a warning, and other same-day sessions show an informational note; both remain saveable. Checks never move or trim existing placements. Removing a card asks for confirmation and removes its child branch too. Missing library cards retain their dates.
 
-The calendar uses the same placements as the tree. Selecting a day changes the highlighted day. Month shows card titles and Year shows marked days. Navigation arrows appear above and below the calendar.
+The calendar uses the same placements as the tree. Selecting a planned day opens its active cards and their ancestors in Branch view; unplanned days return to Overview. Month shows card titles and Year shows marked days. Navigation arrows appear above and below the calendar.
 
 Plans save in localStorage for this site's address, browser profile, and device. Local development addresses and the published site have separate plans. Clearing site data removes the saved plan. Saving failures pause or report the change rather than silently discarding data. Changes from another browser tab update this view and close a stale editor.
+
+Run `pnpm test:plan` for date conflict, overlap, hierarchy and saved-plan compatibility checks.
 
 ## Source ownership
 
@@ -65,6 +67,8 @@ Plans save in localStorage for this site's address, browser profile, and device.
 - `src/plan/PlanCalendar.tsx` and `PlanCalendar.css`: month/year rendering and calendar navigation.
 - `src/plan/PlanTree.tsx` and `PlanTree.css`: tree views, branch focus, collapse, scale and actions.
 - `src/plan/BlockScheduleForm.tsx` and `BlockScheduleForm.css`: date selection and scheduling form validation.
+- `src/plan/PlanCardPicker.tsx` and `PlanCardPicker.css`: Linked / Free choice source selection, parent-aware filtering and shared card choices.
+- `src/plan/PlanConflicts.tsx` and `PlanConflicts.css`: live date feedback and detailed conflict explanations.
 - `src/plan/DatePicker.tsx` and `DatePicker.css`: shared English calendar popup and keyboard navigation.
 - `src/plan/dates.ts`: English date labels, formatting, date-only arithmetic and duration summaries.
 - `src/plan/model.ts`: placement types, active storage key, decoding and hierarchy/range validation. Preserve the active storage format when changing UI code.

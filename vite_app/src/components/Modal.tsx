@@ -1,15 +1,22 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 export function Modal({
   children,
   onClose,
   wide = false,
   contentKey,
+  variant = "details",
+  label = "Card library details",
+  descriptionId,
 }: {
   children: ReactNode;
   onClose: () => void;
   wide?: boolean;
   contentKey?: string;
+  variant?: "details" | "confirmation" | "notice";
+  label?: string;
+  descriptionId?: string;
 }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -41,13 +48,14 @@ export function Modal({
       previousFocus?.focus({ preventScroll: true });
     };
   }, [onClose]);
-  return (
-    <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === dialogRef.current) onClose(); }} ref={dialogRef}>
-      <div className={`modal-panel ${wide ? "modal-wide" : ""}`} role="dialog" aria-modal="true" aria-label="Card library details" ref={panelRef}>
+  return createPortal(
+    <div className={`modal-backdrop${variant !== "details" ? " modal-confirmation" : ""}`} onMouseDown={(event) => { if (event.target === dialogRef.current) onClose(); }} ref={dialogRef}>
+      <div className={`modal-panel ${wide ? "modal-wide" : ""}`} role={variant === "confirmation" ? "alertdialog" : "dialog"} aria-modal="true" aria-label={label} aria-describedby={descriptionId} ref={panelRef}>
         <button className="modal-close" type="button" aria-label="Close dialog" onClick={onClose} ref={closeRef}>×</button>
         <div className="modal-body" ref={bodyRef}>{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

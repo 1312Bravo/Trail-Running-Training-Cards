@@ -2,8 +2,9 @@ import { useState, type FormEvent } from "react";
 import { formatFieldValue } from "../data";
 import type { CardType, TrainingCard } from "../types";
 import { addDays, formatDate, formatDuration, validDay } from "./dates";
-import type { BlockSchedule } from "./model";
+import type { BlockSchedule, Placement, PlanConflict } from "./model";
 import { DatePicker } from "./DatePicker";
+import { PlanConflicts } from "./PlanConflicts";
 
 function recommendedDuration(card: TrainingCard, level: CardType) {
   if (level === "session") return { text: "Single day", midpoint: 1 };
@@ -18,7 +19,12 @@ function displayDate(day: string) {
   return validDay(day) ? formatDate(day) : "Choose an end date";
 }
 
-export function BlockScheduleForm({ card, level, defaultStart, saved, minDate, maxDate, disabled, onSave }: {
+export function BlockScheduleForm({ card, level, defaultStart, saved, minDate, maxDate, disabled, heading, context, onClose, getConflicts, getCardTitle, onSave }: {
+  getConflicts: (start: string, end: string) => PlanConflict[];
+  getCardTitle: (entry: Placement) => string;
+  heading: string;
+  context?: string;
+  onClose: () => void;
   card: TrainingCard;
   level: CardType;
   defaultStart: string;
@@ -40,8 +46,11 @@ export function BlockScheduleForm({ card, level, defaultStart, saved, minDate, m
   const end = level === "session" ? start : customEnd ? endDate : validDay(start) && Number.isInteger(durationValue) && durationValue > 0
     ? addDays(start, durationValue * (unit === "weeks" ? 7 : 1) - 1)
     : "";
+  const conflicts = getConflicts(start, end);
+  const blocked = conflicts.some((conflict) => conflict.blocking);
   const withinParent = (!minDate || start >= minDate) && (!maxDate || end <= maxDate);
-  const valid = validDay(start) && validDay(end) && end >= start && withinParent;
+  const datesValid = validDay(start) && validDay(end) && end >= start;
+  const valid = datesValid && withinParent;
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -49,6 +58,7 @@ export function BlockScheduleForm({ card, level, defaultStart, saved, minDate, m
       setError("Choose a valid start and end date.");
       return;
     }
+    if (blocked) return;
     if (!withinParent) {
       setError("Keep this block within its parent dates.");
       return;
@@ -58,7 +68,11 @@ export function BlockScheduleForm({ card, level, defaultStart, saved, minDate, m
 
   return <form className="plan-schedule-form" onSubmit={submit}>
     <header className="plan-schedule-heading">
-      <h3 className="plan-schedule-title">Dates</h3>
+      <div className="plan-schedule-heading-row">
+        <h3 className="plan-schedule-title">{heading}</h3>
+        <button className="text-action" type="button" onClick={onClose}>Close</button>
+      </div>
+      {context && <p className="plan-schedule-context">{context}</p>}
       {recommendation.text && <p className="plan-schedule-recommendation">Recommended: {recommendation.text}</p>}
     </header>
     <div className="plan-schedule-fields">
@@ -75,7 +89,7 @@ export function BlockScheduleForm({ card, level, defaultStart, saved, minDate, m
           </div>}
       </div>}
     </div>
-    {level !== "session" && <div className="plan-schedule-modes" role="group" aria-label="Choose duration or end date">
+    {level !== "session" && <div className="plan-schedule-modes plan-view-tabs" role="group" aria-label="Choose duration or end date">
       <button className="text-action plan-schedule-mode" type="button" aria-pressed={!customEnd} onClick={() => { setCustomEnd(false); setError(""); }}>Duration</button>
       <button className="text-action plan-schedule-mode" type="button" aria-pressed={customEnd} onClick={() => {
         if (!customEnd) setEndDate(end || (validDay(start) ? addDays(start, 6) : ""));
@@ -88,11 +102,12 @@ export function BlockScheduleForm({ card, level, defaultStart, saved, minDate, m
         <span>{validDay(start) ? displayDate(start) : "Choose a start date"}</span>
         {level !== "session" && <><span className="plan-schedule-range-separator">to</span><span>{displayDate(end)}</span></>}
       </div>
-      {valid && <small>{formatDuration(start, end)}</small>}
+      {datesValid && <small>{formatDuration(start, end)}</small>}
     </div>
-    {(error || (validDay(end) && !withinParent)) && <p className="plan-error" role="alert">{error || "Keep this block within its parent dates."}</p>}
+    {error && <p className="plan-error" role="alert">{error}</p>}
+    <PlanConflicts conflicts={conflicts} getCardTitle={getCardTitle} />
     <div className="preview-select-row plan-schedule-save">
-      <button className="text-action" type="submit" disabled={disabled || !valid}>Save to plan</button>
+      <button className="text-action" type="submit" disabled={disabled || !valid || blocked}>Save to plan</button>
     </div>
   </form>;
 }

@@ -1,0 +1,16 @@
+/* Quiet date feedback, with fuller explanations in the shared blurred popup. */
+.plan-conflicts { min-width: 0; padding-top: .85rem; border-top: 1px solid var(--line); }
+.plan-conflicts-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .35rem 1rem; }
+.plan-conflicts h4 { margin: 0; color: var(--ink); font-size: .85rem; font-weight: 500; }
+.plan-conflicts h4 span { color: var(--muted-ink); font-weight: 400; }
+.plan-conflicts .text-action { font-size: .78rem; }
+.plan-conflicts p { margin: .4rem 0 .25rem; color: var(--ink); font-size: .8rem; line-height: 1.5; overflow-wrap: anywhere; }
+.plan-conflicts small { color: var(--muted-ink); font-size: .75rem; }
+.plan-conflict-details { text-align: left; }
+.plan-conflict-details > h2 { text-align: center; }
+.plan-conflict-details ul { list-style: none; margin: 1.25rem 0 0; padding: 0; }
+.plan-conflict-details li { padding: 1rem 0; border-top: 1px solid var(--line); }
+.plan-conflict-details h3 { margin: 0; color: var(--ink); font-size: .95rem; font-weight: 500; overflow-wrap: anywhere; }
+.plan-conflict-details li p { margin-top: .6rem; font-size: .83rem; }
+.plan-conflict-details li .plan-conflict-period { margin-top: .25rem; font-size: .75rem; }
+.plan-conflict-details .confirmation-actions { margin-top: .75rem; }

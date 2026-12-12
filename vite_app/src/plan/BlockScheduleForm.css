@@ -1,6 +1,8 @@
 /* Date form; the card preview layout is shared in plan.css. */
 .plan-schedule-form { display: grid; gap: 1.15rem; width: 100%; max-width: 400px; min-width: 0; margin: 0 auto; padding: .5rem .3rem; }
-.plan-schedule-title { margin: 0; font-size: 1rem; font-weight: 400; }
+.plan-schedule-heading-row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.plan-schedule-title { margin: 0; font-size: 1.1rem; font-weight: 600; }
+.plan-schedule-context { margin: .25rem 0 0; color: var(--muted-ink); font-size: .8rem; }
 .plan-schedule-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
 .plan-schedule-field { display: grid; align-content: start; gap: .3rem; min-width: 0; }
 .plan-schedule-field > label { color: #73756f; font-size: .78rem; }
@@ -10,9 +12,7 @@
 .plan-schedule-duration input { width: 3.5rem; border: 0; }
 .plan-schedule-duration > span { color: #62645f; font-size: .85rem; }
 .plan-schedule-modes { display: flex; justify-content: center; gap: 2rem; }
-.plan-schedule-form .plan-schedule-mode { min-width: 4.5rem; min-height: 2.5rem; padding: .3rem 0; color: var(--ink); font-size: .8rem; text-decoration: underline; text-decoration-color: #b6b8af; text-underline-offset: .35rem; }
-.plan-schedule-form .plan-schedule-mode[aria-pressed="true"] { text-decoration-color: var(--card-gold); text-decoration-thickness: 2px; }
-.plan-schedule-form .plan-schedule-mode:hover { text-decoration-color: var(--card-gold); }
+.plan-schedule-form .plan-schedule-mode { min-width: 4.5rem; font-size: .8rem; }
 .plan-schedule-recommendation { margin: .35rem 0 0; color: #73756f; font-size: .78rem; }
 .plan-schedule-preview { display: grid; justify-items: center; gap: .4rem; margin-top: .25rem; text-align: center; }
 .plan-schedule-selected-range { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: .2rem .55rem; color: var(--ink); font-size: 1.12rem; line-height: 1.4; font-weight: 500; font-variant-numeric: tabular-nums; }

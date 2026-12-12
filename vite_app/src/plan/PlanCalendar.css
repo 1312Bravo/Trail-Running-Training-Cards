@@ -2,7 +2,9 @@
 .plan-calendar { min-width: 0; }
 .plan-calendar-toolbar, .plan-period-nav, .plan-view-switch { display: flex; align-items: center; gap: .6rem; }
 .plan-view-switch { gap: .8rem; border-bottom: 1px solid #dedfd9; }
-.plan-calendar-toolbar { flex-wrap: wrap; justify-content: space-between; margin-bottom: 1rem; }
+.plan-calendar-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); margin-bottom: 1rem; }
+.plan-calendar-toolbar > .plan-period-nav { grid-column: 2; justify-self: center; }
+.plan-calendar-toolbar > .plan-view-switch { grid-column: 3; justify-self: end; }
 .plan-period-nav h3 { min-width: 10rem; margin: 0; text-align: center; font-size: 1.2rem; font-weight: 500; }
 .plan-view-switch .button { min-height: 2rem; padding: .28rem .2rem .34rem; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; box-shadow: none; color: #62645f; font-size: .86rem; }
 .plan-view-switch .button:hover { border-bottom-color: #b8bab3; background: transparent; }
@@ -42,6 +44,10 @@
 }
 @media (max-width: 800px) {
   .plan-year { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .plan-calendar-toolbar { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+  .plan-calendar-toolbar > .plan-period-nav, .plan-calendar-toolbar > .plan-view-switch { grid-column: 1; justify-self: center; }
 }
 @media (max-width: 540px) {
   .plan-year { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }

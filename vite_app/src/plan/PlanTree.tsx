@@ -1,19 +1,20 @@
-import { useState, type CSSProperties } from "react";
-import { CardPips, CardPreview } from "../components";
+import { useCallback, useEffect, useState, type CSSProperties } from "react";
+import { CardPips, CardPreview, Modal } from "../components";
 import { CARD_TYPES, type TrainingCard, type WebLibraryData } from "../types";
-import { formatDate } from "./dates";
+import { formatDate, formatDuration } from "./dates";
 import { covers, descendantIds, type Placement } from "./model";
 
 type TreeView = "overview" | "branch" | "full";
 const TREE_VIEWS: { id: TreeView; label: string }[] = [{ id: "overview", label: "Overview" }, { id: "branch", label: "Branch" }, { id: "full", label: "Full tree" }];
 
-export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day, disabled, onAdd, onEdit, onOpen, onRemove }: {
+export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day, calendarFocus, disabled, onAdd, onEdit, onOpen, onRemove }: {
   data: WebLibraryData;
   selectedTags: string[];
   onToggleTag: (tag: string) => void;
   entries: Placement[];
   cards: Map<string, TrainingCard>;
   day: string;
+  calendarFocus: { day: string; planned: boolean } | null;
   disabled: boolean;
   onAdd: (parentId: string | null) => void;
   onEdit: (entry: Placement) => void;
@@ -23,20 +24,35 @@ export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day,
   const [treeSize, setTreeSize] = useState(100);
   const [view, setView] = useState<TreeView>("overview");
   const [focusId, setFocusId] = useState<string | null>(null);
+  const [focusDay, setFocusDay] = useState<string | null>(null);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [removing, setRemoving] = useState<string | null>(null);
+  useEffect(() => {
+    if (!calendarFocus) return;
+    setFocusDay(calendarFocus.planned ? calendarFocus.day : null);
+    setFocusId(null);
+    setView(calendarFocus.planned ? "branch" : "overview");
+    setCollapsed(new Set());
+    setRemoving(null);
+  }, [calendarFocus]);
   const sorted = entries.slice().sort((a, b) => a.start.localeCompare(b.start) || a.id.localeCompare(b.id));
   const entriesById = new Map(sorted.map((entry) => [entry.id, entry]));
+  const removalTarget = removing ? entriesById.get(removing) : undefined;
+  const removalCount = removalTarget ? descendantIds(entries, removalTarget.id).size - 1 : 0;
+  const closeRemoval = useCallback(() => setRemoving(null), []);
   const focused = focusId ? entriesById.get(focusId) : undefined;
   const activeFocus = focused
     ?? sorted.filter((entry) => covers(entry, day)).sort((a, b) => CARD_TYPES.indexOf(b.level) - CARD_TYPES.indexOf(a.level))[0]
     ?? sorted.slice().sort((a, b) => CARD_TYPES.indexOf(b.level) - CARD_TYPES.indexOf(a.level))[0];
-  // A branch contains exactly the chosen placement and its ancestors.
+  // A calendar day can contain several sessions; include every matching path.
   const path = new Set<string>();
-  let ancestor: Placement | undefined = activeFocus;
-  while (ancestor && !path.has(ancestor.id)) {
-    path.add(ancestor.id);
-    ancestor = ancestor.parentId ? entriesById.get(ancestor.parentId) : undefined;
+  const targets = focusDay ? sorted.filter((entry) => covers(entry, focusDay)) : activeFocus ? [activeFocus] : [];
+  for (const target of targets) {
+    let ancestor: Placement | undefined = target;
+    while (ancestor && !path.has(ancestor.id)) {
+      path.add(ancestor.id);
+      ancestor = ancestor.parentId ? entriesById.get(ancestor.parentId) : undefined;
+    }
   }
   const visible = view === "branch" ? sorted.filter((entry) => path.has(entry.id)) : sorted;
   const childrenByParent = new Map<string | null, Placement[]>();
@@ -46,10 +62,12 @@ export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day,
     childrenByParent.set(entry.parentId, siblings);
   }
   function focus(entry: Placement) {
+    setFocusDay(null);
     setFocusId(entry.id);
     setView("branch");
   }
   function showWholePlan() {
+    setFocusDay(null);
     setFocusId(null);
     setCollapsed(new Set());
     setRemoving(null);
@@ -63,10 +81,9 @@ export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day,
     const children = childrenByParent.get(entry.id) ?? [];
     const childLevel = CARD_TYPES[CARD_TYPES.indexOf(entry.level) + 1];
     const closed = view !== "branch" && collapsed.has(entry.id);
-    const count = removing === entry.id ? descendantIds(entries, entry.id).size - 1 : 0;
     return <li className="plan-tree-branch" key={entry.id}>
       <div className={`plan-tree-node plan-color-${entry.level}${covers(entry, day) ? " is-current" : ""}${activeFocus?.id === entry.id ? " is-focused" : ""}`}>
-        <div className="plan-tree-dates">{formatDate(entry.start)}{entry.end !== entry.start && <> - {formatDate(entry.end)}</>}</div>
+        <div className="plan-tree-dates"><span>{formatDate(entry.start)}{entry.end !== entry.start && <> - {formatDate(entry.end)}</>}</span><small>{formatDuration(entry.start, entry.end)}</small></div>
         {view === "overview" ? <div className="plan-tree-summary">
           <button type="button" className="plan-tree-summary-title" onClick={() => focus(entry)} aria-label={`Show branch for ${card?.title ?? "unavailable card"}, ${formatDate(entry.start)}`}>{card?.title ?? "Unavailable card"}</button>
           <div className="plan-tree-summary-level"><span>{entry.level}</span><CardPips type={entry.level} /></div>
@@ -77,11 +94,6 @@ export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day,
           <button type="button" className="text-action" disabled={!card} onClick={() => card && onOpen(card)}>Open card</button>
           <button type="button" className="text-action" disabled={disabled || !card} onClick={() => onEdit(entry)}>Edit dates</button>
         </div>
-          {removing === entry.id && <div className="plan-tree-remove" role="group" aria-label="Confirm removal">
-            <p>Remove this {entry.level}{count ? ` and its ${count} planned child card${count === 1 ? "" : "s"}` : ""}?</p>
-            <button className="text-action" onClick={() => { onRemove(entry.id); setRemoving(null); }}>Remove{count ? " branch" : " card"}</button>
-            <button className="text-action" onClick={() => setRemoving(null)}>Keep</button>
-          </div>}
         <div className="plan-tree-branch-actions">
           {childLevel && <button className="text-action" disabled={disabled || !card} onClick={() => { setCollapsed((current) => { const next = new Set(current); next.delete(entry.id); return next; }); onAdd(entry.id); }}>+ Add {childLevel}</button>}
           {view !== "branch" && children.length > 0 && <button className="text-action" aria-expanded={!closed} onClick={() => toggle(entry.id)}>{closed ? `Show ${children.length}` : "Collapse"}</button>}
@@ -91,11 +103,11 @@ export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day,
       {children.length > 0 && !closed && <ul className="plan-tree-children">{children.map(node)}</ul>}
     </li>;
   }
-  return <section className={`plan-tree plan-tree-view-${view}`} aria-label="Your training plan">
+  return <section id="plan-tree" className={`plan-tree plan-tree-view-${view}`} aria-label="Your training plan">
     <div className="plan-tree-toolbar"><div><h2>Your plan</h2><p>Build your plan one block at a time.</p></div></div>
     {!entries.length ? <div className="plan-tree-empty"><h3>Start with a macro card</h3><p>Choose its dates, then add mezzo blocks, micro blocks and sessions when you need them.</p><button className="text-action" disabled={disabled} onClick={() => onAdd(null)}>Choose macro card</button></div>
       : <>
-        <div className="plan-tree-view-controls" role="group" aria-label="Plan tree view">
+        <div className="plan-tree-view-controls plan-view-tabs" role="group" aria-label="Plan tree view">
           {TREE_VIEWS.map((option) => <button key={option.id} className="text-action" aria-pressed={view === option.id} onClick={() => setView(option.id)}>{option.label}</button>)}
         </div>
         <div className="plan-tree-size">
@@ -108,7 +120,8 @@ export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day,
           <button type="button" className="plan-tree-size-value" title="Reset to 100%" aria-label={`Tree size ${treeSize}%. Reset to 100%`} onClick={() => setTreeSize(100)}><output htmlFor="plan-tree-size">{treeSize}%</output></button>
         </div>
         {view === "branch" ? <div className="plan-tree-focus-controls"><label className="plan-tree-focus-picker">Show branch to
-          <select value={activeFocus?.id ?? ""} onChange={(event) => setFocusId(event.target.value)}>
+          <select value={focusDay ? "selected-day" : activeFocus?.id ?? ""} onChange={(event) => { setFocusDay(null); setFocusId(event.target.value); }}>
+            {focusDay && <option value="selected-day">Cards on {formatDate(focusDay)}</option>}
             {sorted.map((entry) => <option key={entry.id} value={entry.id}>{entry.level}: {cards.get(entry.cardId)?.title ?? "Unavailable card"} ({formatDate(entry.start)})</option>)}
           </select>
         </label><button type="button" className="text-action" onClick={showWholePlan}>Show whole plan</button></div> : <p className="plan-tree-view-hint">{view === "overview" ? "Choose a title to explore its branch." : "Small previews of every branch. Open any card for details."}</p>}
@@ -118,5 +131,14 @@ export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day,
         </div>
       </>}
 
+    {removalTarget && <Modal variant="confirmation" label={removalCount ? "Remove branch?" : "Remove card?"} descriptionId="plan-removal-description" onClose={closeRemoval}>
+      <h2>{removalCount ? "Remove branch?" : "Remove card?"}</h2>
+      <p className="confirmation-dates">{formatDate(removalTarget.start)}{removalTarget.end !== removalTarget.start && <> - {formatDate(removalTarget.end)}</>}</p>
+      <p id="plan-removal-description"><strong>{cards.get(removalTarget.cardId)?.title ?? "Unavailable card"}</strong>{removalCount ? ` and its ${removalCount} planned child card${removalCount === 1 ? "" : "s"}` : ""} will be removed from your plan.</p>
+      <div className="confirmation-actions">
+        <button type="button" className="text-action" onClick={closeRemoval}>Keep</button>
+        <button type="button" className="text-action" disabled={disabled} onClick={() => { onRemove(removalTarget.id); closeRemoval(); }}>Remove{removalCount ? " branch" : " card"}</button>
+      </div>
+    </Modal>}
   </section>;
 }

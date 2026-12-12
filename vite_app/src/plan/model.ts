@@ -38,6 +38,40 @@ export function descendantIds(entries: Placement[], id: string): Set<string> {
   return ids;
 }
 
+export interface PlanConflict {
+  kind: "overlap" | "duplicate" | "outside-parent" | "outside-child" | "same-day";
+  blocking: boolean;
+  related: Placement;
+  start: string;
+  end: string;
+}
+
+// The date editor and save guard share these rules. Parent/child overlap is expected.
+export function placementConflicts(entry: Placement, entries: Placement[]): PlanConflict[] {
+  if (!validDay(entry.start) || !validDay(entry.end) || entry.start > entry.end) return [];
+  const conflicts: PlanConflict[] = [];
+  const parent = entries.find((item) => item.id === entry.parentId);
+  if (parent && (entry.start < parent.start || entry.end > parent.end)) {
+    conflicts.push({ kind: "outside-parent", blocking: true, related: parent, start: parent.start, end: parent.end });
+  }
+  const children = descendantIds(entries, entry.id);
+  for (const related of entries) {
+    if (related.id === entry.id) continue;
+    if (children.has(related.id) && (related.start < entry.start || related.end > entry.end)) {
+      conflicts.push({ kind: "outside-child", blocking: true, related, start: related.start, end: related.end });
+    }
+    if (related.level !== entry.level || related.start > entry.end || entry.start > related.end) continue;
+    const duplicate = related.cardId === entry.cardId && related.parentId === entry.parentId && related.start === entry.start && related.end === entry.end;
+    conflicts.push({
+      kind: duplicate ? "duplicate" : entry.level === "session" ? "same-day" : "overlap",
+      blocking: entry.level !== "session", related,
+      start: entry.start > related.start ? entry.start : related.start,
+      end: entry.end < related.end ? entry.end : related.end,
+    });
+  }
+  return conflicts.sort((a, b) => Number(b.blocking) - Number(a.blocking) || a.start.localeCompare(b.start) || a.related.id.localeCompare(b.related.id));
+}
+
 export function placementError(entry: Placement, entries: Placement[]): string {
   if (!validDay(entry.start) || !validDay(entry.end) || entry.start > entry.end) return "Enter valid dates as YYYY-MM-DD, with the end on or after the start.";
   if (entry.level === "session" && entry.start !== entry.end) return "Place a session on a single day.";
@@ -45,10 +79,10 @@ export function placementError(entry: Placement, entries: Placement[]): string {
   const parent = entries.find((item) => item.id === entry.parentId);
   if (previousLevel && (!parent || parent.level !== previousLevel)) return `Add a ${LEVEL_NAMES[previousLevel].toLowerCase()} first.`;
   if (!previousLevel && entry.parentId) return "A macro phase cannot have a parent.";
-  if (parent && (entry.start < parent.start || entry.end > parent.end)) return "Keep these dates within the parent period.";
-  const outsideChild = entries.some((item) => item.parentId === entry.id && (item.start < entry.start || item.end > entry.end));
-  if (outsideChild) return "These dates would leave planned children outside this period. Adjust their dates first.";
-  if (entry.level !== "session" && entries.some((item) => item.id !== entry.id && item.level === entry.level && item.start <= entry.end && entry.start <= item.end)) return "Another period at this level already covers those dates. Choose a free range.";
+  const conflict = placementConflicts(entry, entries).find((item) => item.blocking);
+  if (conflict?.kind === "outside-parent") return "Keep these dates within the parent period.";
+  if (conflict?.kind === "outside-child") return "These dates would leave planned children outside this period. Adjust their dates first.";
+  if (conflict) return "Another period at this level already covers those dates. Choose a free range.";
   return "";
 }
 

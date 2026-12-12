@@ -4,7 +4,7 @@ import { PlanTree } from "./PlanTree";
 import { PlanCardPicker } from "./PlanCardPicker";
 import { CardPreview } from "../components";
 import { BlockScheduleForm } from "./BlockScheduleForm";
-import { decodePlan, descendantIds, LEVEL_NAMES, placementError, STORAGE_KEY, type BlockSchedule, type Placement } from "./model";
+import { covers, decodePlan, descendantIds, LEVEL_NAMES, placementConflicts, placementError, STORAGE_KEY, type BlockSchedule, type Placement } from "./model";
 import { addDays, dateKey } from "./dates";
 import { PlanCalendar } from "./PlanCalendar";
 import "./plan.css";
@@ -28,6 +28,7 @@ export function MyPlan({ data, onOpen, selectedTags, onToggleTag, profiles, onPr
   const [storageError, setStorageError] = useState(initial.error);
   const [saveStatus, setSaveStatus] = useState("Saved in this browser");
   const [day, setDay] = useState(() => dateKey(new Date()));
+  const [calendarFocus, setCalendarFocus] = useState<{ day: string; planned: boolean } | null>(null);
   const [error, setError] = useState("");
   const [editor, setEditor] = useState<PlanEditor | null>(null);
   const cards = useMemo(() => new Map(data.cards.map((card) => [card.id, card])), [data]);
@@ -70,6 +71,18 @@ export function MyPlan({ data, onOpen, selectedTags, onToggleTag, profiles, onPr
     window.setTimeout(() => document.getElementById("plan-editor")?.scrollIntoView({ block: "start", behavior: "smooth" }), 0);
   }
 
+  function selectCalendarDay(next: string) {
+    const planned = entries.some((entry) => covers(entry, next));
+    setDay(next);
+    setCalendarFocus({ day: next, planned });
+    if (planned) document.getElementById("plan-tree")?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+
+  function closeEditor() {
+    setEditor(null);
+    setError("");
+  }
+
   function saveSchedule(schedule: BlockSchedule) {
     if (!editor || !activeCard) return;
     if (editor.parentId && !parent) { setError("The parent block is no longer available. Choose a block again."); return; }
@@ -94,21 +107,24 @@ export function MyPlan({ data, onOpen, selectedTags, onToggleTag, profiles, onPr
   return <div className="my-plan">
     {storageError && <p className="plan-error" role="alert">{storageError}</p>}
     {unavailable > 0 && <p className="plan-notice">{unavailable} planned card(s) are unavailable in this library. Their dates are kept.</p>}
-    <PlanTree data={data} selectedTags={selectedTags} onToggleTag={onToggleTag} entries={entries} cards={cards} day={day} disabled={Boolean(storageError)}
+    <PlanTree data={data} selectedTags={selectedTags} onToggleTag={onToggleTag} entries={entries} cards={cards} day={day} calendarFocus={calendarFocus} disabled={Boolean(storageError)}
       onAdd={(parentId) => openEditor({ parentId })}
       onEdit={(entry) => openEditor({ parentId: entry.parentId, cardId: entry.cardId, entryId: entry.id })}
       onOpen={onOpen} onRemove={removeBranch} />
     {editor && <section id="plan-editor" className="plan-editor" aria-label="Add or edit a planned card">
-      <div className="plan-editor-heading"><h3>{editing ? "Edit dates" : `Add ${LEVEL_NAMES[level].toLowerCase()}`}{parent && <small>Within {cards.get(parent.cardId)?.title ?? "parent block"}</small>}</h3>
-        <button className="text-action" onClick={() => { setEditor(null); setError(""); }}>Close</button></div>
+      {!activeCard && <div className="plan-editor-heading"><h3>Add {LEVEL_NAMES[level].toLowerCase()}{parent && <small>Within {cards.get(parent.cardId)?.title ?? "parent block"}</small>}</h3>
+        <button className="text-action" onClick={closeEditor}>Close</button></div>}
       {activeCard ? <>
-        {!editing && <button className="text-action" onClick={() => setEditor({ ...editor, cardId: undefined })}>Choose another card</button>}
         <div className="plan-schedule-layout">
           <section className="plan-active-card" aria-label="Card being scheduled">
+            {!editing && <div className="plan-change-card"><button className="text-action" onClick={() => setEditor({ ...editor, cardId: undefined })}>Choose another card</button></div>}
             <CardPreview card={activeCard} data={data} onOpen={onOpen} selectedTags={selectedTags} onToggleTag={onToggleTag} />
           </section>
           <BlockScheduleForm key={`${editor.entryId ?? "new"}-${activeCard.id}`} card={activeCard} level={activeCard.card_type}
+            heading={editing ? "Edit dates" : "Choose dates"} context={parent ? `Within ${cards.get(parent.cardId)?.title ?? "parent block"}` : undefined} onClose={closeEditor}
             defaultStart={defaultStart} saved={editing ? { cardId: editing.cardId, start: editing.start, end: editing.end, unit: editing.level === "macro" || editing.level === "mezzo" ? "weeks" : "days", duration: null, customEnd: true } : undefined}
+            getConflicts={(start, end) => placementConflicts({ id: editing?.id ?? "", cardId: activeCard.id, level: activeCard.card_type, parentId: editor.parentId, start, end }, entries)}
+            getCardTitle={(entry) => cards.get(entry.cardId)?.title ?? "Unavailable card"}
             minDate={parent?.start} maxDate={parent?.end} disabled={Boolean(storageError)} onSave={saveSchedule} />
         </div>
       </> : <PlanCardPicker key={editor.parentId ?? "macro"} data={data} level={level} parent={parent ? cards.get(parent.cardId) : undefined}
@@ -117,6 +133,6 @@ export function MyPlan({ data, onOpen, selectedTags, onToggleTag, profiles, onPr
       {error && <p className="plan-error" role="alert">{error}</p>}
     </section>}
     {!editor && error && <p className="plan-error" role="alert">{error}</p>}
-    <PlanCalendar entries={entries} cards={cards} day={day} onSelectDay={setDay} />
+    <PlanCalendar entries={entries} cards={cards} day={day} onSelectDay={selectCalendarDay} />
   </div>;
 }

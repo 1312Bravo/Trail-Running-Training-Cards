@@ -72,3 +72,15 @@
 .load-state > p { color: #555752; }
 .load-error { max-width: 38rem; margin: 1.2rem auto; padding: 1rem 1.2rem; border: 1px solid #dfc8bd; border-radius: 8px; background: #fffaf7; color: #663d2a; line-height: 1.5; text-align: left; }
 .load-error code { color: #30322e; }
+
+/* Confirmations stay centered and independent of scaled content underneath. */
+.modal-backdrop.modal-confirmation { align-items: center; padding: 1rem; background: rgb(28 29 26 / 24%); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+.modal-confirmation .modal-panel { width: min(440px, calc(100vw - 2rem)); border-radius: 14px; }
+.modal-confirmation .modal-body { padding: 2.5rem 1.75rem 1.75rem; text-align: center; scrollbar-gutter: auto; }
+.modal-confirmation h2 { margin: 0; font-size: 1.3rem; font-weight: 600; }
+.modal-confirmation p { margin: 1rem 0 0; color: var(--muted-ink); line-height: 1.6; }
+.modal-confirmation strong { color: var(--ink); font-weight: 500; }
+.modal-confirmation .confirmation-dates { margin-top: .4rem; font-size: .8rem; }
+.confirmation-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.75rem; margin-top: 1.5rem; }
+.confirmation-actions .text-action { min-height: 2.5rem; color: var(--ink); text-decoration-color: var(--card-gold); }
+.confirmation-actions .text-action:disabled { opacity: .4; cursor: default; }

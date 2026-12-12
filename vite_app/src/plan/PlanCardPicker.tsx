@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ActiveFilters, PaginatedCards, ProfileFilter } from "../components";
 import { cardMatchesSearch, cardsOfType, getChildCards, matchesPhilosophies, sortCards } from "../data";
 import { type CardType, type TrainingCard, type WebLibraryData } from "../types";
+import "./PlanCardPicker.css";
 
 export function PlanCardPicker({ data, level, parent, selectedTags, onToggleTag, profiles, onProfilesChange, onOpen, onSelect }: {
   data: WebLibraryData;
@@ -16,10 +17,26 @@ export function PlanCardPicker({ data, level, parent, selectedTags, onToggleTag,
 }) {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
-  const candidates = parent ? getChildCards(data, data.cards, parent, level) : cardsOfType(data.cards, level);
-  const visible = sortCards(data, candidates.filter((card) => cardMatchesSearch(data, card, search) &&
-    selectedTags.every((tag) => card.tags?.includes(tag)) && matchesPhilosophies(data, card, profiles, parent?.id)));
+  const [source, setSource] = useState<"linked" | "free">("linked");
+  const linked = parent ? getChildCards(data, data.cards, parent, level) : [];
+  const linkedIds = new Set(linked.map((card) => card.id));
+  const all = cardsOfType(data.cards, level);
+  const candidates = !parent ? all : source === "linked" ? linked : all.filter((card) => !linkedIds.has(card.id));
+  // Free choice uses each card's own library context, outside the parent's links.
+  const filterParentId = parent && source === "linked" ? parent.id : undefined;
+  const visible = sortCards(data, candidates.filter((card) => cardMatchesSearch(data, card, search, profiles) &&
+    selectedTags.every((tag) => card.tags?.includes(tag)) && matchesPhilosophies(data, card, profiles, filterParentId)));
+  const emptyMessage = !parent ? `No ${level} cards match these filters.` : source === "linked"
+    ? `No linked ${level} cards match these filters. Try Free choice or adjust the filters.`
+    : `No other ${level} cards match these filters. Try Linked or adjust the filters.`;
   return <>
+    {parent && <>
+      <div className="plan-card-source plan-view-tabs" role="group" aria-label="Card source">
+        <button type="button" className="text-action" aria-pressed={source === "linked"} onClick={() => { setSource("linked"); setPage(0); }}>Linked</button>
+        <button type="button" className="text-action" aria-pressed={source === "free"} onClick={() => { setSource("free"); setPage(0); }}>Free choice</button>
+      </div>
+      <p className="plan-card-source-note">{source === "linked" ? `Cards linked to ${parent.title}.` : `Other ${level} cards. Dates stay within ${parent.title}.`}</p>
+    </>}
     <section className="mode-toolbar">
       <div className="toolbar-controls">
         <input aria-label={`Search ${level} cards`} placeholder={`Search ${level} cards`} value={search} onChange={(event) => { setSearch(event.target.value); setPage(0); }} />
@@ -28,6 +45,6 @@ export function PlanCardPicker({ data, level, parent, selectedTags, onToggleTag,
       <ActiveFilters tags={selectedTags} onRemoveTag={onToggleTag} />
     </section>
     <PaginatedCards data={data} cards={visible} page={page} onPage={setPage} onOpen={onOpen} onSelect={onSelect}
-      selectedTags={selectedTags} onToggleTag={onToggleTag} emptyMessage={`No ${level} cards match these filters.`} />
+      selectedTags={selectedTags} onToggleTag={onToggleTag} emptyMessage={emptyMessage} />
   </>;
 }
