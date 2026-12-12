@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { ActiveFilters, CardsGrid, Pagination, ProfileFilter } from "./components";
+import { ActiveFilters, CardsGrid, PaginatedCards, ProfileFilter } from "./components";
 import { cardMatchesSearch, cardsOfType, getChildCards, matchesAllTerms, matchesPhilosophies, sortCards } from "./data";
-import { CARD_TYPES, PAGE_SIZE, type CardType, type TrainingCard, type WebLibraryData } from "./types";
+import { CARD_TYPES, type CardType, type TrainingCard, type WebLibraryData } from "./types";
 
 export type PathwayValue = Record<CardType, string | null>;
 
@@ -37,8 +37,7 @@ export function PathwaySelector({
     (selectedTags.length === 0 || selectedTags.every((tag) => card.tags?.includes(tag))) &&
     matchesPhilosophies(data, card, profiles, parent?.id),
   ));
-  const page = Math.min(pages[nextLevel ?? "complete"] ?? 0, Math.max(0, Math.ceil(visible.length / PAGE_SIZE) - 1));
-  const items = visible.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+
 
   function choose(card: TrainingCard) {
     const next = { ...value, [card.card_type]: card.id };
@@ -82,7 +81,10 @@ export function PathwaySelector({
         </div>
         <ActiveFilters tags={selectedTags} onRemoveTag={(tag) => onToggleTag(tag)} terms={terms} onRemoveTerm={(term) => { setTerms((current) => current.filter((item) => item !== term)); setPages({}); }} />
       </section>
-      {items.length ? <div className="paginated-cards" data-page-start><CardsGrid cards={items} data={data} onOpen={onOpen} onSelect={choose} selectLabel={selectLabel} selectedTags={selectedTags} onToggleTag={onToggleTag} /><Pagination total={visible.length} pageSize={PAGE_SIZE} page={page} onChange={(next) => setPages((current) => ({ ...current, [nextLevel]: next }))} /></div> : <p className="empty-state">No {nextLevel} cards match the current pathway filters.</p>}
+      <PaginatedCards cards={visible} data={data} page={pages[nextLevel] ?? 0}
+        onPage={(next) => setPages((current) => ({ ...current, [nextLevel]: next }))}
+        onOpen={onOpen} onSelect={choose} selectLabel={selectLabel} selectedTags={selectedTags} onToggleTag={onToggleTag}
+        emptyMessage={`No ${nextLevel} cards match the current pathway filters.`} />
     </> : selectionLocked ? null : showCompletedCards ? <><p className="pathway-complete">Pathway complete. Open a card to inspect details, or remove a step to revise it.</p><h2 className="card-group-title">Chosen pathway cards</h2><CardsGrid cards={CARD_TYPES.map((level) => selected[level]!).filter(Boolean)} data={data} onOpen={onOpen} selectedTags={selectedTags} onToggleTag={onToggleTag} /></> : <p className="pathway-complete">Pathway selection complete.</p>}
   </>;
 }

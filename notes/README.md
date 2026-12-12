@@ -4,6 +4,7 @@ This folder holds durable project notes. Keep each file focused so workflow, sch
 
 ## File Ownership
 
+- `project_structure.md`: code boundaries, module ownership and checks for structural changes.
 - `cloud_library_storage_workflow.md`: Google Drive storage, local cache, upload/download commands, bundle generation, and Python authoring helper workflows.
 - `schema_design_and_validation.md`: card classes, fields, references, pathway validation, registry behavior, display config, and session workout structure.
 - `card_library_rebuild_workflow.md`: deliberate full-library replacement, including safeguards for deleting obsolete Drive files.

@@ -53,8 +53,13 @@ Plans save in localStorage for this site's address, browser profile, and device.
 
 ## Source ownership
 
-- `src/App.tsx`: app modes, library loading, shared filters and detail navigation.
-- `src/components.tsx` and `src/styles.css`: shared card previews, text actions, filters, pagination and base visual styles. Reuse these when adding another card surface.
+- `src/App.tsx`: app state, library loading, shared filters and detail navigation. Tab-specific state stays here so switching tabs preserves selections.
+- `src/app/`: header/navigation and contact footer.
+- `src/features/`: controlled Browse, Today session, Card library and Coaching philosophies tab layouts. Build pathway remains in `src/PathwaySelector.tsx`.
+- `src/components/`: shared cards, filters, level tabs, pagination, markdown and modal controls, exported through one index. Reuse `PaginatedCards` instead of repeating page calculation and grid markup.
+- `src/hooks/useDismissableDetails.ts`: shared outside-click and Escape behavior for information/filter dropdowns.
+- `src/presentation.ts`: field labels and detail-value formatting.
+- `src/styles.css`: ordered imports of shared styles in `src/styles/`. Keep responsive overrides last to preserve the cascade.
 - `src/data.ts` and `src/discovery.ts`: card lookup, relationships and discovery rules.
 - `src/plan/MyPlan.tsx`: plan placements, browser persistence and editor coordination.
 - `src/plan/PlanCalendar.tsx` and `PlanCalendar.css`: month/year rendering and calendar navigation.
@@ -65,7 +70,7 @@ Plans save in localStorage for this site's address, browser profile, and device.
 - `src/plan/model.ts`: placement types, active storage key, decoding and hierarchy/range validation. Preserve the active storage format when changing UI code.
 - `src/plan/plan.css`: shared plan/editor layout and component stylesheet imports. Keep component rules in their owning file rather than adding overrides at the bottom.
 
-The current feature decisions and future planning work are in `PLAN.md`. Keep new app modes separate if they outgrow App.tsx; avoid moving unrelated card-library or Python code during a UI change.
+The current feature decisions and future planning work are in `PLAN.md`. Add future tab layouts in `src/features/`, reuse shared controls, and keep app-wide state in the shell when it must survive tab changes. The repository boundaries are described in `../notes/project_structure.md`.
 
 ## Publish updated cards
 

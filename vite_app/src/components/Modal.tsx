@@ -1,0 +1,53 @@
+import { useEffect, useRef, type ReactNode } from "react";
+
+export function Modal({
+  children,
+  onClose,
+  wide = false,
+  contentKey,
+}: {
+  children: ReactNode;
+  onClose: () => void;
+  wide?: boolean;
+  contentKey?: string;
+}) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (bodyRef.current) bodyRef.current.scrollTop = 0;
+  }, [contentKey]);
+  useEffect(() => {
+    const previousFocus = document.activeElement as HTMLElement | null;
+    const oldOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+      if (event.key === "Tab") {
+        const controls = panelRef.current?.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], input, summary, [tabindex="0"]');
+        if (!controls?.length) return;
+        const first = controls[0];
+        const last = controls[controls.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      }
+    };
+    window.addEventListener("keydown", handleKey);
+    return () => {
+      document.body.style.overflow = oldOverflow;
+      window.removeEventListener("keydown", handleKey);
+      previousFocus?.focus({ preventScroll: true });
+    };
+  }, [onClose]);
+  return (
+    <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === dialogRef.current) onClose(); }} ref={dialogRef}>
+      <div className={`modal-panel ${wide ? "modal-wide" : ""}`} role="dialog" aria-modal="true" aria-label="Card library details" ref={panelRef}>
+        <button className="modal-close" type="button" aria-label="Close dialog" onClick={onClose} ref={closeRef}>×</button>
+        <div className="modal-body" ref={bodyRef}>{children}</div>
+      </div>
+    </div>
+  );
+}
+

@@ -1,0 +1,21 @@
+import { ActiveFilters, PaginatedCards, ProfileFilter, ScopeTabs } from "../components";
+import type { CardResultsProps } from "./types";
+
+export function BrowseCards({ data, items, scope, search, onScopeChange, onSearchChange, profiles, onProfilesChange, tags, onRemoveTag, onToggleTag, page, onPage, onOpen }: CardResultsProps & {
+  scope: string;
+  search: string;
+  onScopeChange: (scope: string) => void;
+  onSearchChange: (search: string) => void;
+}) {
+  return <>
+    <section className="mode-toolbar browse-toolbar">
+      <ScopeTabs data={data} value={scope} onChange={onScopeChange} />
+      <div className="toolbar-controls">
+        <input aria-label="Search cards" value={search} onChange={(event) => onSearchChange(event.target.value)} placeholder="Search cards or training phase" />
+        <ProfileFilter data={data} value={profiles} onChange={onProfilesChange} />
+      </div>
+      <ActiveFilters tags={tags} onRemoveTag={onRemoveTag} />
+    </section>
+    <PaginatedCards cards={items} data={data} page={page} onPage={onPage} onOpen={onOpen} selectedTags={tags} onToggleTag={onToggleTag} />
+  </>;
+}

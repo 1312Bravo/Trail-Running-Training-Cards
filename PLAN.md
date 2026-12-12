@@ -107,3 +107,14 @@ Make base sessions discoverable across philosophies and make session cards usabl
 - [x] Audit all effective philosophy pathways, build the app, sync changed JSON, and verify Drive readback.
 
 Completed release: nine additions and 282 revised cards. All 375 individual card files and seven root files agree with Drive readback. The verified bundle passes the pipeline audit across all seven philosophies. All 23 Python tests, eight app discovery checks, TypeScript checking, content audits, and the production build pass. The deployment ZIP contains the matching card library and seven philosophy profiles. Publishing that ZIP to the existing Netlify project remains the established manual deployment step.
+
+## Project-wide maintenance 2026-12-12
+
+- [x] Review all browser tabs, shared UI and styles, data helpers, Python package boundaries and script entry points.
+- [x] Separate Browse, Today session, Card library and Coaching philosophies layouts from App.tsx while retaining tab state.
+- [x] Separate shared cards, filters, pagination, markdown and modal controls; reuse level tabs and paginated grids.
+- [x] Share dropdown dismissal behavior between app information and philosophy filters.
+- [x] Organize global styles into ordered files with responsive rules last.
+- [x] Move Python display metadata out of JSON file storage while preserving the original public builder and generated configuration.
+- [x] Document module ownership in notes/project_structure.md and the browser README.
+- [x] Verify TypeScript, production build, all eight discovery checks, all 23 Python tests and affected UI flows. Generated display configuration matches its pre-refactor hash. Browser checks cover tab state retention, Today search, library preview/details, pathway progression, philosophy dialogs, shared dropdown dismissal and the planning picker.

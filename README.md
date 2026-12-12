@@ -11,6 +11,8 @@ The active card source is Google Drive JSON. The local cache is downloaded into 
 - `notes/`: durable schema, evidence, and cloud-storage notes.
 - `vite_app/`: browser interface for browsing cards, building pathways, and reviewing coaching philosophies.
 
+For code ownership and maintenance checks, see [Project structure](notes/project_structure.md). The browser app file map is in [vite_app/README.md](vite_app/README.md).
+
 ## Card Workflow
 
 Google Drive JSON is the source of truth for real card content. The local cache is only a working copy, and Python card files are examples or temporary authoring scaffolds.
