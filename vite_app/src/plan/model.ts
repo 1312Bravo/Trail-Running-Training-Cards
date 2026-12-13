@@ -8,6 +8,7 @@ export interface Placement {
   start: string;
   end: string;
   parentId: string | null;
+  completed?: boolean;
 }
 
 export const STORAGE_KEY = "run-companion-deck.plan.v1";
@@ -27,6 +28,33 @@ export function covers(entry: Placement, day: string): boolean {
   return entry.start <= day && day <= entry.end;
 }
 
+export type PlanStatus = "history" | "in-progress" | "future";
+export type PlanStatusFilter = "all" | PlanStatus;
+export type PlanLevelFilters = Record<CardType, PlanStatusFilter>;
+export const FULL_PLAN_FILTERS: PlanLevelFilters = { macro: "all", mezzo: "all", micro: "all", session: "all" };
+
+// A finished session does not finish its ongoing parent block.
+export function placementStatus(entry: Placement, today: string): PlanStatus {
+  if (entry.end < today || (entry.level === "session" && entry.completed)) return "history";
+  return entry.start > today ? "future" : "in-progress";
+}
+
+// Each level filters its own placements; excluded parents hide their descendants too.
+export function filterPlanPlacements(entries: Placement[], filters: PlanLevelFilters, today: string): Placement[] {
+  const byId = new Map(entries.map((entry) => [entry.id, entry]));
+  return entries.filter((entry) => {
+    const seen = new Set<string>();
+    let ancestor: Placement | undefined = entry;
+    while (ancestor && !seen.has(ancestor.id)) {
+      const filter = filters[ancestor.level];
+      if (filter !== "all" && placementStatus(ancestor, today) !== filter) return false;
+      seen.add(ancestor.id);
+      ancestor = ancestor.parentId ? byId.get(ancestor.parentId) : undefined;
+    }
+    return true;
+  });
+}
+
 export function descendantIds(entries: Placement[], id: string): Set<string> {
   const ids = new Set([id]);
   // Depth is small, but use a closure so removals also work with reordered saved data.
@@ -36,6 +64,15 @@ export function descendantIds(entries: Placement[], id: string): Set<string> {
     entries.forEach((entry) => { if (entry.parentId && ids.has(entry.parentId)) ids.add(entry.id); });
   }
   return ids;
+}
+
+// Completion belongs to one scheduled session and can be corrected on past days.
+export function updateSessionCompletion(entries: Placement[], id: string, completed: boolean, today: string): Placement[] {
+  const entry = entries.find((item) => item.id === id);
+  if (!entry || entry.level !== "session") throw new Error("This planned session is no longer available.");
+  if (!validDay(today) || entry.start > today) throw new Error("Sessions can be checked off on their planned day or later.");
+  if (typeof completed !== "boolean") throw new Error("Choose a valid completion state.");
+  return entries.map((item) => item.id === id ? { ...item, completed } : item);
 }
 
 export interface PlanConflict {
@@ -95,6 +132,7 @@ export function decodePlan(raw: string | null): Placement[] {
     if (!value || typeof value !== "object") throw new Error("Invalid placement.");
     const item = value as Placement;
     if (typeof item.id !== "string" || !item.id || typeof item.cardId !== "string" || !item.cardId || !CARD_TYPES.includes(item.level) || !validDay(item.start) || !validDay(item.end) || !(item.parentId === null || typeof item.parentId === "string")) throw new Error("Invalid placement.");
+    if (item.completed !== undefined && (typeof item.completed !== "boolean" || item.level !== "session")) throw new Error("Invalid session completion.");
     return item;
   });
   if (new Set(entries.map((item) => item.id)).size !== entries.length || entries.some((item) => placementError(item, entries))) throw new Error("Invalid plan structure.");

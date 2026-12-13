@@ -37,20 +37,23 @@ export function PlanCalendar({ entries, cards, day, onSelectDay }: {
           const key = dateKey(new Date(cursor.getFullYear(), month, i + 1, 12));
           const planned = entries.filter((entry) => covers(entry, key)).sort((a, b) => CARD_TYPES.indexOf(a.level) - CARD_TYPES.indexOf(b.level));
           const sessions = planned.filter((entry) => entry.level === "session");
+          const completedCount = sessions.filter((entry) => entry.completed).length;
+          const allComplete = sessions.length > 0 && completedCount === sessions.length;
           const blocks = planned.filter((entry) => entry.level !== "session");
           const context = blocks[blocks.length - 1];
           const title = (entry: Placement) => cards.get(entry.cardId)?.title ?? "Unavailable card";
-          const label = `${formatDate(key)}${planned.length ? `, ${[...sessions, ...blocks].map(title).join(", ")}` : ", unplanned"}`;
+          const label = `${formatDate(key)}${planned.length ? `, ${[...sessions, ...blocks].map((entry) => `${title(entry)}${entry.completed ? " (completed)" : ""}`).join(", ")}` : ", unplanned"}`;
           const number = <span className="plan-date-number">{i + 1}</span>;
           return <button key={key} type="button" className={`plan-day${key === day ? " is-selected" : ""}${key === today ? " is-today" : ""}${(offset + i) % 7 >= 5 ? " is-weekend" : ""}${sessions.length ? " has-sessions" : ""}`}
             aria-pressed={key === day} aria-current={key === today ? "date" : undefined} aria-label={label}
             onClick={() => selectDay(key)}>
-            {compact ? <>{number}<span className="plan-dots" aria-hidden="true">{CARD_TYPES.filter((type) => planned.some((entry) => entry.level === type)).map((type) => <i className={`plan-color-${type}`} key={type} />)}</span></>
+            {compact ? <>{number}<span className="plan-dots" aria-hidden="true">{CARD_TYPES.filter((type) => planned.some((entry) => entry.level === type)).map((type) => <i className={`plan-color-${type}${type === "session" && allComplete ? " is-complete" : ""}`} key={type}>{type === "session" && allComplete ? "✓" : null}</i>)}</span></>
               : <>
                 <span className="plan-day-header">{number}<span className="plan-block-markers" aria-hidden="true">{blocks.map((entry) => <i className={`plan-block-marker plan-color-${entry.level}`} title={`${LEVEL_NAMES[entry.level]}: ${title(entry)}`} key={entry.id} />)}</span></span>
                 {sessions.length ? <>
-                  <span className="plan-day-entries">{sessions.slice(0, 2).map((entry) => <span className="plan-session-name plan-color-session" title={title(entry)} key={entry.id}>{title(entry)}</span>)}{sessions.length > 2 && <span className="plan-more">+{sessions.length - 2} more</span>}</span>
+                  <span className="plan-day-entries">{sessions.slice(0, 2).map((entry) => <span className="plan-session-name plan-color-session" title={title(entry)} key={entry.id}>{entry.completed && <span className="plan-calendar-session-check" aria-hidden="true">✓ </span>}{title(entry)}</span>)}{sessions.length > 2 && <span className="plan-more">+{sessions.length - 2} more</span>}</span>
                   <span className="plan-day-session-count" aria-hidden="true"><strong>{sessions.length}</strong><span>{sessions.length === 1 ? "session" : "sessions"}</span></span>
+                  {completedCount > 0 && <span className="plan-calendar-completion" aria-hidden="true">✓ {completedCount}/{sessions.length}</span>}
                 </> : context && <span className="plan-day-context" title={title(context)}><span className="plan-day-block-title">{title(context)}</span><span className="plan-day-block-label">{context.level[0].toUpperCase() + context.level.slice(1)}</span></span>}
               </>}
           </button>;

@@ -14,7 +14,7 @@ async function compile(file, dependencies = {}) {
 const types = await compile("types");
 const dates = await compile("plan/dates");
 const { formatDuration } = await import(dates);
-const { placementConflicts, placementError, decodePlan } = await import(await compile("plan/model", { "../types": types, "./dates": dates }));
+const { placementConflicts, placementError, decodePlan, updateSessionCompletion, placementStatus, filterPlanPlacements, FULL_PLAN_FILTERS } = await import(await compile("plan/model", { "../types": types, "./dates": dates }));
 const macro = { id: "macro", cardId: "macro-card", level: "macro", parentId: null, start: "2027-01-01", end: "2027-01-31" };
 const mezzo = { id: "mezzo", cardId: "mezzo-card", level: "mezzo", parentId: "macro", start: "2027-01-01", end: "2027-01-14" };
 const micro = { id: "micro", cardId: "micro-card", level: "micro", parentId: "mezzo", start: "2027-01-01", end: "2027-01-07" };
@@ -202,4 +202,101 @@ test("Missing or invalid durations do not invent a date range", () => {
 test("Gap arithmetic keeps inclusive days across leap dates", () => {
   const result = suggest({ preferredDay: "2028-02-27", minDate: "2028-02-01", maxDate: "2028-03-10", durationDays: 4, entries: [] });
   assert.equal(result.end, "2028-03-01");
+});
+
+
+test("Old plans without completion flags still load unchanged", () => {
+  assert.deepEqual(decodePlan(save(plan)), plan);
+  assert.equal(decodePlan(save(plan)).find(e => e.id === session.id).completed, undefined);
+});
+
+test("A session can be completed today and corrected on a later day", () => {
+  const original = JSON.stringify(plan);
+  const checked = updateSessionCompletion(plan, session.id, true, session.start);
+  assert.equal(checked.find(e => e.id === session.id).completed, true);
+  assert.equal(JSON.stringify(plan), original);
+  const unchecked = updateSessionCompletion(checked, session.id, false, "2027-01-05");
+  assert.equal(unchecked.find(e => e.id === session.id).completed, false);
+});
+
+test("A past session can receive its first completion check", () => {
+  const checked = updateSessionCompletion(plan, session.id, true, "2027-01-10");
+  assert.equal(checked.find(e => e.id === session.id).completed, true);
+});
+
+test("Future sessions cannot be checked or corrected ahead of their date", () => {
+  for (const completed of [true, false]) assert.throws(() => updateSessionCompletion(plan, session.id, completed, "2027-01-02"));
+});
+
+test("Repeated cards retain independent completion by placement ID", () => {
+  const repeat = { ...session, id: "repeat", start: "2027-01-04", end: "2027-01-04" };
+  const checked = updateSessionCompletion([...plan, repeat], session.id, true, "2027-01-05");
+  assert.equal(checked.find(e => e.id === session.id).completed, true);
+  assert.equal(checked.find(e => e.id === repeat.id).completed, undefined);
+  assert.deepEqual(checked.filter(e => e.id !== session.id), [...plan, repeat].filter(e => e.id !== session.id));
+});
+
+test("Completion checks round-trip through browser-save decoding", () => {
+  const checked = updateSessionCompletion(plan, session.id, true, "2027-01-05");
+  assert.deepEqual(decodePlan(save(checked)), checked);
+  const unchecked = updateSessionCompletion(checked, session.id, false, "2027-01-05");
+  assert.deepEqual(decodePlan(save(unchecked)), unchecked);
+});
+
+test("Invalid completion metadata and non-session updates are rejected", () => {
+  assert.throws(() => decodePlan(save(plan.map(e => e.id === session.id ? { ...e, completed: "yes" } : e))));
+  assert.throws(() => decodePlan(save(plan.map(e => e.id === macro.id ? { ...e, completed: true } : e))));
+  assert.throws(() => updateSessionCompletion(plan, macro.id, true, "2027-01-05"));
+  assert.throws(() => updateSessionCompletion(plan, "missing", true, "2027-01-05"));
+});
+
+
+test("Tree periods use inclusive day bounds and completed sessions move to history", () => {
+  assert.equal(placementStatus(micro, "2027-01-01"), "in-progress");
+  assert.equal(placementStatus(micro, "2027-01-07"), "in-progress");
+  assert.equal(placementStatus(micro, "2027-01-08"), "history");
+  assert.equal(placementStatus(micro, "2026-12-31"), "future");
+  assert.equal(placementStatus(session, "2027-01-03"), "in-progress");
+  assert.equal(placementStatus({ ...session, completed: true }, "2027-01-03"), "history");
+});
+
+test("A session filter leaves the visible parent levels and their settings intact", () => {
+  const past = { ...session, id: "past", start: "2027-01-02", end: "2027-01-02" };
+  const completed = { ...session, id: "completed", completed: true };
+  const future = { ...session, id: "future", start: "2027-01-04", end: "2027-01-04" };
+  const entries = [...plan, past, completed, future];
+  const before = structuredClone(entries);
+  assert.deepEqual(filterPlanPlacements(entries, { ...FULL_PLAN_FILTERS, session: "history" }, "2027-01-03"), [macro, mezzo, micro, past, completed]);
+  assert.deepEqual(filterPlanPlacements(entries, { ...FULL_PLAN_FILTERS, session: "in-progress" }, "2027-01-03"), plan);
+  assert.deepEqual(filterPlanPlacements(entries, { ...FULL_PLAN_FILTERS, session: "future" }, "2027-01-03"), [macro, mezzo, micro, future]);
+  assert.deepEqual(entries, before);
+});
+
+test("A parent level filter prunes excluded branches even when lower levels are Full", () => {
+  const futureRoot = { ...macro, id: "future-root", start: "2027-02-01", end: "2027-02-28" };
+  const entries = [...plan, futureRoot];
+  assert.deepEqual(filterPlanPlacements(entries, { ...FULL_PLAN_FILTERS, macro: "future" }, "2027-01-03"), [futureRoot]);
+  assert.deepEqual(filterPlanPlacements(entries, { ...FULL_PLAN_FILTERS, mezzo: "history" }, "2027-01-03"), [macro, futureRoot]);
+  assert.deepEqual(filterPlanPlacements(entries, { ...FULL_PLAN_FILTERS, micro: "future" }, "2027-01-03"), [macro, mezzo, futureRoot]);
+});
+
+test("Different filters at different levels retain a partial historical branch", () => {
+  const filters = { ...FULL_PLAN_FILTERS, macro: "in-progress", micro: "history", session: "history" };
+  assert.deepEqual(filterPlanPlacements(plan, filters, "2027-01-08"), plan);
+  assert.equal(placementStatus(micro, "2027-01-08"), "history");
+  assert.equal(placementStatus(macro, "2027-01-08"), "in-progress");
+  assert.equal(session.completed, undefined);
+});
+
+test("Empty child matches retain parents, while empty macro matches return an empty tree", () => {
+  assert.deepEqual(filterPlanPlacements(plan, { ...FULL_PLAN_FILTERS, session: "history" }, "2027-01-03"), [macro, mezzo, micro]);
+  assert.deepEqual(filterPlanPlacements(plan, { ...FULL_PLAN_FILTERS, macro: "history" }, "2027-01-03"), []);
+  assert.deepEqual(filterPlanPlacements([], FULL_PLAN_FILTERS, "2027-01-03"), []);
+});
+
+test("Full restores all placements and level filtering works with reordered saves", () => {
+  const entries = [session, micro, macro, mezzo];
+  assert.deepEqual(filterPlanPlacements(entries, { ...FULL_PLAN_FILTERS, micro: "history" }, "2027-01-08"), entries);
+  assert.deepEqual(filterPlanPlacements(entries, { ...FULL_PLAN_FILTERS, mezzo: "future" }, "2027-01-08"), [macro]);
+  assert.deepEqual(filterPlanPlacements(entries, FULL_PLAN_FILTERS, "2027-01-03"), entries);
 });

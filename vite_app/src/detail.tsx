@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useId, useMemo, useState } from "react";
 import {
   asList,
   asText,
@@ -9,7 +9,7 @@ import {
   philosophyName,
 } from "./data";
 import { CardPips, TagLabels, fieldLabel } from "./components";
-import type { TrainingCard, WebLibraryData } from "./types";
+import type { CardReference, TrainingCard, WebLibraryData } from "./types";
 
 type DetailRecord = Record<string, unknown>;
 
@@ -63,7 +63,7 @@ export function CardDetail({
       <div className={`detail-card-header detail-card-header-${card.card_type}`}>
         <div className="detail-card-title-row"><h2 className="detail-card-title">{card.title}</h2><CardPips type={card.card_type} /></div>
       </div>
-      <div className="detail-card-type-line">{displayLabel(data.display_config.card_type_labels[card.card_type])}</div>
+      <div className="detail-card-type-line"><span>{displayLabel(card.card_type)}</span></div>
       {card.summary && <section className="detail-section detail-section-summary"><div className="detail-section-label">{fieldLabel(data, "summary")}</div><div className="detail-section-value">{card.summary}</div></section>}
       {keyFacts.length > 0 && <section className={`detail-key-facts detail-key-facts-${card.card_type}`}>
         {keyFacts.map(([label, value]) => <div className="detail-key-fact" key={label}><span className="detail-key-fact-label">{label}</span><span className="detail-key-fact-value">{value}</span></div>)}
@@ -71,7 +71,7 @@ export function CardDetail({
       {history.length > 0 && <button className="button button-small history-back" type="button" onClick={onBack}>Back to {history[history.length - 1].title}</button>}
       {detailFields.map((field, index) => (
         <DetailSection
-          key={field}
+          key={`${card.id}-${field}`}
           field={field}
           value={card[field]}
           isLast={index === detailFields.length - 1}
@@ -110,26 +110,15 @@ function DetailSection({
   } ${isLast ? "detail-section-last" : ""}`;
 
   if (field === "tags") {
-    return <section className={`${sectionClass} detail-section-tags`}><div className="detail-section-label">{fieldLabel(data, field)}</div><TagLabels tags={asList(value)} selectedTags={selectedTags} onToggle={onToggleTag} /></section>;
+    return <section className={`${sectionClass} detail-section-tags`}><div className="detail-section-label">{fieldLabel(data, field)}</div><TagLabels tags={asList(value)} selectedTags={selectedTags} onToggle={onToggleTag} interactive={false} /></section>;
   }
 
   if (field === "references") {
-    const references = Array.isArray(value) ? value as DetailRecord[] : [];
+    const references = Array.isArray(value) ? value as CardReference[] : [];
     return (
       <section className={`${sectionClass} detail-section-references`}>
         <div className="detail-section-label">{fieldLabel(data, field)}</div>
-        <div className="detail-reference-list">
-          {references.map((reference, index) => {
-            const linked = cardsById.get(asText(reference.card_id));
-            const label = `${displayLabel(reference.relationship)}: ${linked?.title ?? asText(reference.card_id)}`;
-            const conditions = asList(reference.tags)
-              .filter((tag) => /^(when_|once_|skip_|smaller_)/.test(tag))
-              .map((tag) => tag.replaceAll("_", " "));
-            return linked
-              ? <button className="button button-small" title={conditions.length ? `${label}. ${conditions.join(". ")}` : label} type="button" key={`${label}-${index}`} onClick={() => onReference(linked)}>{label}</button>
-              : <span className="detail-reference-item" key={`${label}-${index}`}>{label}</span>;
-          })}
-        </div>
+        <LinkedCards references={references} cardsById={cardsById} onReference={onReference} />
       </section>
     );
   }
@@ -163,6 +152,63 @@ function DetailSection({
       </div>
     </section>
   );
+}
+
+function LinkedCards({ references, cardsById, onReference }: {
+  references: CardReference[];
+  cardsById: Map<string, TrainingCard>;
+  onReference: (card: TrainingCard) => void;
+}) {
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const id = useId();
+  const relationshipOrder = ["parent", "previous", "next", "alternative"];
+  const relationships = [...new Set(references.map((reference) => reference.relationship))]
+    .sort((left, right) => {
+      const leftOrder = relationshipOrder.indexOf(left);
+      const rightOrder = relationshipOrder.indexOf(right);
+      return (leftOrder < 0 ? relationshipOrder.length : leftOrder)
+        - (rightOrder < 0 ? relationshipOrder.length : rightOrder) || left.localeCompare(right);
+    });
+  const title = (reference: CardReference) => cardsById.get(reference.card_id)?.title ?? reference.card_id;
+
+  return <>
+    <div className="detail-reference-groups" aria-label="Linked card groups">
+      {relationships.map((relationship, index) => <button
+        className={`scope-tab ${expanded === relationship ? "is-selected" : ""}`}
+        type="button"
+        key={relationship}
+        id={`${id}-group-${index}`}
+        aria-expanded={expanded === relationship}
+        aria-controls={`${id}-list-${index}`}
+        onClick={() => setExpanded(expanded === relationship ? null : relationship)}
+      >
+        <span className="scope-tab-label">{displayLabel(relationship)}</span>
+        <span className="scope-tab-count">{references.filter((reference) => reference.relationship === relationship).length}</span>
+      </button>)}
+    </div>
+    {relationships.map((relationship, index) => <ul
+      className="detail-reference-list"
+      key={relationship}
+      id={`${id}-list-${index}`}
+      aria-labelledby={`${id}-group-${index}`}
+      hidden={expanded !== relationship}
+    >
+      {references.filter((reference) => reference.relationship === relationship)
+        .sort((left, right) => title(left).localeCompare(title(right), undefined, { numeric: true }))
+        .map((reference, referenceIndex) => {
+          const linked = cardsById.get(reference.card_id);
+          const label = title(reference);
+          const conditions = asList(reference.tags)
+            .filter((tag) => /^(when_|once_|skip_|smaller_)/.test(tag))
+            .map((tag) => tag.replaceAll("_", " "));
+          return <li key={`${reference.card_id}-${referenceIndex}`}>
+            {linked
+              ? <button className="text-action detail-reference-link" title={[label, ...conditions].join(". ")} type="button" onClick={() => onReference(linked)}><span>{label}</span><span className="detail-reference-arrow" aria-hidden="true">→</span></button>
+              : <span className="detail-reference-item">{label}</span>}
+          </li>;
+        })}
+    </ul>)}
+  </>;
 }
 
 function WorkoutGuide({ blocks, isLast }: { blocks: DetailRecord[]; isLast: boolean }) {

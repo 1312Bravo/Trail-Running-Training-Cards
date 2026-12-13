@@ -6,12 +6,12 @@
 .plan-calendar-toolbar > .plan-period-nav { grid-column: 2; justify-self: center; }
 .plan-calendar-toolbar > .plan-view-switch { grid-column: 3; justify-self: end; }
 .plan-period-nav h3 { min-width: 10rem; margin: 0; text-align: center; font-size: 1.2rem; font-weight: 500; }
-.plan-view-switch .button { min-height: 2.5rem; padding: .3rem .2rem; border: 0; border-bottom: 1px solid transparent; border-radius: 0; background: transparent; box-shadow: none; color: #62645f; font-size: .86rem; }
+.plan-view-switch .button { min-height: 2.5rem; padding: .3rem .2rem; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; color: #62645f; font-size: .86rem; text-decoration: none; }
 .plan-view-switch .button:hover { border-bottom-color: #b8bab3; background: transparent; }
 .plan-view-switch [aria-pressed="true"] { border-bottom-color: var(--card-gold); color: var(--ink); }
-.plan-view-switch .plan-calendar-today { text-decoration: underline; text-decoration-color: var(--card-gold); text-underline-offset: .25rem; }
+.plan-view-switch .plan-calendar-today { border-bottom-color: var(--card-gold); }
 .plan-period-nav .button { min-width: 2rem; min-height: 2.5rem; font-size: 1.2rem; padding: .12rem .3rem; border: 0; border-bottom: 1px solid transparent; border-radius: 0; background: transparent; box-shadow: none; color: var(--ink); }
-.plan-period-nav .button:hover { border-bottom-color: var(--card-gold); background: transparent; }
+.plan-period-nav .button:hover { text-decoration-color: #8f7428; }
 .plan-calendar-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-bottom: .85rem; }
 .plan-calendar-meta > p { margin: 0; color: #73756f; font-size: .76rem; }
 .plan-legend { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem 1rem; color: #64665f; font-size: .76rem; }
@@ -26,14 +26,13 @@
 .plan-blank { background: #fcfcfa; }
 .plan-day { display: flex; flex-direction: column; align-items: stretch; gap: .45rem; padding: .45rem .4rem; text-align: left; cursor: pointer; color: var(--ink); }
 .plan-day.is-weekend { background: #fcfcfa; }
-.plan-day:hover { background: #f8f7f2; }
-.plan-day.is-selected { background: #fbf8ed; box-shadow: inset 0 0 0 1px var(--card-gold); }
+.plan-day:hover .plan-date-number { text-decoration-color: #8f7428; }
 .plan-day:focus-visible { outline: 2px solid var(--card-gold); outline-offset: -3px; }
 .plan-day-header { display: flex; align-items: center; justify-content: space-between; gap: .2rem; min-height: 1.7rem; }
-.plan-date-number { align-self: flex-start; display: grid; place-items: center; flex: 0 0 auto; width: 1.6rem; height: 1.6rem; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.plan-date-number { align-self: flex-start; display: grid; place-items: center; flex: 0 0 auto; width: 1.6rem; height: 1.6rem; font-size: .85rem; font-variant-numeric: tabular-nums; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: .3rem; }
 .is-weekend .plan-date-number { color: #73756f; }
-.is-today .plan-date-number { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--card-gold); text-decoration-thickness: 2px; text-underline-offset: .3rem; }
-.is-selected .plan-date-number { font-weight: 600; }
+.is-today .plan-date-number { color: var(--ink); font-weight: 600; text-decoration-color: var(--card-gold); }
+.is-selected .plan-date-number { font-weight: 600; text-decoration-color: var(--card-gold); }
 .plan-block-markers { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 3px; }
 .plan-block-marker { display: block; width: 11px; height: 2px; border-radius: 1px; background: var(--plan-color); }
 .plan-day-entries { display: grid; gap: .35rem; }
@@ -44,16 +43,13 @@
 .plan-day-session-count, .plan-day-block-label { display: none; }
 .plan-calendar-footer-nav { display: flex; justify-content: center; gap: .15rem; margin-top: .5rem; }
 .plan-calendar-footer-nav .button { min-width: 2.75rem; min-height: 2.75rem; padding: 0; border: 0; background: transparent; box-shadow: none; color: var(--ink); font-size: 1.65rem; }
-.plan-calendar-footer-nav .button:hover { border-bottom-color: var(--card-gold); background: transparent; }
+.plan-calendar-footer-nav .button:hover { text-decoration-color: #8f7428; }
 .plan-year { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 1.5rem; }
-.plan-month-title { padding: .2rem 0 .5rem; border: 0; background: transparent; color: var(--ink); font: inherit; font-weight: 500; cursor: pointer; }
+.plan-month-title { padding: .2rem 0 .5rem; border: 0; background: transparent; color: var(--ink); font: inherit; font-weight: 500; text-decoration: underline; text-decoration-color: var(--card-gold); text-underline-offset: .2rem; cursor: pointer; }
 .plan-month-title:hover { text-decoration: underline; text-decoration-color: var(--card-gold); text-underline-offset: .2rem; }
 .is-compact .plan-days { border: 0; }
 .is-compact .plan-day, .is-compact .plan-blank { min-height: 36px; border: 0; background: #fff; box-shadow: none; }
-.is-compact .plan-day { padding: .15rem; align-items: center; gap: .1rem; border-radius: 3px; }
-.is-compact .plan-day.has-sessions { background: #faf6ea; }
-.is-compact .plan-day:hover { background: #f4f3ee; }
-.is-compact .plan-day.is-selected { background: #fbf8ed; box-shadow: inset 0 0 0 1px var(--card-gold); }
+.is-compact .plan-day { padding: .15rem; align-items: center; gap: .1rem; }
 .is-compact .plan-date-number { align-self: center; width: 1.3rem; height: 1.3rem; font-size: .75rem; }
 .plan-dots { display: flex; justify-content: center; align-items: center; gap: 2px; min-height: 6px; }
 .plan-dots i { width: 3px; height: 3px; }
@@ -84,4 +80,18 @@
   .plan-day-session-count { display: flex; align-items: center; gap: .25rem; }
   .plan-day-session-count > span { display: none; }
   .plan-day-session-count::after { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--card-gold); }
+}
+
+.plan-calendar-session-check { color: var(--card-gold); font-weight: 600; }
+.plan-calendar-completion { display: block; padding-left: .4rem; color: var(--muted-ink); font-size: .68rem; font-variant-numeric: tabular-nums; }
+.plan-dots .plan-color-session.is-complete { width: 9px; height: 10px; background: transparent; color: var(--card-gold); font-size: .65rem; line-height: 1; font-style: normal; }
+@media (max-width: 540px) {
+  .plan-calendar-completion { padding-left: 0; font-size: .62rem; }
+}
+
+@media (max-width: 380px) {
+  .is-compact .plan-date-number { max-width: 100%; }
+  .plan-dots { gap: 1px; }
+  .plan-dots i { width: 2px; height: 2px; }
+  .plan-dots .plan-color-session.is-complete { width: 7px; }
 }

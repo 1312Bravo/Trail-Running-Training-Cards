@@ -3,11 +3,18 @@
 .plan-tree-toolbar { margin-bottom: 1.25rem; text-align: center; }
 .plan-tree-toolbar h2 { margin: 0; font-size: 1.3rem; font-weight: 600; }
 .plan-tree-toolbar p { margin: .25rem 0 0; color: var(--muted-ink); font-size: .9rem; }
-.plan-tree .text-action { color: var(--ink); text-decoration-color: var(--card-gold); }
+.plan-tree .text-action { color: var(--ink); text-decoration: none; text-decoration-color: var(--card-gold); }
+.plan-tree .tag-link { text-decoration: none; }
+.plan-tree :is(.text-action, .tag-link, .plan-tree-summary-title, .plan-tree-size-step, .plan-tree-size-value):is(:hover, :focus-visible):not(:disabled) { text-decoration-line: underline; text-underline-offset: .2rem; }
+/* Keep selector underline weight identical while gold marks the selected option. */
+.plan-tree .plan-view-tabs .text-action:not(:disabled),
+.plan-tree .plan-view-tabs .text-action:is(:hover, :focus-visible):not(:disabled) { border-bottom-color: transparent; text-decoration-line: underline; text-decoration-color: #d6d6d6; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.plan-tree .plan-view-tabs .text-action[aria-pressed="true"]:not(:disabled) { text-decoration-color: var(--card-gold); }
 .plan-tree .text-action:disabled { opacity: .45; cursor: default; }
 .plan-tree-empty { max-width: 700px; margin: 1.5rem auto; padding: 2rem 1rem; border: 1px dashed #c9cac4; border-radius: 12px; text-align: center; background: #fcfcfa; }
 .plan-tree-empty h3 { margin: 0; font-size: 1.12rem; font-weight: 600; }
 .plan-tree-empty p { max-width: 28rem; margin: .6rem auto 1rem; color: var(--muted-ink); }
+.plan-tree-scroll[hidden] { display: none; }
 .plan-tree-scroll { display: flex; overflow-x: auto; padding: .5rem .5rem 1rem; }
 .plan-tree ul { list-style: none; padding: 0; margin: 0; }
 .plan-tree .plan-tree-roots { display: flex; flex: 0 0 auto; justify-content: center; width: max-content; min-width: 0; gap: 2rem; margin-inline: auto; }
@@ -33,8 +40,7 @@
 .plan-tree-view-hint { margin: .4rem auto 1.1rem; text-align: center; color: var(--muted-ink); font-size: .8rem; }
 .plan-tree-summary { display: grid; gap: .35rem; padding: .25rem 0 .45rem; text-align: center; }
 .plan-tree-summary-level { display: flex; align-items: center; justify-content: center; gap: .45rem; color: var(--muted-ink); font-size: .65rem; text-transform: uppercase; letter-spacing: .06em; }
-.plan-tree-summary-title { padding: .15rem 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: .92rem; line-height: 1.3; cursor: pointer; text-align: center; }
-.plan-tree-summary-title:hover { text-decoration: underline; text-decoration-color: var(--card-gold); text-underline-offset: .2rem; }
+.plan-tree-summary-title { padding: .15rem 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: .92rem; line-height: 1.3; text-decoration: none; text-decoration-color: var(--card-gold); text-underline-offset: .2rem; cursor: pointer; text-align: center; }
 .plan-tree-view-full .plan-tree-node { width: 216px; }
 .plan-tree-view-branch .plan-tree-node { width: 280.8px; }
 .plan-tree-preview-scale { width: 432px; zoom: .5; }
@@ -50,9 +56,9 @@
 .plan-tree-size { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .55rem; margin: .35rem auto .7rem; color: var(--muted-ink); font-size: .73rem; }
 .plan-tree-size > label { margin-right: .25rem; }
 .plan-tree-size-adjust { display: flex; align-items: center; gap: .2rem; }
-.plan-tree-size-step { display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0; border: 0; background: transparent; color: #62645f; font: inherit; font-size: 1.15rem; cursor: pointer; }
+.plan-tree-size-step { display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0; border: 0; background: transparent; color: #62645f; font: inherit; font-size: 1.15rem; text-decoration: none; text-decoration-color: var(--card-gold); text-underline-offset: .2rem; cursor: pointer; }
 .plan-tree-size-step:hover { color: var(--ink); }
-.plan-tree-size-step:disabled { opacity: .3; cursor: default; }
+.plan-tree-size-step:disabled { opacity: .3; cursor: default; text-decoration: none; }
 .plan-tree-size input { appearance: none; -webkit-appearance: none; width: clamp(80px, 16vw, 130px); height: 2rem; margin: 0; background: transparent; cursor: pointer; }
 .plan-tree-size input::-webkit-slider-runnable-track { height: 1px; background: linear-gradient(to right, var(--card-gold) 0%, var(--card-gold) var(--tree-size-progress), #d5d6d0 var(--tree-size-progress), #d5d6d0 100%); }
 .plan-tree-size input::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 11px; height: 11px; margin-top: -5px; border: 1px solid var(--card-gold); border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(40 41 35 / 12%); }
@@ -62,5 +68,41 @@
 .plan-tree-size input:hover::-webkit-slider-thumb { background: #faf7ed; }
 .plan-tree-size input:hover::-moz-range-thumb { background: #faf7ed; }
 .plan-tree-size :focus-visible { outline: 1px solid var(--card-gold); outline-offset: 3px; border-radius: 3px; }
-.plan-tree-size-value { min-width: 2.8rem; min-height: 2rem; padding: .2rem 0; border: 0; background: transparent; color: #73756f; font: inherit; font-variant-numeric: tabular-nums; cursor: pointer; }
-.plan-tree-size-value:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--card-gold); text-underline-offset: .2rem; }
+.plan-tree-size-value { min-width: 2.8rem; min-height: 2rem; padding: .2rem 0; border: 0; background: transparent; color: #73756f; font: inherit; font-variant-numeric: tabular-nums; text-decoration: none; text-decoration-color: var(--card-gold); text-underline-offset: .2rem; cursor: pointer; }
+.plan-tree-size-value:hover { color: var(--ink); }
+
+/* Period styling belongs to individual placements, never the whole branch. */
+.plan-tree-node.is-current::before { content: ""; position: absolute; top: .1rem; bottom: .1rem; left: -.4rem; width: 0; border-left: 2px solid var(--card-gold); pointer-events: none; }
+.plan-tree-node.is-current + .plan-tree-child-group > .plan-tree-children::before,
+.plan-tree-children > .is-current-branch::before,
+.plan-tree-children > .is-current-branch::after { border-color: var(--card-gold); }
+.plan-tree-status-a11y { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.plan-tree-node.is-historical { filter: grayscale(1); --ink: #858585; --muted-ink: #858585; }
+.plan-tree-node.is-historical .plan-tree-dates,
+.plan-tree-node.is-historical .plan-tree-summary-title { color: #85897e; }
+.plan-tree-node.is-historical .plan-tree-summary-level { color: #8d9185; }
+.plan-tree-node.is-historical .preview-card-pip { color: #aeb2a5; text-shadow: none; }
+.plan-tree-node.is-historical .plan-tree-preview-scale { opacity: .65; }
+.plan-tree-node.is-historical .preview-card { background: #eeefeb; box-shadow: inset 0 0 0 4px #e2e4dd; }
+.plan-tree-node.is-historical .text-action { color: #858585; text-decoration-color: #b0b0b0; }
+.plan-tree-node.is-historical .text-action:hover { color: #676767; text-decoration-color: #929292; }
+.plan-tree-child-group { position: relative; display: flex; flex-direction: column; align-items: center; padding-top: 1.1rem; }
+.plan-tree-child-group::before { content: ""; position: absolute; top: 0; left: 50%; height: .9rem; border-left: 1px solid #d3d4ce; }
+.plan-tree-node.is-current + .plan-tree-child-group::before { border-color: var(--card-gold); }
+.plan-tree-level-controls { display: grid; justify-items: center; gap: .2rem; margin: .4rem auto .5rem; }
+.plan-tree-level-label { color: var(--muted-ink); font-size: .64rem; letter-spacing: .08em; text-transform: uppercase; }
+.plan-tree-level-controls > .plan-view-tabs { display: flex; justify-content: center; gap: .65rem; }
+.plan-tree-level-controls .text-action { padding-inline: 0; font-size: .65rem; min-height: 1.8rem; }
+.plan-tree-level-empty { margin: .7rem auto; color: var(--muted-ink); font-size: .72rem; text-align: center; }
+.plan-tree-period-note { margin: .55rem auto 1.1rem; max-width: 32rem; padding-inline: .5rem; text-align: center; color: var(--muted-ink); font-size: .74rem; }
+.plan-tree-filter-empty { margin: 1rem auto 2rem; text-align: center; color: var(--muted-ink); font-size: .85rem; }
+
+/* Keep the three views distinct: scan text, inspect one branch, or scale the full tree. */
+.plan-tree-view-overview .plan-tree-node { width: 196px; }
+.plan-tree-view-overview .plan-tree-dates { gap: .05rem; margin-bottom: .2rem; }
+.plan-tree-view-overview .plan-tree-summary { gap: .18rem; padding: .08rem 0 .2rem; }
+.plan-tree-view-overview .plan-tree-children { padding-top: 1.15rem; }
+.plan-tree-view-branch .plan-tree-node.is-focused .plan-tree-dates { font-weight: 600; }
+.plan-tree-view-branch .plan-tree-node.is-focused .plan-tree-dates > span:first-child { text-decoration: underline; text-decoration-color: var(--card-gold); text-underline-offset: .2rem; }
+
+.plan-tree-view-branch .plan-tree-node.is-current::before { display: none; }

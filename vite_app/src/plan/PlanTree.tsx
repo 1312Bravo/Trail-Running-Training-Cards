@@ -1,11 +1,18 @@
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { CardPips, CardPreview, Modal } from "../components";
-import { CARD_TYPES, type TrainingCard, type WebLibraryData } from "../types";
-import { formatDate, formatDuration } from "./dates";
-import { covers, descendantIds, type Placement } from "./model";
+import { CARD_TYPES, type CardType, type TrainingCard, type WebLibraryData } from "../types";
+import { dateKey, formatDate, formatDuration } from "./dates";
+import { covers, descendantIds, filterPlanPlacements, FULL_PLAN_FILTERS, placementStatus, type PlanLevelFilters, type PlanStatus, type PlanStatusFilter, type Placement } from "./model";
 
 type TreeView = "overview" | "branch" | "full";
-const TREE_VIEWS: { id: TreeView; label: string }[] = [{ id: "overview", label: "Overview" }, { id: "branch", label: "Branch" }, { id: "full", label: "Full tree" }];
+const TREE_VIEWS: { id: TreeView; label: string }[] = [{ id: "overview", label: "Outline" }, { id: "branch", label: "Path" }, { id: "full", label: "Full tree" }];
+
+const STATUS_LABELS: Record<PlanStatus, string> = { history: "History", "in-progress": "In progress", future: "Future" };
+const STATUS_FILTERS: { id: PlanStatusFilter; label: string }[] = [
+  { id: "in-progress", label: "In progress" }, { id: "future", label: "Future" },
+  { id: "history", label: "History" }, { id: "all", label: "Full" },
+];
+const DEFAULT_LEVEL_FILTERS: PlanLevelFilters = { macro: "in-progress", mezzo: "in-progress", micro: "in-progress", session: "in-progress" };
 
 export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day, calendarFocus, disabled, onAdd, onEdit, onOpen, onRemove }: {
   data: WebLibraryData;
@@ -21,15 +28,19 @@ export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day,
   onOpen: (card: TrainingCard) => void;
   onRemove: (id: string) => void;
 }) {
+  const today = dateKey(new Date());
   const [treeSize, setTreeSize] = useState(100);
+  const [levelFilters, setLevelFilters] = useState<PlanLevelFilters>({ ...DEFAULT_LEVEL_FILTERS });
   const [view, setView] = useState<TreeView>("overview");
   const [focusId, setFocusId] = useState<string | null>(null);
   const [focusDay, setFocusDay] = useState<string | null>(null);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [removing, setRemoving] = useState<string | null>(null);
   const [focusNotice, setFocusNotice] = useState("");
+  useEffect(() => { if (!entries.length) setLevelFilters({ ...DEFAULT_LEVEL_FILTERS }); }, [entries.length]);
   useEffect(() => {
     if (!calendarFocus) return;
+    setLevelFilters({ ...FULL_PLAN_FILTERS });
     setFocusNotice("");
     setFocusDay(calendarFocus.planned ? calendarFocus.day : null);
     setFocusId(null);
@@ -55,13 +66,20 @@ export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day,
   const removalTarget = removing ? entriesById.get(removing) : undefined;
   const removalCount = removalTarget ? descendantIds(entries, removalTarget.id).size - 1 : 0;
   const closeRemoval = useCallback(() => setRemoving(null), []);
-  const focused = focusId ? entriesById.get(focusId) : undefined;
+  const matching = filterPlanPlacements(sorted, levelFilters, today);
+  const plannedParents = new Set(sorted.map((entry) => entry.parentId));
+  const matchingParents = new Set(matching.map((entry) => entry.parentId));
+  const filtersActive = CARD_TYPES.some((level) => levelFilters[level] !== "all");
+  const deepestFiltered = CARD_TYPES.slice().reverse().find((level) => levelFilters[level] !== "all");
+  const preferred = deepestFiltered ? matching.filter((entry) => entry.level === deepestFiltered) : matching;
+  const focusCandidates = preferred.length ? preferred : matching;
+  const focused = focusId ? matching.find((entry) => entry.id === focusId) : undefined;
   const activeFocus = focused
-    ?? sorted.filter((entry) => covers(entry, day)).sort((a, b) => CARD_TYPES.indexOf(b.level) - CARD_TYPES.indexOf(a.level))[0]
-    ?? sorted.slice().sort((a, b) => CARD_TYPES.indexOf(b.level) - CARD_TYPES.indexOf(a.level))[0];
+    ?? (filtersActive ? [] : focusCandidates.filter((entry) => covers(entry, day))).sort((a, b) => CARD_TYPES.indexOf(b.level) - CARD_TYPES.indexOf(a.level))[0]
+    ?? focusCandidates.slice().sort((a, b) => CARD_TYPES.indexOf(b.level) - CARD_TYPES.indexOf(a.level))[0];
   // A calendar day can contain several sessions; include every matching path.
   const path = new Set<string>();
-  const targets = focusDay ? sorted.filter((entry) => covers(entry, focusDay)) : activeFocus ? [activeFocus] : [];
+  const targets = focusDay ? matching.filter((entry) => covers(entry, focusDay)) : activeFocus ? [activeFocus] : [];
   for (const target of targets) {
     let ancestor: Placement | undefined = target;
     while (ancestor && !path.has(ancestor.id)) {
@@ -69,7 +87,7 @@ export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day,
       ancestor = ancestor.parentId ? entriesById.get(ancestor.parentId) : undefined;
     }
   }
-  const visible = view === "branch" ? sorted.filter((entry) => path.has(entry.id)) : sorted;
+  const visible = view === "branch" ? matching.filter((entry) => path.has(entry.id)) : matching;
   const childrenByParent = new Map<string | null, Placement[]>();
   for (const entry of visible) {
     const siblings = childrenByParent.get(entry.parentId) ?? [];
@@ -83,6 +101,7 @@ export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day,
     setView("branch");
   }
   function showWholePlan() {
+    setLevelFilters({ ...FULL_PLAN_FILTERS });
     setFocusNotice("");
     setFocusDay(null);
     setFocusId(null);
@@ -90,17 +109,36 @@ export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day,
     setRemoving(null);
     setView("overview");
   }
+  function changeStatusFilter(level: CardType, next: PlanStatusFilter) {
+    setLevelFilters((current) => ({ ...current, [level]: next }));
+    setFocusNotice("");
+    setFocusId(null);
+    setFocusDay(null);
+    setCollapsed(new Set());
+  }
+  function levelControls(level: CardType) {
+    return <div className="plan-tree-level-controls">
+      <span className="plan-tree-level-label">{level}</span>
+      <div className="plan-view-tabs" role="group" aria-label={`${level[0].toUpperCase() + level.slice(1)} visibility`}>
+        {STATUS_FILTERS.map((option) => <button key={option.id} type="button" className="text-action" aria-pressed={levelFilters[level] === option.id} onClick={() => changeStatusFilter(level, option.id)}>{option.label}</button>)}
+      </div>
+    </div>;
+  }
   function toggle(id: string) {
     setCollapsed((current) => { const next = new Set(current); if (next.has(id)) next.delete(id); else next.add(id); return next; });
   }
   function node(entry: Placement) {
     const card = cards.get(entry.cardId);
+    const status = placementStatus(entry, today);
+    const isCurrent = status === "in-progress";
     const children = childrenByParent.get(entry.id) ?? [];
     const childLevel = CARD_TYPES[CARD_TYPES.indexOf(entry.level) + 1];
+    const hasPlannedChildren = plannedParents.has(entry.id);
+    const noMatchingChildren = !matchingParents.has(entry.id);
     const closed = view !== "branch" && collapsed.has(entry.id);
-    return <li className="plan-tree-branch" key={entry.id}>
-      <div className={`plan-tree-node plan-color-${entry.level}${covers(entry, day) ? " is-current" : ""}${activeFocus?.id === entry.id ? " is-focused" : ""}`}>
-        <div className="plan-tree-dates"><span>{formatDate(entry.start)}{entry.end !== entry.start && <> - {formatDate(entry.end)}</>}</span><small>{formatDuration(entry.start, entry.end)}</small></div>
+    return <li className={`plan-tree-branch${isCurrent ? " is-current-branch" : ""}`} key={entry.id}>
+      <div data-status={status} className={`plan-tree-node plan-color-${entry.level}${isCurrent ? " is-current" : ""}${status === "history" ? " is-historical" : ""}${status === "future" ? " is-future" : ""}${activeFocus?.id === entry.id ? " is-focused" : ""}`}>
+        <div className="plan-tree-dates"><span>{formatDate(entry.start)}{entry.end !== entry.start && <> - {formatDate(entry.end)}</>}</span><small>{formatDuration(entry.start, entry.end)}{entry.level === "session" && entry.completed && <span> · ✓ Completed</span>}</small><span className="plan-tree-status-a11y">{STATUS_LABELS[status]}</span></div>
         {view === "overview" ? <div className="plan-tree-summary">
           <button type="button" className="plan-tree-summary-title" onClick={() => focus(entry)} aria-label={`Show branch for ${card?.title ?? "unavailable card"}, ${formatDate(entry.start)}`}>{card?.title ?? "Unavailable card"}</button>
           <div className="plan-tree-summary-level"><span>{entry.level}</span><CardPips type={entry.level} /></div>
@@ -117,18 +155,22 @@ export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day,
           <button type="button" className="text-action" disabled={disabled} onClick={() => setRemoving(entry.id)}>Remove</button>
         </div>
       </div>
-      {children.length > 0 && !closed && <ul className="plan-tree-children">{children.map(node)}</ul>}
+      {childLevel && hasPlannedChildren && !closed && (view !== "branch" || children.length > 0 || (levelFilters[childLevel] !== "all" && noMatchingChildren)) && <div className="plan-tree-child-group">
+        {levelControls(childLevel)}
+        {children.length ? <ul className="plan-tree-children">{children.map(node)}</ul> : <p className="plan-tree-level-empty">No {childLevel} cards match.</p>}
+      </div>}
     </li>;
   }
   return <section id="plan-tree" className={`plan-tree plan-tree-view-${view}`} aria-label="Your training plan">
-    <div className="plan-tree-toolbar"><div><h2>Your plan</h2><p>Build your plan one block at a time.</p></div></div>
+    <div className="plan-tree-toolbar"><h2>Your plan</h2></div>
     {focusNotice && <p className="plan-tree-focus-notice" role="status">{focusNotice}</p>}
     {!entries.length ? <div className="plan-tree-empty"><h3>Start with a macro card</h3><p>Choose its dates, then add mezzo blocks, micro blocks and sessions when you need them.</p><button className="text-action" disabled={disabled} onClick={() => onAdd(null)}>Choose macro card</button></div>
       : <>
+        {filtersActive && <p className="plan-tree-period-note" role="status">Showing filtered levels. <button type="button" className="text-action" onClick={() => { setLevelFilters({ ...FULL_PLAN_FILTERS }); setCollapsed(new Set()); }}>Reset filters</button></p>}
         <div className="plan-tree-view-controls plan-view-tabs" role="group" aria-label="Plan tree view">
           {TREE_VIEWS.map((option) => <button key={option.id} className="text-action" aria-pressed={view === option.id} onClick={() => { setFocusNotice(""); setView(option.id); }}>{option.label}</button>)}
         </div>
-        <div className="plan-tree-size">
+        {view === "full" && <div className="plan-tree-size">
           <label htmlFor="plan-tree-size">Tree size</label>
           <div className="plan-tree-size-adjust">
             <button type="button" className="plan-tree-size-step" aria-label="Make tree smaller" disabled={treeSize === 60} onClick={() => setTreeSize((size) => Math.max(60, size - 10))}>−</button>
@@ -136,15 +178,17 @@ export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day,
             <button type="button" className="plan-tree-size-step" aria-label="Make tree larger" disabled={treeSize === 140} onClick={() => setTreeSize((size) => Math.min(140, size + 10))}>+</button>
           </div>
           <button type="button" className="plan-tree-size-value" title="Reset to 100%" aria-label={`Tree size ${treeSize}%. Reset to 100%`} onClick={() => setTreeSize(100)}><output htmlFor="plan-tree-size">{treeSize}%</output></button>
-        </div>
-        {view === "branch" ? <div className="plan-tree-focus-controls"><label className="plan-tree-focus-picker">Show branch to
+        </div>}
+        {view === "branch" && matching.length > 0 ? <div className="plan-tree-focus-controls"><label className="plan-tree-focus-picker">Show branch to
           <select value={focusDay ? "selected-day" : activeFocus?.id ?? ""} onChange={(event) => { setFocusNotice(""); setFocusDay(null); setFocusId(event.target.value); }}>
             {focusDay && <option value="selected-day">Cards on {formatDate(focusDay)}</option>}
-            {sorted.map((entry) => <option key={entry.id} value={entry.id}>{entry.level}: {cards.get(entry.cardId)?.title ?? "Unavailable card"} ({formatDate(entry.start)})</option>)}
+            {matching.map((entry) => <option key={entry.id} value={entry.id}>{entry.level}: {cards.get(entry.cardId)?.title ?? "Unavailable card"} ({formatDate(entry.start)})</option>)}
           </select>
-        </label><button type="button" className="text-action" onClick={showWholePlan}>Show whole plan</button></div> : <p className="plan-tree-view-hint">{view === "overview" ? "Choose a title to explore its branch." : "Small previews of every branch. Open any card for details."}</p>}
+        </label><button type="button" className="text-action" onClick={showWholePlan}>Show whole plan</button></div> : view !== "branch" ? <p className="plan-tree-view-hint">{view === "overview" ? "A compact outline of every planned block." : "Small previews of every planned card."}</p> : null}
+        {levelControls("macro")}
         <div className="plan-tree-add-root"><button className="text-action" disabled={disabled} onClick={() => onAdd(null)}>+ Add macro</button></div>
-        <div className="plan-tree-scroll" tabIndex={0} role="region" aria-label="Plan branches. Scroll horizontally to explore.">
+        {!matching.length && <p className="plan-tree-filter-empty">No macro cards match these filters. <button type="button" className="text-action" onClick={showWholePlan}>Show whole plan</button></p>}
+        <div className="plan-tree-scroll" hidden={!matching.length} tabIndex={0} role="region" aria-label="Plan branches. Scroll horizontally to explore.">
           <ul className="plan-tree-roots" style={{ zoom: treeSize / 100 }}>{(childrenByParent.get(null) ?? []).map(node)}</ul>
         </div>
       </>}

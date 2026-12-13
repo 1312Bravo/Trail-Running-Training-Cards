@@ -4,7 +4,7 @@ import { PlanTree } from "./PlanTree";
 import { PlanCardPicker } from "./PlanCardPicker";
 import { CardPreview } from "../components";
 import { BlockScheduleForm } from "./BlockScheduleForm";
-import { covers, decodePlan, descendantIds, LEVEL_NAMES, placementConflicts, placementError, STORAGE_KEY, type BlockSchedule, type Placement } from "./model";
+import { covers, decodePlan, descendantIds, LEVEL_NAMES, placementConflicts, placementError, STORAGE_KEY, updateSessionCompletion, type BlockSchedule, type Placement } from "./model";
 import { dateKey } from "./dates";
 import { PlanCalendar } from "./PlanCalendar";
 import { PlanDay } from "./PlanDay";
@@ -74,6 +74,7 @@ export function MyPlan({ data, onOpen, selectedTags, onToggleTag, profiles, onPr
   }
 
   function selectCalendarDay(next: string) {
+    setError("");
     setDay(next);
     setShowDay(true);
   }
@@ -95,11 +96,21 @@ export function MyPlan({ data, onOpen, selectedTags, onToggleTag, profiles, onPr
     const placement: Placement = {
       id: editing?.id ?? crypto.randomUUID(), cardId: activeCard.id, level: activeCard.card_type,
       start: schedule.start, end: schedule.end, parentId: editor.parentId,
+      ...(editing?.level === "session" && editing.completed && editing.start === schedule.start ? { completed: true } : {}),
     };
     const next = editing ? entries.map((item) => item.id === editing.id ? placement : item) : [...entries, placement];
     const invalid = placementError(placement, next);
     if (invalid) { setError(invalid); return; }
     if (commit(next)) { setEditor(null); setError(""); }
+  }
+
+  function setSessionComplete(id: string, completed: boolean) {
+    try {
+      const next = updateSessionCompletion(entries, id, completed, dateKey(new Date()));
+      if (commit(next)) setError("");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Could not update this session's checkmark.");
+    }
   }
 
   function removeBranch(id: string) {
@@ -141,7 +152,7 @@ export function MyPlan({ data, onOpen, selectedTags, onToggleTag, profiles, onPr
     {!editor && error && <p className="plan-error" role="alert">{error}</p>}
     <PlanCalendar entries={entries} cards={cards} day={day} onSelectDay={selectCalendarDay} />
     {showDay && <PlanDay day={day} entries={entries} cards={cards} data={data} selectedTags={selectedTags} onToggleTag={onToggleTag}
-      onClose={closeDay} onSelectDay={selectCalendarDay} onOpenBranch={openDayBranch} disabled={Boolean(storageError)} editorOpen={Boolean(editor)}
+      error={error} onCompletionChange={setSessionComplete} onClose={closeDay} onSelectDay={selectCalendarDay} onOpenBranch={openDayBranch} disabled={Boolean(storageError)} editorOpen={Boolean(editor)}
       onOpen={(card) => { closeDay(); onOpen(card); }} onAdd={(parentId) => { closeDay(); openEditor({ parentId }); }} /> }
   </div>;
 }

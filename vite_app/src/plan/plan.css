@@ -28,9 +28,11 @@
 .plan-editor-heading small { display: block; margin-top: .2rem; font-size: .83rem; font-weight: 400; color: var(--muted-ink); }
 .plan-active-card .preview-card-item { width: 100%; max-width: 432px; margin: 0 auto; }
 
-/* Shared active-only underline for tree views and date modes. */
-.plan-view-tabs .text-action { min-height: 2.5rem; padding: .3rem 0; border-bottom: 1px solid transparent; text-decoration: none; }
+/* Text selectors share a quiet underline; gold identifies the selected view. */
+.plan-view-tabs .text-action { min-height: 2.5rem; padding: .3rem 0; border-bottom: 1px solid var(--line); text-decoration: none; }
+.plan-view-tabs .text-action:hover:not(:disabled) { border-bottom-color: #8f7428; }
 .plan-view-tabs .text-action[aria-pressed="true"] { border-bottom-color: var(--card-gold); }
+.plan-view-tabs .text-action:disabled { border-bottom-color: transparent; }
 
 @media (max-width: 600px) {
   .plan-editor-heading { grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; padding: 0; }

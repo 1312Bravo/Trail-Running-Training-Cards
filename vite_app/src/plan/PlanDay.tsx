@@ -4,7 +4,7 @@ import { addDays, dateKey, formatDate, formatWeekdayDate, validDay } from "./dat
 import { covers, type Placement } from "./model";
 import "./PlanDay.css";
 
-export function PlanDay({ day, entries, cards, data, selectedTags, onToggleTag, onOpen, onClose, onOpenBranch, onAdd, onSelectDay, disabled, editorOpen }: {
+export function PlanDay({ day, entries, cards, data, selectedTags, onToggleTag, onOpen, onClose, onOpenBranch, onAdd, onSelectDay, onCompletionChange, error, disabled, editorOpen }: {
   day: string;
   entries: Placement[];
   cards: Map<string, TrainingCard>;
@@ -16,6 +16,8 @@ export function PlanDay({ day, entries, cards, data, selectedTags, onToggleTag, 
   onOpenBranch: () => void;
   onAdd: (parentId: string | null) => void;
   onSelectDay: (day: string) => void;
+  onCompletionChange: (id: string, completed: boolean) => void;
+  error?: string;
   disabled: boolean;
   editorOpen: boolean;
 }) {
@@ -25,7 +27,10 @@ export function PlanDay({ day, entries, cards, data, selectedTags, onToggleTag, 
   const missing = sessions.length - available.length;
   const parent = active.find((entry) => entry.level === "micro") ?? active.find((entry) => entry.level === "mezzo") ?? active.find((entry) => entry.level === "macro");
   const nextLevel = parent ? CARD_TYPES[CARD_TYPES.indexOf(parent.level) + 1] : "macro";
-  const isToday = day === dateKey(new Date());
+  const today = dateKey(new Date());
+  const isToday = day === today;
+  const completionAllowed = day <= today;
+  const completedCount = sessions.filter((entry) => entry.completed).length;
   const previousDay = addDays(day, -1);
   const nextDay = addDays(day, 1);
   const cannotAdd = disabled || editorOpen || Boolean(parent && !cards.has(parent.cardId));
@@ -49,14 +54,34 @@ export function PlanDay({ day, entries, cards, data, selectedTags, onToggleTag, 
         })} />
         {active.length > 0 && <div className="preview-select-row plan-day-branch-link"><button type="button" className="text-action" onClick={onOpenBranch}>Open tree branch</button></div>}
       </div>
-      <div className="plan-day-session-heading"><h3>{isToday ? "Today's sessions" : "Planned sessions"}{sessions.length > 0 && <span> · {sessions.length}</span>}</h3>
+      <div className="plan-day-session-heading"><h3>{isToday ? "Today's sessions" : "Planned sessions"}{sessions.length > 0 && <span> · {completionAllowed ? `${completedCount}/${sessions.length} complete` : sessions.length}</span>}</h3>
         {nextLevel === "session" && <button type="button" className="text-action" disabled={cannotAdd} onClick={() => onAdd(parent!.id)}>+ Add session</button>}
       </div>
+      {error && <p className="plan-error" role="alert">{error}</p>}
+      {!completionAllowed && sessions.length > 0 && <p className="plan-day-help">Checkmarks become available on {formatDate(day)}.</p>}
       {editorOpen && <p className="plan-day-help">Finish or close the current date selection to add another card.</p>}
       {!sessions.length && <p className="plan-day-empty">{active.length ? "No sessions planned for this day." : "No cards planned for this day. Start with a macro card."}</p>}
-      {missing > 0 && <p className="plan-day-help">{missing} planned session{missing === 1 ? " is" : "s are"} unavailable in this library. The saved dates are kept.</p>}
-      {available.length > 0 && <div className="card-grid">{available.map((entry) => <CardPreview key={entry.id}
-        card={cards.get(entry.cardId)!} data={data} onOpen={onOpen} selectedTags={selectedTags} onToggleTag={onToggleTag} />)}</div>}
+      {missing > 0 && <p className="plan-day-help">{missing} planned session{missing === 1 ? " is" : "s are"} unavailable in this library. Their dates and completion are kept.</p>}
+      {sessions.length > 0 && <div className="card-grid">{sessions.map((entry) => {
+        const card = cards.get(entry.cardId);
+        const title = card?.title ?? "Unavailable session";
+        return <div className="plan-day-session" key={entry.id}>
+          <div className="plan-session-completion-row">
+            <span className={`plan-session-completion-status${entry.completed ? " is-complete" : ""}`}>
+              {entry.completed && <span className="plan-session-completion-check" aria-hidden="true">✓</span>}
+              {entry.completed ? "Completed" : "Planned"}
+            </span>
+            {completionAllowed && <button type="button" className="text-action plan-session-completion-action"
+              aria-label={entry.completed ? `Mark ${title} incomplete` : `Mark ${title} complete`}
+              aria-pressed={entry.completed ?? false} disabled={disabled}
+              onClick={() => onCompletionChange(entry.id, !entry.completed)}>
+              {entry.completed ? "Mark incomplete" : "Mark complete"}
+            </button>}
+          </div>
+          {card ? <CardPreview card={card} data={data} onOpen={onOpen} selectedTags={selectedTags} onToggleTag={onToggleTag} />
+            : <p className="plan-day-help">Unavailable session</p>}
+        </div>;
+      })}</div>}
     </section>
   </Modal>;
 }

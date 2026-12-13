@@ -6,17 +6,18 @@
 .date-picker-popup::backdrop { background: rgb(40 41 35 / 8%); }
 .date-picker-popup h4 { margin: 0 0 .75rem; font-size: .8rem; font-weight: 400; color: #73756f; }
 .date-picker-navigation { display: flex; align-items: center; justify-content: space-between; gap: .25rem; margin-bottom: .6rem; }
-.date-picker-navigation > button { width: 2rem; min-height: 2rem; padding: 0; border: 0; background: transparent; color: var(--ink); font-size: 1.4rem; cursor: pointer; }
+.date-picker-navigation > button { width: 2rem; min-height: 2rem; padding: 0; border: 0; background: transparent; color: var(--ink); font-size: 1.4rem; text-decoration: underline; text-decoration-color: var(--card-gold); text-underline-offset: .2rem; cursor: pointer; }
 .date-picker-month-year { display: flex; align-items: center; justify-content: center; min-width: 0; gap: .4rem; }
 .date-picker-month-year select { min-width: 0; max-width: 100%; min-height: 2rem; padding: .2rem 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; font-size: .85rem; }
 .date-picker-weekdays, .date-picker-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .15rem; }
 .date-picker-weekdays { margin-bottom: .4rem; color: #73756f; font-size: .7rem; text-align: center; }
 .date-picker-weekdays abbr { text-decoration: none; }
-.date-picker-days button { aspect-ratio: 1; min-height: 2rem; padding: 0; border: 1px solid transparent; border-radius: 50%; background: transparent; color: var(--ink); font: inherit; font-size: .8rem; cursor: pointer; }
-.date-picker-days button:hover:not(:disabled) { background: #f7f4e9; }
-.date-picker-days button[aria-current="date"] { border-color: #d3c28c; }
-.date-picker-days button[aria-pressed="true"] { background: var(--card-gold); color: #111; }
-.date-picker-popup :disabled { opacity: .3; cursor: default; }
+.date-picker-days button { aspect-ratio: 1; min-height: 2rem; padding: 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: .8rem; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: .3rem; cursor: pointer; }
+.date-picker-days button:hover:not(:disabled) { text-decoration-color: #8f7428; }
+.date-picker-days button[aria-current="date"] { text-decoration-color: var(--card-gold); }
+.date-picker-days button[aria-pressed="true"] { color: #111; font-weight: 600; text-decoration-color: var(--card-gold); }
+.date-picker-popup :disabled { opacity: .3; cursor: default; text-decoration: none; }
+.date-picker-days button:disabled { text-decoration: none; }
 .date-picker-popup :focus-visible { outline: 1px solid var(--card-gold); outline-offset: 2px; }
 .date-picker-footer { display: flex; justify-content: space-between; margin-top: .75rem; padding-top: .5rem; border-top: 1px solid var(--line); }
 .date-picker-footer .text-action { min-height: 2rem; color: var(--ink); text-decoration-color: var(--card-gold); font-size: .78rem; }

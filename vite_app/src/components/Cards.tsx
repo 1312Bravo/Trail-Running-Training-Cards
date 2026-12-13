@@ -19,26 +19,29 @@ export function TagLabels({
   selectedTags,
   onToggle,
   footer = false,
+  interactive = true,
 }: {
   tags: string[];
   selectedTags: string[];
   onToggle: (tag: string) => void;
   footer?: boolean;
+  interactive?: boolean;
 }) {
   if (!tags.length) return null;
   return (
     <div className={footer ? "preview-footer-tags" : "preview-tag-labels"}>
-      {tags.map((tag) => (
+      {tags.map((tag) => interactive ? (
         <button
           type="button"
           key={tag}
           className={`tag-link ${selectedTags.includes(tag) ? "is-active" : ""}`}
+          aria-pressed={selectedTags.includes(tag)}
           onClick={() => onToggle(tag)}
           title={`Filter by ${displayText(tag)}`}
         >
           {displayLabel(tag)}
         </button>
-      ))}
+      ) : <span className="detail-tag" key={tag}>{displayLabel(tag)}</span>)}
     </div>
   );
 }

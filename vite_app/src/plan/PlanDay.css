@@ -37,10 +37,19 @@
 .plan-day-date-nav { display: grid; grid-template-columns: 2.75rem minmax(0, auto) 2.75rem; align-items: center; justify-content: center; gap: .4rem; max-width: 32rem; margin: .4rem auto 0; }
 .plan-day-date-nav p { min-width: 0; margin: 0; gap: .65rem; }
 .plan-day-date-nav time { min-width: 0; }
-.plan-day-date-arrow { min-width: 2.75rem; min-height: 2.75rem; padding: 0; border: 0; border-bottom: 1px solid transparent; border-radius: 0; background: transparent; color: var(--ink); font: inherit; font-size: 1.35rem; cursor: pointer; }
-.plan-day-date-arrow:hover:not(:disabled) { border-bottom-color: var(--card-gold); }
-.plan-day-date-arrow:disabled { opacity: .3; cursor: default; }
+.plan-day-date-arrow { min-width: 2.75rem; min-height: 2.75rem; padding: 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 1.35rem; text-decoration: underline; text-decoration-color: var(--card-gold); text-underline-offset: .2rem; cursor: pointer; }
+.plan-day-date-arrow:hover:not(:disabled) { text-decoration-color: #8f7428; }
+.plan-day-date-arrow:disabled { opacity: .3; cursor: default; text-decoration: none; }
 @media (max-width: 600px) {
   .plan-day-date-nav { grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem; gap: .2rem; }
   .plan-day-date-nav p::before, .plan-day-date-nav p::after { display: none; }
 }
+
+.plan-day-session { min-width: 0; display: grid; align-content: start; gap: .55rem; }
+.plan-session-completion-row { display: flex; justify-content: center; align-items: center; gap: .65rem; min-height: 2.5rem; }
+.plan-session-completion-status { color: var(--muted-ink); font-size: .78rem; }
+.plan-session-completion-status.is-complete { display: inline-flex; align-items: center; gap: .28rem; color: var(--ink); }
+.plan-session-completion-check { color: var(--card-gold); font-size: 1rem; font-weight: 700; line-height: 1; }
+.plan-day-summary .plan-session-completion-action { min-height: 1.8rem; padding: .05rem 0; text-decoration-line: underline; text-decoration-color: var(--card-gold); text-underline-offset: .2rem; }
+.plan-day-summary .plan-session-completion-action:hover:not(:disabled) { text-decoration-color: #8f7428; }
+.plan-day-summary .plan-session-completion-action:disabled { color: var(--muted-ink); text-decoration: none; cursor: default; }
