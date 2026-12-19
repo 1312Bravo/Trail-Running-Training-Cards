@@ -44,3 +44,10 @@ export function formatDayCount(totalDays: number) {
   return [weeks ? `${weeks} ${weeks === 1 ? "week" : "weeks"}` : "", days ? `${days} ${days === 1 ? "day" : "days"}` : ""].filter(Boolean).join(", ");
 }
 
+
+// Include both endpoints and absorb daylight-saving offsets before rounding units.
+export function durationInUnits(start: string, end: string, unit: "weeks" | "days"): number | null {
+  if (!validDay(start) || !validDay(end) || end < start) return null;
+  const days = Math.round((parseDay(end).getTime() - parseDay(start).getTime()) / 86400000) + 1;
+  return unit === "weeks" ? Math.ceil(days / 7) : days;
+}

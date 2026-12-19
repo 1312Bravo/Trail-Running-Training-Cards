@@ -53,3 +53,5 @@
 .plan-day-summary .plan-session-completion-action { min-height: 1.8rem; padding: .05rem 0; text-decoration-line: underline; text-decoration-color: var(--card-gold); text-underline-offset: .2rem; }
 .plan-day-summary .plan-session-completion-action:hover:not(:disabled) { text-decoration-color: #8f7428; }
 .plan-day-summary .plan-session-completion-action:disabled { color: var(--muted-ink); text-decoration: none; cursor: default; }
+
+.plan-day-session-actions { flex-wrap: wrap; column-gap: .85rem; row-gap: .35rem; }

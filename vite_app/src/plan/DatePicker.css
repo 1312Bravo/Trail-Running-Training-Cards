@@ -1,7 +1,7 @@
 .date-picker-trigger { display: flex; align-items: center; justify-content: space-between; gap: .4rem; width: 100%; min-width: 0; min-height: 2.75rem; padding: .45rem 0; border: 0; border-bottom: 1px solid #d5d6d0; background: transparent; color: var(--ink); font: inherit; font-size: .95rem; text-align: left; cursor: pointer; }
 .date-picker-trigger svg { flex: 0 0 auto; color: #62645f; }
 .date-picker-trigger:hover { border-bottom-color: var(--card-gold); }
-.date-picker-trigger:focus-visible { outline: 1px solid var(--card-gold); outline-offset: 3px; }
+.date-picker-trigger:focus-visible { outline: none; border-bottom-color: var(--card-gold); }
 .date-picker-popup { position: fixed; width: min(304px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); box-sizing: border-box; margin: 0; padding: 1rem; overflow: auto; border: 1px solid #dedfd9; border-radius: 8px; background: #fff; color: var(--ink); font: inherit; box-shadow: 0 8px 28px rgb(40 41 35 / 12%); }
 .date-picker-popup::backdrop { background: rgb(40 41 35 / 8%); }
 .date-picker-popup h4 { margin: 0 0 .75rem; font-size: .8rem; font-weight: 400; color: #73756f; }

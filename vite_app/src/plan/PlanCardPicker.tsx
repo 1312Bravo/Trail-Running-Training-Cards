@@ -4,10 +4,11 @@ import { cardMatchesSearch, cardsOfType, getChildCards, matchesPhilosophies, sor
 import { type CardType, type TrainingCard, type WebLibraryData } from "../types";
 import "./PlanCardPicker.css";
 
-export function PlanCardPicker({ data, level, parent, selectedTags, onToggleTag, profiles, onProfilesChange, onOpen, onSelect }: {
+export function PlanCardPicker({ data, level, parent, selectedTags, onToggleTag, profiles, onProfilesChange, onOpen, onSelect, excludeCardId }: {
   data: WebLibraryData;
   level: CardType;
   parent?: TrainingCard;
+  excludeCardId?: string;
   selectedTags: string[];
   onToggleTag: (tag: string) => void;
   profiles: string[];
@@ -24,7 +25,7 @@ export function PlanCardPicker({ data, level, parent, selectedTags, onToggleTag,
   const candidates = !parent ? all : source === "linked" ? linked : all.filter((card) => !linkedIds.has(card.id));
   // Free choice uses each card's own library context, outside the parent's links.
   const filterParentId = parent && source === "linked" ? parent.id : undefined;
-  const visible = sortCards(data, candidates.filter((card) => cardMatchesSearch(data, card, search, profiles) &&
+  const visible = sortCards(data, candidates.filter((card) => card.id !== excludeCardId && cardMatchesSearch(data, card, search, profiles) &&
     selectedTags.every((tag) => card.tags?.includes(tag)) && matchesPhilosophies(data, card, profiles, filterParentId)));
   const emptyMessage = !parent ? `No ${level} cards match these filters.` : source === "linked"
     ? `No linked ${level} cards match these filters. Try Free choice or adjust the filters.`

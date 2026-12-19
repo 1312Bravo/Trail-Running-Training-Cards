@@ -1,10 +1,11 @@
+import { useCallback, useState } from "react";
 import { CardPreview, Modal, PathwaySteps } from "../components";
 import { CARD_TYPES, type TrainingCard, type WebLibraryData } from "../types";
 import { addDays, dateKey, formatDate, formatWeekdayDate, validDay } from "./dates";
 import { covers, type Placement } from "./model";
 import "./PlanDay.css";
 
-export function PlanDay({ day, entries, cards, data, selectedTags, onToggleTag, onOpen, onClose, onOpenBranch, onAdd, onSelectDay, onCompletionChange, error, disabled, editorOpen }: {
+export function PlanDay({ day, entries, cards, data, selectedTags, onToggleTag, onOpen, onClose, onOpenBranch, onAdd, onSelectDay, onCompletionChange, onReplace, onRemove, error, disabled, editorOpen }: {
   day: string;
   entries: Placement[];
   cards: Map<string, TrainingCard>;
@@ -15,12 +16,17 @@ export function PlanDay({ day, entries, cards, data, selectedTags, onToggleTag, 
   onClose: () => void;
   onOpenBranch: () => void;
   onAdd: (parentId: string | null) => void;
+  onReplace: (entry: Placement) => void;
+  onRemove: (id: string) => boolean;
   onSelectDay: (day: string) => void;
   onCompletionChange: (id: string, completed: boolean) => void;
   error?: string;
   disabled: boolean;
   editorOpen: boolean;
 }) {
+  const [removingId, setRemovingId] = useState<string | null>(null);
+  const closeRemoval = useCallback(() => setRemovingId(null), []);
+  const removalTarget = entries.find((entry) => entry.id === removingId && entry.level === "session" && covers(entry, day));
   const active = entries.filter((entry) => covers(entry, day));
   const sessions = active.filter((entry) => entry.level === "session");
   const available = sessions.filter((entry) => cards.has(entry.cardId));
@@ -34,6 +40,16 @@ export function PlanDay({ day, entries, cards, data, selectedTags, onToggleTag, 
   const previousDay = addDays(day, -1);
   const nextDay = addDays(day, 1);
   const cannotAdd = disabled || editorOpen || Boolean(parent && !cards.has(parent.cardId));
+  if (removalTarget) return <Modal variant="confirmation" label="Remove session?" descriptionId="plan-day-removal-description" onClose={closeRemoval}>
+    <h2>Remove session?</h2>
+    <p className="confirmation-dates">{formatDate(removalTarget.start)}</p>
+    <p id="plan-day-removal-description"><strong>{cards.get(removalTarget.cardId)?.title ?? "Unavailable session"}</strong> will be removed from your plan for this day.</p>
+    {error && <p className="plan-error" role="alert">{error}</p>}
+    <div className="confirmation-actions">
+      <button type="button" className="text-action" disabled={disabled || editorOpen} onClick={() => { if (onRemove(removalTarget.id)) closeRemoval(); }}>Remove session</button>
+      <button type="button" className="text-action" onClick={closeRemoval}>Keep</button>
+    </div>
+  </Modal>;
   return <Modal variant="day" label={isToday ? "Today's plan" : `Plan for ${formatDate(day)}`} onClose={onClose} contentKey={day} returnFocusSelector=".plan-calendar .plan-day.is-selected">
     <section className="plan-day-summary" aria-label="Selected day plan">
       <header className="plan-day-summary-heading"><h2>{isToday ? "Today's plan" : "Your day"}</h2>
@@ -80,6 +96,10 @@ export function PlanDay({ day, entries, cards, data, selectedTags, onToggleTag, 
           </div>
           {card ? <CardPreview card={card} data={data} onOpen={onOpen} selectedTags={selectedTags} onToggleTag={onToggleTag} />
             : <p className="plan-day-help">Unavailable session</p>}
+          <div className="preview-select-row plan-day-session-actions">
+            <button type="button" className="text-action" disabled={disabled || editorOpen} onClick={() => onReplace(entry)}>Replace session</button>
+            <button type="button" className="text-action" disabled={disabled || editorOpen} onClick={() => setRemovingId(entry.id)}>Remove session</button>
+          </div>
         </div>;
       })}</div>}
     </section>

@@ -7,12 +7,15 @@
 .plan-schedule-field { display: grid; align-content: start; gap: .3rem; min-width: 0; }
 .plan-schedule-field > label { color: #73756f; font-size: .78rem; }
 .plan-schedule-form input { width: 100%; min-width: 0; min-height: 2.75rem; padding: .45rem 0; border: 0; border-bottom: 1px solid #d5d6d0; border-radius: 0; background: transparent; color: var(--ink); font: inherit; font-size: .95rem; }
-.plan-schedule-form input:focus-visible { outline: 1px solid var(--card-gold); outline-offset: 3px; }
+.plan-schedule-form input:focus-visible { outline: none; }
 .plan-schedule-duration { display: flex; align-items: center; gap: .5rem; border-bottom: 1px solid #d5d6d0; }
+.plan-schedule-duration:focus-within { border-bottom-color: var(--card-gold); }
 .plan-schedule-duration input { width: 3.5rem; border: 0; }
+.plan-schedule-duration-field { grid-column: 1 / -1; width: 10rem; justify-self: center; text-align: center; }
+.plan-schedule-duration-field .plan-schedule-duration { justify-content: center; }
+.plan-schedule-duration-field input { text-align: center; }
+.plan-schedule-rounding { color: var(--muted-ink); font-size: .72rem; }
 .plan-schedule-duration > span { color: #62645f; font-size: .85rem; }
-.plan-schedule-modes { display: flex; justify-content: center; gap: 2rem; }
-.plan-schedule-form .plan-schedule-mode { min-width: 4.5rem; font-size: .8rem; }
 .plan-schedule-recommendation { margin: .35rem 0 0; color: #73756f; font-size: .78rem; }
 .plan-schedule-preview { display: grid; justify-items: center; gap: .4rem; margin-top: .25rem; text-align: center; }
 .plan-schedule-selected-range { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: .2rem .55rem; color: var(--ink); font-size: 1.12rem; line-height: 1.4; font-weight: 500; font-variant-numeric: tabular-nums; }

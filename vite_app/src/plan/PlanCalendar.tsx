@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CARD_TYPES, type TrainingCard } from "../types";
+import { CARD_TYPES, type CardType, type TrainingCard } from "../types";
 import { covers, LEVEL_NAMES, type Placement } from "./model";
 import { dateKey, formatDate, formatMonth, parseDay, WEEKDAY_NAMES } from "./dates";
 
@@ -11,6 +11,7 @@ export function PlanCalendar({ entries, cards, day, onSelectDay }: {
 }) {
   const [cursor, setCursor] = useState(() => new Date());
   const [view, setView] = useState<"month" | "year">("month");
+  const [shownLevels, setShownLevels] = useState<CardType[]>(["session"]);
   const today = dateKey(new Date());
   useEffect(() => { setCursor(parseDay(day)); }, [day]);
 
@@ -40,21 +41,20 @@ export function PlanCalendar({ entries, cards, day, onSelectDay }: {
           const completedCount = sessions.filter((entry) => entry.completed).length;
           const allComplete = sessions.length > 0 && completedCount === sessions.length;
           const blocks = planned.filter((entry) => entry.level !== "session");
-          const context = blocks[blocks.length - 1];
           const title = (entry: Placement) => cards.get(entry.cardId)?.title ?? "Unavailable card";
           const label = `${formatDate(key)}${planned.length ? `, ${[...sessions, ...blocks].map((entry) => `${title(entry)}${entry.completed ? " (completed)" : ""}`).join(", ")}` : ", unplanned"}`;
           const number = <span className="plan-date-number">{i + 1}</span>;
           return <button key={key} type="button" className={`plan-day${key === day ? " is-selected" : ""}${key === today ? " is-today" : ""}${(offset + i) % 7 >= 5 ? " is-weekend" : ""}${sessions.length ? " has-sessions" : ""}`}
             aria-pressed={key === day} aria-current={key === today ? "date" : undefined} aria-label={label}
             onClick={() => selectDay(key)}>
-            {compact ? <>{number}<span className="plan-dots" aria-hidden="true">{CARD_TYPES.filter((type) => planned.some((entry) => entry.level === type)).map((type) => <i className={`plan-color-${type}${type === "session" && allComplete ? " is-complete" : ""}`} key={type}>{type === "session" && allComplete ? "✓" : null}</i>)}</span></>
+            {compact ? <>{number}<span className="plan-dots" aria-hidden="true">{CARD_TYPES.filter((type) => shownLevels.includes(type) && planned.some((entry) => entry.level === type)).map((type) => <i className={`plan-color-${type}${type === "session" && allComplete ? " is-complete" : ""}`} key={type}>{type === "session" && allComplete ? "✓" : null}</i>)}</span></>
               : <>
                 <span className="plan-day-header">{number}<span className="plan-block-markers" aria-hidden="true">{blocks.map((entry) => <i className={`plan-block-marker plan-color-${entry.level}`} title={`${LEVEL_NAMES[entry.level]}: ${title(entry)}`} key={entry.id} />)}</span></span>
-                {sessions.length ? <>
-                  <span className="plan-day-entries">{sessions.slice(0, 2).map((entry) => <span className="plan-session-name plan-color-session" title={title(entry)} key={entry.id}>{entry.completed && <span className="plan-calendar-session-check" aria-hidden="true">✓ </span>}{title(entry)}</span>)}{sessions.length > 2 && <span className="plan-more">+{sessions.length - 2} more</span>}</span>
-                  <span className="plan-day-session-count" aria-hidden="true"><strong>{sessions.length}</strong><span>{sessions.length === 1 ? "session" : "sessions"}</span></span>
-                  {completedCount > 0 && <span className="plan-calendar-completion" aria-hidden="true">✓ {completedCount}/{sessions.length}</span>}
-                </> : context && <span className="plan-day-context" title={title(context)}><span className="plan-day-block-title">{title(context)}</span><span className="plan-day-block-label">{context.level[0].toUpperCase() + context.level.slice(1)}</span></span>}
+                <span className="plan-day-entries">{CARD_TYPES.filter((type) => shownLevels.includes(type)).map((type) => {
+                  const atLevel = planned.filter((entry) => entry.level === type);
+                  return <span className="plan-calendar-level-entries" key={type}>{atLevel.slice(0, 2).map((entry) => <span className={`plan-session-name plan-color-${type}`} title={`${LEVEL_NAMES[type]}: ${title(entry)}`} key={entry.id}>{entry.completed && <span className="plan-calendar-session-check" aria-hidden="true">✓ </span>}{title(entry)}</span>)}{atLevel.length > 2 && <span className="plan-more">+{atLevel.length - 2} more {type === "session" ? "sessions" : `${type} blocks`}</span>}</span>;
+                })}</span>
+                {shownLevels.includes("session") && completedCount > 0 && <span className="plan-calendar-completion" aria-hidden="true">✓ {completedCount}/{sessions.length}</span>}
               </>}
           </button>;
         })}
@@ -70,7 +70,10 @@ export function PlanCalendar({ entries, cards, day, onSelectDay }: {
         <div className="plan-view-switch"><button className="button plan-calendar-today" type="button" onClick={() => selectDay(today)}>Today</button>{(["month", "year"] as const).map((item) => <button className="button" type="button" key={item} aria-pressed={view === item} onClick={() => setView(item)}>{item === "year" ? "Year" : "Month"}</button>)}</div>
       </div>
       <div className="plan-calendar-meta">
-        <div className="plan-legend">{CARD_TYPES.map((type) => <span key={type}><i className={`plan-color-${type}${type !== "session" ? " plan-legend-block" : ""}`} />{LEVEL_NAMES[type]}</span>)}</div>
+        <div className="plan-legend plan-calendar-levels" role="group" aria-label="Levels shown in calendar">
+          <span className="plan-calendar-show-label">Show</span>
+          {CARD_TYPES.map((type) => <button type="button" className="text-action" key={type} aria-label={`Show ${type} ${view === "year" ? "markers" : "names"}`} aria-pressed={shownLevels.includes(type)} onClick={() => setShownLevels((current) => current.includes(type) ? current.filter((level) => level !== type) : [...current, type])}><i aria-hidden="true" className={`plan-color-${type}${type !== "session" ? " plan-legend-block" : ""}`} />{type[0].toUpperCase() + type.slice(1)}</button>)}
+        </div>
         <p>{view === "year" ? "Choose a month or a day to explore." : "Select a day to explore your plan."}</p>
       </div>
       <div className={view === "year" ? "plan-year" : ""}>{view === "year" ? Array.from({ length: 12 }, (_, month) => renderMonth(month, true)) : renderMonth(cursor.getMonth(), false)}</div>

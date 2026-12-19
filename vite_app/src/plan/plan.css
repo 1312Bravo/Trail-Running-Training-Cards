@@ -11,13 +11,15 @@
 .plan-color-session { --plan-color: #b99a3f; --plan-tint: #f8f3e4; }
 .plan-error { color: #8a332b; background: #fff2ef; padding: .7rem; font-size: .85rem; }
 .plan-notice { background: #f6f1df; padding: .7rem; font-size: .85rem; }
-.plan-schedule-layout { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 1.75rem; max-width: 1120px; margin: 1.25rem auto 1.75rem; }
+.plan-schedule-layout { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 1.75rem; max-width: 1120px; margin: 1.25rem auto 1.75rem; }
 .plan-schedule-layout::before { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: #dedfd9; content: ""; transform: translateX(-.5px); pointer-events: none; }
 .plan-active-card { min-width: 0; }
 .plan-change-card { max-width: 432px; margin: 0 auto .8rem; text-align: center; }
+.plan-schedule-layout:has(.plan-change-card) .plan-schedule-form { transform: translateY(1.2rem); }
 @media (max-width: 760px) {
-  .plan-schedule-layout { grid-template-columns: minmax(0, 1fr); gap: .85rem; margin-top: .9rem; }
+  .plan-schedule-layout { grid-template-columns: minmax(0, 1fr); align-items: stretch; gap: .85rem; margin-top: .9rem; }
   .plan-schedule-layout::before { display: none; }
+  .plan-schedule-layout:has(.plan-change-card) .plan-schedule-form { transform: none; }
 }
 .plan-editor-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: baseline; gap: .75rem; max-width: 1020px; margin: 0 auto .55rem; padding: 0 .4rem; }
 .plan-editor-heading > h3 { grid-column: 2; max-width: 38rem; text-align: center; }
@@ -27,6 +29,10 @@
 .plan-editor-heading h3 { margin: 0; font-size: 1.1rem; font-weight: 600; }
 .plan-editor-heading small { display: block; margin-top: .2rem; font-size: .83rem; font-weight: 400; color: var(--muted-ink); }
 .plan-active-card .preview-card-item { width: 100%; max-width: 432px; margin: 0 auto; }
+.plan-replacement-summary { display: grid; gap: 1rem; text-align: center; }
+.plan-replacement-summary p { margin: 0; }
+.plan-replacement-summary p > span { display: block; margin-bottom: .2rem; color: var(--muted-ink); font-size: .75rem; }
+.plan-replacement-summary small { color: var(--muted-ink); font-size: .8rem; }
 
 /* Text selectors share a quiet underline; gold identifies the selected view. */
 .plan-view-tabs .text-action { min-height: 2.5rem; padding: .3rem 0; border-bottom: 1px solid var(--line); text-decoration: none; }

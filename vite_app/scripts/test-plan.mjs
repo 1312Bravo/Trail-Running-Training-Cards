@@ -13,7 +13,7 @@ async function compile(file, dependencies = {}) {
 }
 const types = await compile("types");
 const dates = await compile("plan/dates");
-const { formatDuration } = await import(dates);
+const { formatDuration, durationInUnits, addDays } = await import(dates);
 const { placementConflicts, placementError, decodePlan, updateSessionCompletion, placementStatus, filterPlanPlacements, FULL_PLAN_FILTERS } = await import(await compile("plan/model", { "../types": types, "./dates": dates }));
 const macro = { id: "macro", cardId: "macro-card", level: "macro", parentId: null, start: "2027-01-01", end: "2027-01-31" };
 const mezzo = { id: "mezzo", cardId: "mezzo-card", level: "mezzo", parentId: "macro", start: "2027-01-01", end: "2027-01-14" };
@@ -299,4 +299,20 @@ test("Full restores all placements and level filtering works with reordered save
   assert.deepEqual(filterPlanPlacements(entries, { ...FULL_PLAN_FILTERS, micro: "history" }, "2027-01-08"), entries);
   assert.deepEqual(filterPlanPlacements(entries, { ...FULL_PLAN_FILTERS, mezzo: "future" }, "2027-01-08"), [macro]);
   assert.deepEqual(filterPlanPlacements(entries, FULL_PLAN_FILTERS, "2027-01-03"), entries);
+});
+
+test("Durations count inclusive dates and round partial weeks upward", () => {
+  assert.equal(durationInUnits("2027-01-01", "2027-01-01", "weeks"), 1);
+  assert.equal(durationInUnits("2027-01-01", "2027-01-07", "weeks"), 1);
+  assert.equal(durationInUnits("2027-01-01", "2027-01-08", "weeks"), 2);
+  assert.equal(durationInUnits("2027-01-01", "2027-02-20", "weeks"), 8);
+  assert.equal(durationInUnits("2027-01-01", "2027-02-20", "days"), 51);
+  assert.equal(addDays("2027-01-01", 9 * 7 - 1), "2027-03-04");
+});
+test("Duration rounding respects leap years, daylight saving, and invalid ranges", () => {
+  assert.equal(durationInUnits("2028-02-28", "2028-03-06", "weeks"), 2);
+  assert.equal(durationInUnits("2027-03-26", "2027-04-01", "weeks"), 1);
+  assert.equal(durationInUnits("2027-10-29", "2027-11-04", "weeks"), 1);
+  assert.equal(durationInUnits("2027-01-08", "2027-01-01", "weeks"), null);
+  assert.equal(durationInUnits("", "2027-01-01", "days"), null);
 });

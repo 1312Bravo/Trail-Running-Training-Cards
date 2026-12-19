@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { formatFieldValue } from "../data";
 import type { CardType, TrainingCard } from "../types";
-import { addDays, formatDate, formatDuration, formatDayCount, validDay } from "./dates";
+import { addDays, formatDate, formatDuration, formatDayCount, durationInUnits, validDay } from "./dates";
 import type { BlockSchedule, Placement, PlanConflict } from "./model";
 import { DatePicker } from "./DatePicker";
 import { PlanConflicts } from "./PlanConflicts";
@@ -44,8 +44,9 @@ export function BlockScheduleForm({ card, level, getSuggestion, saved, minDate, 
   const [customEnd, setCustomEnd] = useState(initial?.customEnd ?? false);
   const [endDate, setEndDate] = useState(initial?.end ?? "");
   const [error, setError] = useState("");
-  const durationValue = Number(duration);
-  const durationDays = level === "session" ? 1 : Number.isSafeInteger(durationValue) && durationValue > 0 ? durationValue * (unit === "weeks" ? 7 : 1) : null;
+  const durationValue = customEnd ? durationInUnits(manualStart, endDate, unit) ?? 0 : Number(duration);
+  const durationDays = level === "session" ? 1 : customEnd ? durationInUnits(manualStart, endDate, "days")
+    : Number.isSafeInteger(durationValue) && durationValue > 0 ? durationValue * (unit === "weeks" ? 7 : 1) : null;
   const suggestion = getSuggestion(durationDays);
   const start = useSuggestion ? suggestion.start ?? "" : manualStart;
   const suggestionNote = suggestion.status === "needs-duration" ? "Enter a duration to find a suitable range."
@@ -56,7 +57,7 @@ export function BlockScheduleForm({ card, level, getSuggestion, saved, minDate, 
     : suggestion.reason === "next-gap" ? "Suggested in the next available gap."
     : suggestion.reason === "parent-start" ? "Suggested within the parent dates."
     : "Suggested from the selected day.";
-  const end = level === "session" ? start : customEnd ? endDate : validDay(start) && Number.isInteger(durationValue) && durationValue > 0
+  const end = level === "session" ? start : customEnd ? endDate : validDay(start) && Number.isSafeInteger(durationValue) && durationValue > 0
     ? addDays(start, durationValue * (unit === "weeks" ? 7 : 1) - 1)
     : "";
   const conflicts = getConflicts(start, end);
@@ -93,28 +94,32 @@ export function BlockScheduleForm({ card, level, getSuggestion, saved, minDate, 
         <label htmlFor="plan-start">{level === "session" ? "Session date" : "From"}</label>
         <DatePicker id="plan-start" label={level === "session" ? "On" : "From"} value={start} min={minDate} max={maxDate} disabled={disabled} onChange={(day) => { setManualStart(day); setUseSuggestion(false); setError(""); }} />
       </div>
-      {level !== "session" && <div className="plan-schedule-field">
-        <label htmlFor={customEnd ? "plan-end" : "plan-duration"}>{customEnd ? "Until" : "For"}</label>
-        {customEnd ? <DatePicker id="plan-end" label="Until" value={endDate || end} min={validDay(start) ? start : minDate} max={maxDate} disabled={disabled} onChange={(day) => { setEndDate(day); setError(""); }} />
-          : <div className="plan-schedule-duration">
-            <input id="plan-duration" aria-label={`Duration in ${unit}`} type="number" min="1" step="1" value={duration} onChange={(event) => { setDuration(event.target.value); setError(""); }} required />
+      {level !== "session" && <>
+        <div className="plan-schedule-field">
+          <label htmlFor="plan-end">Until</label>
+          <DatePicker id="plan-end" label="Until" value={end} min={validDay(start) ? start : minDate} max={maxDate} disabled={disabled || !validDay(start)} onChange={(day) => {
+            setManualStart(start); setUseSuggestion(false); setEndDate(day); setCustomEnd(true); setError("");
+          }} />
+        </div>
+        <div className="plan-schedule-field plan-schedule-duration-field">
+          <label htmlFor="plan-duration">For</label>
+          <div className="plan-schedule-duration">
+            <input id="plan-duration" aria-label={"Duration in " + unit} aria-describedby={unit === "weeks" && customEnd && datesValid && durationInUnits(start, end, "days")! % 7 !== 0 ? "plan-duration-rounding" : undefined}
+              type="number" min="1" step="1" disabled={disabled} value={customEnd ? durationValue || "" : duration} onChange={(event) => {
+                const value = event.target.value;
+                const number = Number(value);
+                setDuration(value && Number.isFinite(number) && number > 0 ? String(Math.ceil(number)) : value);
+                setManualStart(start); setUseSuggestion(!validDay(start)); setCustomEnd(false); setError("");
+              }} required />
             <span>{unit}</span>
-          </div>}
-      </div>}
+          </div>
+          {unit === "weeks" && customEnd && datesValid && durationInUnits(start, end, "days")! % 7 !== 0 && <small id="plan-duration-rounding" className="plan-schedule-rounding">Weeks rounded up</small>}
+        </div>
+      </>}
     </div>
-    {level !== "session" && <div className="plan-schedule-modes plan-view-tabs" role="group" aria-label="Choose duration or end date">
-      <button className="text-action plan-schedule-mode" type="button" aria-pressed={!customEnd} onClick={() => { setCustomEnd(false); setError(""); }}>Duration</button>
-      <button className="text-action plan-schedule-mode" type="button" aria-pressed={customEnd} onClick={() => {
-        if (!customEnd) setEndDate(end || (validDay(start) ? addDays(start, 6) : ""));
-        setManualStart(start);
-        setUseSuggestion(false);
-        setCustomEnd(true);
-        setError("");
-      }}>End date</button>
-    </div>}
-    {!initial && !customEnd && (level !== "session" || !useSuggestion || suggestion.status !== "available") && <div className="plan-schedule-suggestion" aria-live="polite" aria-label="Date suggestion">
+    {(useSuggestion ? level !== "session" || suggestion.status !== "available" : suggestion.status !== "available" || suggestion.start !== start || suggestion.end !== end) && <div className="plan-schedule-suggestion" aria-live="polite" aria-label="Date suggestion">
       <p>{!useSuggestion && suggestion.start && suggestion.end ? `Suggested: ${formatDate(suggestion.start)}${suggestion.start !== suggestion.end ? ` - ${formatDate(suggestion.end)}` : ""}.` : suggestionNote}</p>
-      {!useSuggestion && suggestion.status === "available" && <button className="text-action" type="button" onClick={() => { setUseSuggestion(true); setError(""); }}>Use suggested dates</button>}
+      {!useSuggestion && suggestion.status === "available" && <button className="text-action" type="button" onClick={() => { if (customEnd && suggestion.end) setEndDate(suggestion.end); setManualStart(suggestion.start ?? ""); setUseSuggestion(true); setError(""); }}>Use suggested dates</button>}
     </div>}
     {level !== "session" && validDay(start) && <div className="plan-schedule-preview" aria-live="polite" aria-label="Selected dates">
       <div className="plan-schedule-selected-range">

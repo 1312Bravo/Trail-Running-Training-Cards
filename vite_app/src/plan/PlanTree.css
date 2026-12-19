@@ -11,9 +11,11 @@
 .plan-tree .plan-view-tabs .text-action:is(:hover, :focus-visible):not(:disabled) { border-bottom-color: transparent; text-decoration-line: underline; text-decoration-color: #d6d6d6; text-decoration-thickness: 1px; text-underline-offset: .2em; }
 .plan-tree .plan-view-tabs .text-action[aria-pressed="true"]:not(:disabled) { text-decoration-color: var(--card-gold); }
 .plan-tree .text-action:disabled { opacity: .45; cursor: default; }
-.plan-tree-empty { max-width: 700px; margin: 1.5rem auto; padding: 2rem 1rem; border: 1px dashed #c9cac4; border-radius: 12px; text-align: center; background: #fcfcfa; }
+.plan-tree-empty { max-width: 700px; margin: 1.2rem auto 1.5rem; padding: 1.45rem 1.2rem 1.5rem; border: 1px solid #e0dfd8; border-radius: 10px; text-align: center; background: transparent; box-shadow: 0 2px 10px rgb(40 41 35 / 4%); }
+.plan-tree-empty::before { display: block; width: 2.5rem; height: 2px; margin: 0 auto .8rem; background: var(--card-gold); content: ""; }
 .plan-tree-empty h3 { margin: 0; font-size: 1.12rem; font-weight: 600; }
-.plan-tree-empty p { max-width: 28rem; margin: .6rem auto 1rem; color: var(--muted-ink); }
+.plan-tree-empty p { max-width: 28rem; margin: .45rem auto .8rem; color: var(--muted-ink); }
+.plan-tree-empty .text-action { padding: .2rem 0; color: var(--ink); text-decoration-line: underline; text-decoration-color: var(--card-gold); text-underline-offset: .22rem; }
 .plan-tree-scroll[hidden] { display: none; }
 .plan-tree-scroll { display: flex; overflow-x: auto; padding: .5rem .5rem 1rem; }
 .plan-tree ul { list-style: none; padding: 0; margin: 0; }
@@ -21,6 +23,10 @@
 .plan-tree-branch { display: flex; align-items: center; flex-direction: column; position: relative; flex: 0 0 auto; }
 .plan-tree-node { width: 220px; position: relative; }
 .plan-tree-add-root { display: flex; justify-content: center; margin: .25rem auto .5rem; }
+.plan-tree-add-child { display: flex; justify-content: center; margin: .25rem auto .5rem; }
+.plan-tree .plan-tree-add-child > .text-action { text-decoration-line: underline; text-decoration-color: var(--card-gold); text-underline-offset: .2em; }
+.plan-tree-child-group.is-collapsed { padding-top: .35rem; }
+.plan-tree-child-group.is-collapsed::before { display: none; }
 .plan-tree-dates { display: grid; gap: .15rem; text-align: center; color: var(--ink); font-size: .7rem; margin-bottom: .45rem; }
 .plan-tree-dates small { color: var(--muted-ink); font-size: .67rem; }
 .plan-tree-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; margin-top: .45rem; padding-top: .35rem; }
@@ -36,18 +42,38 @@
   .plan-tree-actions .text-action, .plan-tree-branch-actions .text-action { min-height: 2rem; }
 }
 .plan-tree-view-controls { display: flex; justify-content: center; gap: 1.4rem; margin-bottom: .45rem; }
+.plan-tree-sticky-tools.is-sticky { position: sticky; top: 0; z-index: 12; display: grid; justify-items: center; gap: .45rem; padding: .55rem .5rem .65rem; background: rgb(255 255 255 / 97%); }
+.plan-tree-sticky-tools.is-sticky .plan-tree-view-controls { margin: 0; gap: 1.4rem; }
+.plan-tree-sticky-tools.is-sticky .plan-tree-size { margin: 0; }
+.plan-tree-sticky-tools.is-sticky .plan-tree-level-controls { margin: .35rem 0 0; }
 .plan-tree-focus-notice { margin: .5rem auto 1rem; text-align: center; color: var(--muted-ink); font-size: .85rem; }
 .plan-tree-view-hint { margin: .4rem auto 1.1rem; text-align: center; color: var(--muted-ink); font-size: .8rem; }
 .plan-tree-summary { display: grid; gap: .35rem; padding: .25rem 0 .45rem; text-align: center; }
 .plan-tree-summary-level { display: flex; align-items: center; justify-content: center; gap: .45rem; color: var(--muted-ink); font-size: .65rem; text-transform: uppercase; letter-spacing: .06em; }
 .plan-tree-summary-title { padding: .15rem 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: .92rem; line-height: 1.3; text-decoration: none; text-decoration-color: var(--card-gold); text-underline-offset: .2rem; cursor: pointer; text-align: center; }
 .plan-tree-view-full .plan-tree-node { width: 216px; }
-.plan-tree-view-branch .plan-tree-node { width: 280.8px; }
+.plan-tree-view-branch .plan-tree-node { width: 216px; }
 .plan-tree-preview-scale { width: 432px; zoom: .5; }
-.plan-tree-view-branch .plan-tree-preview-scale { zoom: .65; }
-.plan-tree-focus-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem 1rem; margin: .75rem auto 1rem; }
-.plan-tree-focus-picker { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .5rem; max-width: 500px; margin: 0; color: var(--muted-ink); font-size: .8rem; }
-.plan-tree-focus-picker select { min-width: 0; max-width: 100%; padding: .4rem 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; }
+.plan-tree-view-branch .plan-tree-preview-scale { zoom: .5; }
+.plan-tree-focus-controls { display: grid; justify-items: center; gap: .55rem; max-width: 30rem; margin: 1rem auto 1.25rem; padding-inline: .5rem; }
+.plan-tree-focus-picker { position: relative; display: grid; justify-items: center; gap: .25rem; width: 100%; min-width: 0; margin: 0; color: var(--muted-ink); font-size: .8rem; }
+.plan-tree-focus-picker > span { font-size: .65rem; letter-spacing: .08em; text-transform: uppercase; }
+.plan-tree-path-picker { position: relative; width: 100%; min-width: 0; }
+.plan-tree-path-picker > summary { position: relative; padding: .65rem 1.6rem; border-bottom: 1px solid var(--line); color: var(--ink); text-align: center; list-style: none; cursor: pointer; overflow-wrap: anywhere; }
+.plan-tree-path-picker > summary::-webkit-details-marker { display: none; }
+.plan-tree-path-picker > summary::after { position: absolute; right: .6rem; top: 50%; width: .35rem; height: .35rem; border-right: 1px solid var(--muted-ink); border-bottom: 1px solid var(--muted-ink); transform: translateY(-70%) rotate(45deg); content: ""; }
+.plan-tree-path-picker[open] > summary { border-bottom-color: var(--card-gold); }
+.plan-tree-path-picker[open] > summary::after { transform: translateY(-20%) rotate(225deg); }
+.plan-tree-path-picker > summary:hover { border-bottom-color: var(--card-gold); }
+.plan-tree-path-picker > summary:focus-visible, .plan-tree-path-menu > button:focus-visible { outline: 1px solid var(--card-gold); outline-offset: 3px; }
+.plan-tree-path-menu { position: absolute; top: calc(100% + .35rem); left: 0; z-index: 15; width: 100%; max-height: min(22rem, 45vh); overflow-y: auto; padding: .4rem; border: 1px solid var(--line); border-radius: 6px; background: #fff; box-shadow: 0 8px 24px rgb(40 41 35 / 12%); }
+.plan-tree-path-menu > button { position: relative; display: grid; gap: .2rem; width: 100%; padding: .65rem .8rem; border: 0; border-radius: 3px; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.plan-tree-path-menu > button + button { border-top: 1px solid #eeefeb; }
+.plan-tree-path-menu > button:hover { background: #faf9f5; }
+.plan-tree-path-menu > button[aria-pressed="true"]::before { position: absolute; top: .65rem; bottom: .65rem; left: 0; width: 2px; background: var(--card-gold); content: ""; }
+.plan-tree-path-title { font-size: .85rem; overflow-wrap: anywhere; }
+.plan-tree-path-menu small { color: var(--muted-ink); font-size: .7rem; text-transform: capitalize; }
+.plan-tree-path-day { margin: .25rem .8rem .5rem; color: var(--muted-ink); font-size: .72rem; }
 @media (max-width: 760px) {
   .plan-tree-view-controls { gap: 1rem; }
   .plan-tree-focus-notice { margin: .5rem auto 1rem; text-align: center; color: var(--muted-ink); font-size: .85rem; }
@@ -90,7 +116,12 @@
 .plan-tree-child-group::before { content: ""; position: absolute; top: 0; left: 50%; height: .9rem; border-left: 1px solid #d3d4ce; }
 .plan-tree-node.is-current + .plan-tree-child-group::before { border-color: var(--card-gold); }
 .plan-tree-level-controls { display: grid; justify-items: center; gap: .2rem; margin: .4rem auto .5rem; }
+.plan-tree-level-controls.is-root { width: max-content; max-width: 100%; gap: .05rem; margin-top: .8rem; padding-top: .55rem; border-top: 1px solid var(--line); }
 .plan-tree-level-label { color: var(--muted-ink); font-size: .64rem; letter-spacing: .08em; text-transform: uppercase; }
+.plan-tree-child-group > .plan-tree-level-controls { width: 100%; padding-inline: .5rem; gap: .35rem; }
+.plan-tree-child-group > .plan-tree-level-controls > .plan-tree-level-label { display: flex; align-items: center; justify-content: center; gap: .7rem; width: 100%; color: var(--ink); font-size: .68rem; font-weight: 600; letter-spacing: .12em; }
+.plan-tree-child-group > .plan-tree-level-controls > .plan-tree-level-label::before,
+.plan-tree-child-group > .plan-tree-level-controls > .plan-tree-level-label::after { content: ""; flex: 1 1 0; min-width: 1.5rem; height: 1px; background: var(--line); }
 .plan-tree-level-controls > .plan-view-tabs { display: flex; justify-content: center; gap: .65rem; }
 .plan-tree-level-controls .text-action { padding-inline: 0; font-size: .65rem; min-height: 1.8rem; }
 .plan-tree-level-empty { margin: .7rem auto; color: var(--muted-ink); font-size: .72rem; text-align: center; }

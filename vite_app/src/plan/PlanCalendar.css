@@ -18,6 +18,11 @@
 .plan-legend > span { display: inline-flex; align-items: center; gap: .35rem; }
 .plan-legend i, .plan-dots i { display: inline-block; flex: 0 0 auto; width: 6px; height: 6px; border-radius: 50%; background: var(--plan-color); }
 .plan-legend .plan-legend-block { width: 11px; height: 2px; border-radius: 1px; }
+.plan-calendar-show-label { color: var(--muted-ink); font-size: .7rem; }
+.plan-calendar-levels > .text-action { display: inline-flex; align-items: center; gap: .35rem; padding: .3rem 0; min-height: 2rem; color: var(--ink); font-size: .76rem; text-decoration: none; border-bottom: 1px solid transparent; }
+.plan-calendar-levels > .text-action[aria-pressed="true"] { border-bottom-color: var(--card-gold); }
+.plan-calendar-levels > .text-action:hover { border-bottom-color: var(--line); }
+.plan-calendar-levels > .text-action[aria-pressed="true"]:hover { border-bottom-color: var(--card-gold); }
 .plan-month { min-width: 0; }
 .plan-weekdays, .plan-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .plan-weekdays { padding: .5rem 0 .65rem; color: #73756f; font-size: .75rem; text-align: center; }
@@ -36,6 +41,8 @@
 .plan-block-markers { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 3px; }
 .plan-block-marker { display: block; width: 11px; height: 2px; border-radius: 1px; background: var(--plan-color); }
 .plan-day-entries { display: grid; gap: .35rem; }
+.plan-calendar-level-entries { display: grid; gap: .35rem; }
+.plan-calendar-level-entries:empty { display: none; }
 .plan-session-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; padding-left: .4rem; border-left: 2px solid var(--plan-color); color: var(--ink); font-size: .76rem; line-height: 1.35; overflow-wrap: anywhere; }
 .plan-more { padding-left: .5rem; color: #73756f; font-size: .68rem; }
 .plan-day-context { min-width: 0; color: #73756f; font-size: .72rem; line-height: 1.4; }
@@ -70,7 +77,10 @@
   .plan-day-header { flex-direction: column; align-items: flex-start; gap: .2rem; }
   .plan-block-markers { justify-content: flex-start; min-height: 2px; }
   .plan-block-marker { width: 7px; }
-  .plan-day-entries, .plan-day-block-title { display: none; }
+  .plan-day-entries { gap: .25rem; }
+  .plan-session-name { padding-left: .2rem; font-size: .62rem; }
+  .plan-more { padding-left: .2rem; font-size: .6rem; }
+  .plan-day-block-title { display: none; }
   .plan-day-session-count { display: grid; justify-items: start; color: var(--ink); font-size: .62rem; line-height: 1.1; }
   .plan-day-session-count strong { font-size: .95rem; font-weight: 500; }
   .plan-day-block-label { display: block; font-size: .62rem; }

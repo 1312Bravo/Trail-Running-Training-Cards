@@ -58,7 +58,7 @@
 .detail-workout-option { margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid #e7e8e3; }
 .detail-workout-option-title { margin: 0; color: #30322e; font-size: 0.86rem; font-weight: 600; }
 .detail-workout-option-notes { margin: 0.25rem 0; padding-left: 1rem; color: #555752; font-size: 0.8rem; }
-.detail-workout-part { margin-top: 0.45rem; padding: 0.5rem 0.6rem; border-left: 2px solid #d5c27c; background: #fbfaf6; }
+.detail-workout-part { margin-top: 0.45rem; padding: 0.5rem 0.6rem; border-left: 2px solid #d5c27c; }
 .detail-workout-part:first-child { margin-top: 0.35rem; }
 .detail-workout-part-title { margin: 0; color: #30322e; font-size: 0.82rem; font-weight: 600; }
 .detail-workout-part-meta { margin: 0.12rem 0 0.24rem; color: #777a72; font-size: 0.7rem; }
