@@ -16,3 +16,18 @@
 .card-group-title { max-width: 1128px; margin: 1.05rem auto 0.8rem; padding: 0.35rem 0.35rem 0.4rem; border-bottom: 1px solid #cfd1ca; color: #555750; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.08em; line-height: 1.2; text-transform: uppercase; }
 
 .pathway-step-description { margin-top: .3rem; color: var(--muted-ink); font-size: .73rem; line-height: 1.4; }
+
+.pathway-step.is-current .pathway-level-rule { border-top-color: var(--card-gold); }
+.pathway-current-step { max-width: 980px; margin: 1.25rem auto .75rem; text-align: center; }
+.pathway-current-step h2 { margin: 0; color: var(--ink); font-size: 1.1rem; font-weight: 600; }
+.pathway-current-step p { margin: .35rem 0 0; color: var(--muted-ink); font-size: .88rem; overflow-wrap: anywhere; }
+.pathway-current-step .pathway-change-note { font-size: .8rem; }
+.pathway-current-step > .text-action { margin-top: .4rem; text-decoration-color: var(--card-gold); }
+.pathway-toolbar .toolbar-controls { margin-top: .85rem; }
+.pathway-notice { max-width: 980px; margin: .8rem auto; color: var(--muted-ink); font-size: .85rem; text-align: center; }
+.pathway-completed-grid { row-gap: 2rem; align-items: start; }
+.pathway-completed-block { min-width: 0; }
+.pathway-completed-block > h3 { display: flex; align-items: center; justify-content: center; gap: .75rem; margin: .25rem 0 .85rem; color: var(--ink); font-size: 1rem; font-weight: 600; }
+.pathway-completed-block > h3::before, .pathway-completed-block > h3::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+.pathway-selection .pathway-level-label { min-height: 1.35rem; }

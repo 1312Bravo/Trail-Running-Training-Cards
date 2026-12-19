@@ -233,3 +233,17 @@ export function formatFieldValue(field: string, value: unknown): string {
   if (field === "recommended_duration_days" && text && !/day/i.test(text)) return `${text} days`;
   return text;
 }
+
+// Replacing a pathway step retains only the continuous chain linked below it.
+export function replacePathwayCard(data: WebLibraryData, value: Record<CardType, string | null>, card: TrainingCard): Record<CardType, string | null> {
+  const next = { ...value, [card.card_type]: card.id };
+  let parent: TrainingCard | undefined = card;
+  for (const level of CARD_TYPES.slice(CARD_TYPES.indexOf(card.card_type) + 1)) {
+    const child: TrainingCard | undefined = parent
+      ? getChildCards(data, data.cards, parent, level).find((candidate) => candidate.id === value[level])
+      : undefined;
+    next[level] = child?.id ?? null;
+    parent = child;
+  }
+  return next;
+}

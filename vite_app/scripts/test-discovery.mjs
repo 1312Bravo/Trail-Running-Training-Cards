@@ -18,7 +18,7 @@ async function compile(name) {
   modules.set(name, url);
   return url;
 }
-const { cardMatchesSearch, matchesAllTerms, matchesPhilosophies, getChildCards } = await import(await compile("data"));
+const { cardMatchesSearch, matchesAllTerms, matchesPhilosophies, getChildCards, replacePathwayCard } = await import(await compile("data"));
 const dataPath = new URL("../public/data/library.json", import.meta.url);
 const data = JSON.parse(await readFile(dataPath, "utf8"));
 const byId = new Map(data.cards.map((card) => [card.id, card]));
@@ -100,3 +100,23 @@ test("Recovery menus exclude reviewed development sessions", () => {
 });
 
 console.log(`Discovery checks use ${fileURLToPath(dataPath)} (${data.cards.length} cards).`);
+
+test("Replacing a pathway card keeps a valid chain and clears disconnected descendants", () => {
+  const empty = { macro: null, mezzo: null, micro: null, session: null };
+  const macro = data.cards.find((card) => card.card_type === "macro" && getChildCards(data, data.cards, card, "mezzo").some((mezzo) => getChildCards(data, data.cards, mezzo, "micro").some((micro) => getChildCards(data, data.cards, micro, "session").length)));
+  const mezzo = getChildCards(data, data.cards, macro, "mezzo").find((card) => getChildCards(data, data.cards, card, "micro").some((micro) => getChildCards(data, data.cards, micro, "session").length));
+  const micro = getChildCards(data, data.cards, mezzo, "micro").find((card) => getChildCards(data, data.cards, card, "session").length);
+  const session = getChildCards(data, data.cards, micro, "session")[0];
+  const value = { macro: macro.id, mezzo: mezzo.id, micro: micro.id, session: session.id };
+  assert.deepEqual(replacePathwayCard(data, value, macro), value);
+  const unrelated = data.cards.find((card) => card.card_type === "mezzo" && !getChildCards(data, data.cards, card, "micro").some((item) => item.id === micro.id));
+  assert.deepEqual(replacePathwayCard(data, value, unrelated), { ...value, mezzo: unrelated.id, micro: null, session: null });
+  assert.deepEqual(value, { macro: macro.id, mezzo: mezzo.id, micro: micro.id, session: session.id });
+  assert.deepEqual(replacePathwayCard(data, empty, macro), { ...empty, macro: macro.id });
+});
+
+test("Changing a session preserves all parent steps", () => {
+  const session = data.cards.find((card) => card.card_type === "session");
+  const value = { macro: "macro", mezzo: "mezzo", micro: "micro", session: null };
+  assert.deepEqual(replacePathwayCard(data, value, session), { ...value, session: session.id });
+});
