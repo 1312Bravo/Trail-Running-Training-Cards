@@ -57,10 +57,10 @@ export interface WebLibraryData {
 export const APP_TITLE = "Run Companion Deck";
 export const APP_MODES = [
   "Browse cards",
-  "Today session",
-  "Card library",
+  "Find a session",
   "Build pathway",
   "My Plan",
+  "Card library",
   "Coaching philosophies",
 ] as const;
 export type AppMode = (typeof APP_MODES)[number];
@@ -114,13 +114,13 @@ export const MODE_INFO: Record<AppMode, { intro: string; bullets: string[] }> = 
       "Open a card to inspect the full coaching details.",
     ],
   },
-  "Today session": {
-    intro: "A focused view for choosing a single workout-style session card without browsing the full deck.",
+  "Find a session": {
+    intro: "Find a session in the card library using search, tags, and coaching philosophies.",
     bullets: [
-      "Search session cards by goal, terrain, intensity, or theme.",
-      "Add multiple search terms when you want more specific results.",
-      "Filter by coaching philosophy or active tag selections.",
-      "Open a card when you want the full session structure.",
+      "Results update as you type.",
+      "Filter by coaching philosophy or select tags on a card.",
+      "Open a card to read its full guidance.",
+      "Your scheduled sessions and checkmarks are in My Plan.",
     ],
   },
   "Card library": {

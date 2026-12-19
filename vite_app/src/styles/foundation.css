@@ -87,3 +87,7 @@ input::placeholder { color: #656761; opacity: 1; }
 .author-footer a { display: inline-flex; align-items: center; gap: 0.35rem; color: #4f514c; text-decoration: underline; text-decoration-color: var(--card-gold); text-underline-offset: 0.15rem; }
 .author-footer a:hover { color: #20221f; text-decoration: underline; text-underline-offset: 0.15rem; }
 .contact-icon { width: 0.92rem; height: 0.92rem; flex: 0 0 auto; }
+
+.results-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35rem 1rem; max-width: 980px; margin: .85rem auto 0; color: var(--muted-ink); font-size: .82rem; }
+.results-summary p { margin: 0; }
+.results-summary .text-action { font-size: inherit; }

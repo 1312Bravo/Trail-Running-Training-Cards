@@ -6,7 +6,7 @@ import { MyPlan } from "./plan/MyPlan";
 import { AppHeader } from "./app/AppHeader";
 import { AppFooter } from "./app/AppFooter";
 import { BrowseCards } from "./features/BrowseCards";
-import { TodaySession } from "./features/TodaySession";
+import { FindSession } from "./features/FindSession";
 import { CardLibrary } from "./features/CardLibrary";
 import { CoachingPhilosophies } from "./features/CoachingPhilosophies";
 import { APP_MODES, APP_TITLE, type AppMode, type CardType, type TrainingCard, type WebLibraryData } from "./types";
@@ -31,8 +31,7 @@ export default function App() {
   const [search, setSearch] = useState("");
   const [profiles, setProfiles] = useState<string[]>([]);
   const [tags, setTags] = useState<string[]>([]);
-  const [todayTerms, setTodayTerms] = useState<string[]>([]);
-  const [todayInput, setTodayInput] = useState("");
+  const [sessionSearch, setSessionSearch] = useState("");
   const [pathway, setPathway] = useState<Record<CardType, string | null>>({
     macro: null,
     mezzo: null,
@@ -78,14 +77,8 @@ export default function App() {
     setTags((current) => current.includes(tag) ? current.filter((item) => item !== tag) : [...current, tag]);
     resetPages();
   };
-  const removeTag = (tag: string) => setTags((current) => current.filter((item) => item !== tag));
-  const addSearchTerm = () => {
-    const term = todayInput.trim();
-    if (!term) return;
-    setTodayTerms((current) => current.includes(term) ? current : [...current, term]);
-    setTodayInput("");
-    resetPages();
-  };
+  const removeTag = (tag: string) => { setTags((current) => current.filter((item) => item !== tag)); resetPages(); };
+
 
   if (!data) {
     return (
@@ -112,20 +105,22 @@ export default function App() {
     if (mode === "My Plan") return <MyPlan data={data} onOpen={openCard} selectedTags={tags} onToggleTag={toggleTag} profiles={profiles} onProfilesChange={setProfiles} onSaveStatusChange={setPlanSaveStatus} />;
     if (mode === "Browse cards") return <BrowseCards {...sharedResults}
       items={filtered(data.cards.filter((card) => scope === "All" || card.card_type === scope.toLowerCase()), search)}
+      onClearFilters={() => { setScope("All"); setSearch(""); setProfiles([]); setTags([]); resetPages(); }}
       scope={scope} search={search} onScopeChange={(next) => { setScope(next); resetPages(); }}
       onSearchChange={(next) => { setSearch(next); resetPages(); }} page={pageFor("browse_cards")} onPage={(page) => setPage("browse_cards", page)} />;
-    if (mode === "Today session") return <TodaySession {...sharedResults}
-      items={filtered(cardsOfType(data.cards, "session"), "", todayTerms)} input={todayInput} onInputChange={setTodayInput}
-      terms={todayTerms} onAddTerm={addSearchTerm} onRemoveTerm={(term) => setTodayTerms((current) => current.filter((item) => item !== term))}
-      page={pageFor("today_sessions")} onPage={(page) => setPage("today_sessions", page)} />;
+    if (mode === "Find a session") return <FindSession {...sharedResults}
+      items={filtered(cardsOfType(data.cards, "session"), sessionSearch)} search={sessionSearch}
+      onSearchChange={(next) => { setSessionSearch(next); resetPages(); }}
+      onClearFilters={() => { setSessionSearch(""); setProfiles([]); setTags([]); resetPages(); }}
+      page={pageFor("find_sessions")} onPage={(page) => setPage("find_sessions", page)} />;
     if (mode === "Card library") return <CardLibrary data={data} cardsById={cardsById} level={libraryLevel} search={librarySearch}
-      onLevelChange={(next) => { setLibraryLevel(next); setExpandedProfiles([]); resetPages(); }} onSearchChange={setLibrarySearch}
+      onLevelChange={(next) => { setLibraryLevel(next); setExpandedProfiles([]); resetPages(); }} onSearchChange={(next) => { setLibrarySearch(next); resetPages(); }}
       expandedProfiles={expandedProfiles} onExpandedChange={setExpandedProfiles} pages={pages} onPage={setPage}
       onOpen={(id) => setModal({ type: "preview", cardId: id })} />;
     if (mode === "Build pathway") return <PathwaySelector data={data} cardsById={cardsById} value={pathway} onChange={setPathway}
       onOpen={openCard} selectedTags={tags} onToggleTag={toggleTag} profiles={profiles} onProfilesChange={sharedResults.onProfilesChange} />;
     return <CoachingPhilosophies data={data}
-      onShowCards={(profileId) => { setMode("Browse cards"); setScope("All"); setProfiles([profileId]); closeModal(); }}
+      onShowCards={(profileId) => { setMode("Browse cards"); setScope("All"); setSearch(""); setTags([]); setProfiles([profileId]); resetPages(); closeModal(); }}
       onReadPhilosophy={(profileId) => setModal({ type: "philosophy", profileId })}
       onViewSources={(profileId) => setModal({ type: "sources", profileId })} />;
   };

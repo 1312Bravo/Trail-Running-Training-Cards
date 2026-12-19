@@ -13,14 +13,13 @@
   .title-deck-mark { width: 1em; height: 0.88em; }
   .app-subtitle { gap: 0.55rem; margin-top: 0.48rem; font-size: 0.92rem; }
   .app-subtitle::before, .app-subtitle::after { width: min(7vw, 1.6rem); }
-  .mode-navigation-row { margin: 1.4rem 0 1.7rem; padding: 0; }
-  .mode-navigation { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; margin-right: 0; gap: 0.35rem 0.75rem; border-bottom: 0; overflow: visible; }
-  .mode-tab { min-width: 0; min-height: 2.75rem; padding: 0.5rem 0.3rem; border-bottom-color: #e1e2dd; font-size: 0.9rem; white-space: normal; }
-  .mode-tab:last-child { grid-column: 1 / -1; padding-right: 2.75rem; padding-left: 2.75rem; }
+  .mode-navigation-row { margin: 1.1rem 0 1.3rem; padding: 0; }
+  .mode-navigation { display: flex; justify-content: flex-start; width: calc(100% - 2.75rem); margin-right: 2.75rem; gap: 1.1rem; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; border-bottom: 1px solid var(--line); }
+  .mode-tab { min-width: 0; min-height: 2.75rem; padding: 0.5rem 0.12rem; border-bottom-color: transparent; font-size: 0.9rem; white-space: nowrap; }
   .mode-tab.is-selected { font-weight: 600; }
   .scope-tabs { flex-wrap: wrap; gap: 0.75rem; overflow: visible; }
   .scope-tab { min-height: 2.75rem; }
-  .mode-info { top: auto; right: 0; bottom: 0; background: #fff; }
+  .mode-info { top: 0; right: 0; bottom: auto; background: var(--paper); }
   .mode-info > summary { width: 2.75rem; height: 2.75rem; }
   .mode-info-copy { top: 2.9rem; }
   .toolbar-controls { grid-template-columns: minmax(0, 1fr); gap: 0.55rem; margin-top: 0.9rem; }
@@ -66,6 +65,8 @@
   .library-toolbar { grid-template-columns: minmax(0, 1fr); gap: 0.35rem; }
   .library-toolbar .scope-tabs { justify-content: center; gap: 0.75rem; }
   .library-profile-grid, .philosophy-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .library-group .library-expanded { padding-right: .25rem; padding-left: .25rem; }
+  .results-summary .text-action { min-height: 2.5rem; }
   .library-table-head { display: none; }
   .library-group-toggle { min-height: 2.75rem; }
   .library-table-row { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 0.35rem 0.7rem; align-items: start; padding: 0.9rem 0; }

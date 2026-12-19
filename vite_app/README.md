@@ -1,5 +1,7 @@
 # Run Companion Deck
 
+UI work follows the [style](UI_STYLE_GUIDE.md), [interaction](INTERACTION_GUIDE.md), [component](COMPONENT_GUIDE.md) and [accessibility](ACCESSIBILITY_GUIDE.md) guides.
+
 Run Companion Deck is the browser app for browsing the training-card library, exploring coaching philosophies, and building training pathways.
 
 The Python package remains responsible for Google Drive sync, JSON validation, card schemas, and library authoring. The web app reads a public static bundle prepared from the validated local cache; no Drive credentials are used by the browser.
@@ -83,7 +85,7 @@ Run `pnpm test:plan` for date conflict, overlap, hierarchy and saved-plan compat
 - `src/plan/model.ts`: placement types, active storage key, decoding and hierarchy/range validation. Preserve the active storage format when changing UI code.
 - `src/plan/plan.css`: shared plan/editor layout and component stylesheet imports. Keep component rules in their owning file rather than adding overrides at the bottom.
 
-The current feature decisions and future planning work are in `PLAN.md`. Add future tab layouts in `src/features/`, reuse shared controls, and keep app-wide state in the shell when it must survive tab changes. The repository boundaries are described in `../notes/project_structure.md`.
+Add future tab layouts in `src/features/`, reuse shared controls, and keep app-wide state in the shell when it must survive tab changes. The repository boundaries are described in `../notes/project_structure.md`.
 
 ## Publish updated cards
 

@@ -22,7 +22,7 @@ export function CardLibrary({ data, cardsById, level, search, onLevelChange, onS
       for (const entry of data.card_library_index.levels[level]?.[profileId] ?? []) merged.set(entry.card_id, { ...entry, level });
     }
     const entries = [...merged.values()].filter((entry) => {
-      const haystack = [entry.title, entry.description, entry.card_id, entry.level, entry.source, entry.source_profile, entry.source_profile?.replaceAll("_", " ")].join(" ").toLowerCase();
+      const haystack = [entry.title, entry.description, entry.card_id, entry.level, entry.source, entry.source === "direct" ? "original" : "shared", entry.source_profile, entry.source_profile?.replaceAll("_", " ")].join(" ").toLowerCase();
       const card = cardsById.get(entry.card_id);
       return haystack.includes(search.trim().toLowerCase().replaceAll("_", " ")) ||
         Boolean(card && cardMatchesSearch(data, card, search, [profileId]));
@@ -38,28 +38,24 @@ export function CardLibrary({ data, cardsById, level, search, onLevelChange, onS
     </div>
     {profileEntries.length === 0 ? <p className="empty-state">No cards match the current library filters.</p> : <>
       <div className="library-profile-grid">
-        {profileEntries.map(([profileId, entries]) => <div className="library-group" key={profileId}>
-          <button className="library-group-toggle" type="button" onClick={() => toggleExpanded(profileId)} aria-expanded={expandedProfiles.includes(profileId)}>
-            <span>{expandedProfiles.includes(profileId) ? "⌄" : "›"}</span>{philosophyName(data, profileId)} · {entries.length} cards
-          </button>
-        </div>)}
+        {profileEntries.map(([profileId, entries]) => {
+          const expanded = expandedProfiles.includes(profileId);
+          return <div className={expanded ? "library-group is-expanded" : "library-group"} key={profileId}>
+            <button className="library-group-toggle" type="button" onClick={() => toggleExpanded(profileId)} aria-expanded={expanded} aria-controls={"library-profile-" + profileId}>
+              <span aria-hidden="true">{expanded ? "⌄" : "›"}</span>{philosophyName(data, profileId)} · {entries.length} cards
+            </button>
+            <div id={"library-profile-" + profileId} hidden={!expanded}>
+              {expanded && <LibraryGroup entries={entries} data={data} cardsById={cardsById}
+                page={pages["library_" + profileId] ?? 0} onPage={(page) => onPage("library_" + profileId, page)} onOpen={onOpen} />}
+            </div>
+          </div>;
+        })}
       </div>
-      {profileEntries.filter(([profileId]) => expandedProfiles.includes(profileId)).map(([profileId, entries]) => <LibraryGroup
-        key={profileId}
-        profileId={profileId}
-        entries={entries}
-        data={data}
-        cardsById={cardsById}
-        page={pages[`library_${profileId}`] ?? 0}
-        onPage={(page) => onPage(`library_${profileId}`, page)}
-        onOpen={onOpen}
-      />)}
     </>}
   </>;
 }
 
 function LibraryGroup({
-  profileId,
   entries,
   data,
   cardsById,
@@ -67,7 +63,6 @@ function LibraryGroup({
   onPage,
   onOpen,
 }: {
-  profileId: string;
   entries: LibraryEntry[];
   data: WebLibraryData;
   cardsById: Map<string, TrainingCard>;
@@ -80,15 +75,14 @@ function LibraryGroup({
   const directCount = entries.filter((entry) => entry.source === "direct").length;
   const reusedCount = entries.length - directCount;
   return <div className="library-expanded" data-page-start>
-    <div className="library-expanded-title">{philosophyName(data, profileId)}</div>
-    <p className="library-entry-count">{directCount} direct · {reusedCount} reused</p>
+    <p className="library-entry-count">{directCount} original · {reusedCount} shared</p>
     <div className="library-table">
       <div className="library-table-head"><span>Card</span><span>Description</span><span>Level</span><span>Source</span></div>
       {entries.slice(safePage * LIBRARY_PAGE_SIZE, (safePage + 1) * LIBRARY_PAGE_SIZE).map((entry) => {
         const level = entry.level ?? cardsById.get(entry.card_id)?.card_type ?? "";
-        const source = entry.source === "reused" && entry.source_profile
-          ? `From ${philosophyName(data, entry.source_profile)}`
-          : "Direct";
+        const source = entry.source === "reused"
+          ? entry.source_profile ? `Shared from ${philosophyName(data, entry.source_profile)}` : "Shared"
+          : "Original";
         return <div className="library-table-row" key={entry.card_id}>
           <button className="plain-button library-card-link" type="button" onClick={() => onOpen(entry.card_id)}>{entry.title}</button>
           <span className="library-description">{entry.description}</span>

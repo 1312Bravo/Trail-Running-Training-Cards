@@ -1,3 +1,4 @@
+import { matchesPhilosophies } from "../data";
 import { MarkdownContent } from "../components";
 import type { WebLibraryData } from "../types";
 
@@ -17,11 +18,13 @@ export function CoachingPhilosophies({ data, onShowCards, onReadPhilosophy, onVi
       const body = firstHeading >= 0 ? lines.slice(firstHeading + 1).join("\n").trim() : profile.summary;
       const website = body.match(/^\[[^\]]+\]\(https?:\/\/[^\s)]+\)/)?.[0] ?? "";
       const summary = website ? body.slice(website.length).trim() : body;
-      const count = data.cards.filter((card) => card.philosophy_profile_ids?.includes(profileId)).length;
+      const available = data.cards.filter((card) => matchesPhilosophies(data, card, [profileId]));
+      const originalCount = available.filter((card) => card.philosophy_profile_ids?.includes(profileId)).length;
+      const sharedCount = available.length - originalCount;
       return <article className="philosophy-card" key={profileId}>
         <h2 className="philosophy-card-title">{title}</h2>
         <div className="philosophy-card-actions">
-          <div className="philosophy-card-count">{count} cards in this profile</div>
+          <div className="philosophy-card-count">{available.length} cards available<small>{originalCount} original · {sharedCount} shared</small></div>
           <div className="philosophy-actions">
             <button className="plain-button" type="button" onClick={() => onShowCards(profileId)}>Show cards</button>
             <button className="plain-button" type="button" onClick={() => onReadPhilosophy(profileId)}>Read full philosophy</button>

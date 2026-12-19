@@ -29,3 +29,7 @@
 .philosophy-summary-content { height: 330px; overflow-y: auto; padding: 0.05rem 0.15rem 0.2rem; scrollbar-color: #c4c6be transparent; scrollbar-width: thin; }
 .philosophy-summary-content::-webkit-scrollbar { width: 6px; }
 .philosophy-summary-content::-webkit-scrollbar-thumb { border-radius: 999px; background: #c4c6be; }
+
+.library-group.is-expanded { grid-column: 1 / -1; }
+.library-group .library-expanded { margin: .25rem 0 .75rem; padding: .5rem .7rem 0; border-top: 0; }
+.philosophy-card-count small { display: block; margin-top: .15rem; color: var(--muted-ink); font-size: .75rem; }

@@ -1,7 +1,9 @@
 import { ActiveFilters, PaginatedCards, ProfileFilter, ScopeTabs } from "../components";
+import { ResultsSummary } from "./ResultsSummary";
 import type { CardResultsProps } from "./types";
 
-export function BrowseCards({ data, items, scope, search, onScopeChange, onSearchChange, profiles, onProfilesChange, tags, onRemoveTag, onToggleTag, page, onPage, onOpen }: CardResultsProps & {
+export function BrowseCards({ data, items, scope, search, onScopeChange, onSearchChange, onClearFilters, profiles, onProfilesChange, tags, onRemoveTag, onToggleTag, page, onPage, onOpen }: CardResultsProps & {
+  onClearFilters: () => void;
   scope: string;
   search: string;
   onScopeChange: (scope: string) => void;
@@ -15,6 +17,7 @@ export function BrowseCards({ data, items, scope, search, onScopeChange, onSearc
         <ProfileFilter data={data} value={profiles} onChange={onProfilesChange} />
       </div>
       <ActiveFilters tags={tags} onRemoveTag={onRemoveTag} />
+      <ResultsSummary total={items.length} filtered={Boolean(scope !== "All" || search || profiles.length || tags.length)} onClear={onClearFilters} />
     </section>
     <PaginatedCards cards={items} data={data} page={page} onPage={onPage} onOpen={onOpen} selectedTags={tags} onToggleTag={onToggleTag} />
   </>;

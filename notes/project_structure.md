@@ -1,5 +1,7 @@
 # Project structure
 
+Use this as the ownership reference when placing new code. For feature work follow [feature development](feature_development.md) and [testing](testing_guide.md). Browser presentation follows the guides in `vite_app/`.
+
 The project has three main responsibilities. Keep code with the responsibility it owns.
 
 | Area | Owns | Entry points |
@@ -18,6 +20,10 @@ The project has three main responsibilities. Keep code with the responsibility i
 - `coaching/` and `training_cards/cards/card_matrix.md` own coaching interpretation and card taxonomy. Source code organization should not change those decisions.
 
 ## Browser boundaries
+
+- Keep domain rules in the Python package or browser data modules that already own them. Review both sides of any generated data contract when changing fields.
+- Keep browser persistence and compatibility handling in the plan model and its owning feature. Avoid storage writes from reusable visual controls.
+- Prefer dependencies pointing from feature layouts to shared controls and data helpers. Keep shared controls independent of individual feature screens.
 
 `App.tsx` coordinates shared state and navigation. Individual tab layouts live in `src/features/`, while `src/components/` contains reusable card and control surfaces. The header and footer live in `src/app/`. The detailed file map is in the app README.
 
