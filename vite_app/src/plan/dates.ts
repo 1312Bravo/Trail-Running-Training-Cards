@@ -27,6 +27,7 @@ export function addDays(day: string, count: number): string {
 }
 
 export const formatDate = (day: string) => shortDate.format(parseDay(day));
+export const formatDateRange = (start: string, end: string) => shortDate.formatRange(parseDay(start), parseDay(end));
 export const formatFullDate = (day: string) => longDate.format(parseDay(day));
 export const formatWeekdayDate = (day: string) => weekdayDate.format(parseDay(day));
 export const formatMonth = (date: Date) => monthName.format(date);

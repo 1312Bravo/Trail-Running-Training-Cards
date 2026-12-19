@@ -55,3 +55,8 @@
 .plan-day-summary .plan-session-completion-action:disabled { color: var(--muted-ink); text-decoration: none; cursor: default; }
 
 .plan-day-session-actions { flex-wrap: wrap; column-gap: .85rem; row-gap: .35rem; }
+
+.plan-day-branch-choices { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .6rem 1.25rem; margin-bottom: 1.25rem; }
+.plan-day-branch-choices p { flex-basis: 100%; margin: 0; color: var(--muted-ink); font-size: .8rem; text-align: center; }
+.plan-day-branch-choices .text-action { text-decoration: none; padding-bottom: .2rem; border-bottom: 1px solid transparent; }
+.plan-day-branch-choices [aria-pressed="true"] { border-bottom-color: var(--card-gold); }

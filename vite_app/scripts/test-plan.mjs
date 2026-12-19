@@ -15,6 +15,7 @@ const types = await compile("types");
 const dates = await compile("plan/dates");
 const { formatDuration, durationInUnits, addDays } = await import(dates);
 const { placementConflicts, placementError, decodePlan, updateSessionCompletion, placementStatus, filterPlanPlacements, FULL_PLAN_FILTERS } = await import(await compile("plan/model", { "../types": types, "./dates": dates }));
+const { calendarBlockRows, calendarPeriodBlocks } = await import(await compile("plan/calendar", { "./model": await compile("plan/model", { "../types": types, "./dates": dates }) }));
 const macro = { id: "macro", cardId: "macro-card", level: "macro", parentId: null, start: "2027-01-01", end: "2027-01-31" };
 const mezzo = { id: "mezzo", cardId: "mezzo-card", level: "mezzo", parentId: "macro", start: "2027-01-01", end: "2027-01-14" };
 const micro = { id: "micro", cardId: "micro-card", level: "micro", parentId: "mezzo", start: "2027-01-01", end: "2027-01-07" };
@@ -315,4 +316,94 @@ test("Duration rounding respects leap years, daylight saving, and invalid ranges
   assert.equal(durationInUnits("2027-10-29", "2027-11-04", "weeks"), 1);
   assert.equal(durationInUnits("2027-01-08", "2027-01-01", "weeks"), null);
   assert.equal(durationInUnits("", "2027-01-01", "days"), null);
+});
+
+test("Calendar context follows parent relationships and excludes session rows", () => {
+  assert.deepEqual(calendarBlockRows([session, micro, mezzo, macro], ["macro", "mezzo", "micro", "session"]).map(({entry,depth}) => [entry.id,depth]), [["macro",0],["mezzo",1],["micro",2]]);
+});
+test("Hiding a calendar context level retains its descendants with compact indentation", () => {
+  assert.deepEqual(calendarBlockRows(plan, ["macro", "micro"]).map(({entry,depth}) => [entry.id,depth]), [["macro",0],["micro",1]]);
+  assert.deepEqual(calendarBlockRows(plan, ["session"]), []);
+  assert.deepEqual(calendarBlockRows([macro,mezzo,micro], ["micro"]).map(({entry,depth}) => [entry.id,depth]), [["micro",0]]);
+});
+test("Separate calendar branches keep their own parents and work without sessions", () => {
+  const otherMacro = {...macro,id:"other-macro",start:"2027-01-02"};
+  const otherMezzo = {...mezzo,id:"other-mezzo",parentId:otherMacro.id};
+  assert.deepEqual(calendarBlockRows([otherMezzo,micro,otherMacro,mezzo,macro], ["macro","mezzo","micro"]).map(({entry,depth})=>[entry.id,depth]), [["macro",0],["mezzo",1],["micro",2],["other-macro",0],["other-mezzo",1]]);
+});
+
+test("Calendar period summary includes crossing boundaries and excludes outside blocks and sessions", () => {
+  const crossing = {...macro, id:"crossing", start:"2026-12-01", end:"2027-01-01"};
+  const future = {...mezzo, id:"future", start:"2027-02-01", end:"2027-02-28"};
+  assert.deepEqual(calendarPeriodBlocks([future,session,crossing,mezzo],"2027-01-01","2027-01-31").map(entry=>entry.id),["crossing","mezzo"]);
+  assert.deepEqual(calendarPeriodBlocks([future],"2027-01-01","2027-12-31"),[future]);
+});
+test("Calendar period summary keeps repeated cards with independent date ranges", () => {
+  const repeat = {...micro,id:"repeat",start:"2027-01-08",end:"2027-01-14"};
+  assert.deepEqual(calendarPeriodBlocks([repeat,micro],"2027-01-01","2027-01-31").map(entry=>entry.id),["micro","repeat"]);
+});
+
+const modelUrl = await compile("plan/model", { "../types": types, "./dates": dates });
+const { moveBlock, nextMoveStart, keepOverlaps, moveConflicts } = await import(await compile("plan/moving", { "./model": modelUrl, "./dates": dates }));
+
+test("Moving a whole branch preserves durations, spacing, IDs and completion", () => {
+  const original = [...plan.slice(0, 3), { ...session, completed: true }];
+  const moved = moveBlock(original, macro.id, "2027-02-01", true);
+  assert.equal(moved[0].end, "2027-03-03");
+  assert.equal(moved[1].start, "2027-02-01");
+  assert.equal(moved[2].end, "2027-02-07");
+  assert.equal(moved[3].start, "2027-02-03");
+  assert.equal(moved[3].completed, true);
+  assert.equal(original[0].start, "2027-01-01");
+  assert.deepEqual(decodePlan(save(moved)), moved);
+});
+
+test("Moving only a parent leaves child dates unchanged and checks containment", () => {
+  const moved = moveBlock(plan, mezzo.id, "2027-01-10", false);
+  assert.equal(moved[2], micro);
+  assert.ok(placementError(moved[1], moved));
+  assert.ok(moveConflicts(moved, new Set([mezzo.id])).some((item) => item.kind === "outside-child"));
+});
+
+test("Moving children cannot bypass the unchanged parent's boundaries", () => {
+  const moved = moveBlock(plan, mezzo.id, "2027-01-25", true);
+  assert.ok(placementError(moved[1], moved));
+  const accepted = keepOverlaps(moved, new Set([mezzo.id, micro.id, session.id]));
+  assert.ok(placementError(accepted[1], accepted));
+});
+
+test("A forward move suggestion avoids sibling conflicts and retains duration", () => {
+  const sibling = { ...mezzo, id: "later", start: "2027-01-15", end: "2027-01-20" };
+  const available = nextMoveStart([...plan, sibling], mezzo.id, "2027-01-10", true);
+  assert.equal(available, null); // Fourteen days cannot fit after the sibling inside January.
+  const extended = [{ ...macro, end: "2027-02-15" }, ...plan.slice(1), sibling];
+  assert.equal(nextMoveStart(extended, mezzo.id, "2027-01-10", true), "2027-01-21");
+});
+
+test("Intentional overlap choices save and reload in both directions", () => {
+  const overlapping = { ...mezzo, id: "overlap", start: "2027-01-10", end: "2027-01-20" };
+  const reviewed = keepOverlaps([...plan, overlapping], new Set([overlapping.id]));
+  assert.equal(placementError(reviewed.at(-1), reviewed), "");
+  assert.equal(placementError(reviewed[1], reviewed), "");
+  assert.deepEqual(decodePlan(save(reviewed)), reviewed);
+  const changed = reviewed.map((entry) => entry.id === overlapping.id ? { ...entry, start: "2027-01-09" } : entry);
+  assert.ok(placementError(changed.at(-1), changed));
+});
+
+test("Approving an overlap does not approve an unrelated third block", () => {
+  const overlapping = { ...mezzo, id: "overlap", start: "2027-01-10", end: "2027-01-20" };
+  const reviewed = keepOverlaps([...plan, overlapping], new Set([overlapping.id]));
+  const third = { ...mezzo, id: "third", start: "2027-01-18", end: "2027-01-25" };
+  assert.ok(placementError(third, [...reviewed, third]));
+});
+
+test("Movement uses calendar days across daylight saving and leap days", () => {
+  const original = [{ ...macro, start: "2028-02-28", end: "2028-03-01" }];
+  assert.equal(moveBlock(original, macro.id, "2028-03-25", true)[0].end, "2028-03-27");
+  assert.throws(() => moveBlock(plan, macro.id, "9999-12-31", true));
+  assert.equal(nextMoveStart(plan, macro.id, "9999-12-31", true), null);
+});
+
+test("Invalid saved overlap metadata is rejected", () => {
+  assert.throws(() => decodePlan(save([{ ...macro, allowedOverlaps: [{ id: "x", start: "bad", end: "2027-01-01" }] }])));
 });

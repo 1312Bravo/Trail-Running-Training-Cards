@@ -4,6 +4,8 @@ import type { CardType, TrainingCard } from "../types";
 import { addDays, formatDate, formatDuration, formatDayCount, durationInUnits, validDay } from "./dates";
 import type { BlockSchedule, Placement, PlanConflict } from "./model";
 import { DatePicker } from "./DatePicker";
+import { ConflictChoices } from "./ConflictChoices";
+import { isOverlap } from "./moving";
 import { PlanConflicts } from "./PlanConflicts";
 import type { DateSuggestion } from "./suggestions";
 
@@ -33,7 +35,7 @@ export function BlockScheduleForm({ card, level, getSuggestion, saved, minDate, 
   minDate?: string;
   maxDate?: string;
   disabled: boolean;
-  onSave: (schedule: BlockSchedule) => void;
+  onSave: (schedule: BlockSchedule, allowOverlap?: boolean) => void;
 }) {
   const unit = level === "micro" || level === "session" ? "days" : "weeks";
   const recommendation = recommendedDuration(card, level);
@@ -43,6 +45,7 @@ export function BlockScheduleForm({ card, level, getSuggestion, saved, minDate, 
   const [duration, setDuration] = useState(initial?.duration ? String(initial.duration) : String(recommendation.midpoint));
   const [customEnd, setCustomEnd] = useState(initial?.customEnd ?? false);
   const [endDate, setEndDate] = useState(initial?.end ?? "");
+  const [acceptedRange, setAcceptedRange] = useState("");
   const [error, setError] = useState("");
   const durationValue = customEnd ? durationInUnits(manualStart, endDate, unit) ?? 0 : Number(duration);
   const durationDays = level === "session" ? 1 : customEnd ? durationInUnits(manualStart, endDate, "days")
@@ -61,7 +64,9 @@ export function BlockScheduleForm({ card, level, getSuggestion, saved, minDate, 
     ? addDays(start, durationValue * (unit === "weeks" ? 7 : 1) - 1)
     : "";
   const conflicts = getConflicts(start, end);
-  const blocked = conflicts.some((conflict) => conflict.blocking);
+  const rangeKey = start + "/" + end;
+  const accepted = acceptedRange === rangeKey;
+  const blocked = conflicts.some((conflict) => conflict.blocking && !(accepted && isOverlap(conflict)));
   const withinParent = (!minDate || start >= minDate) && (!maxDate || end <= maxDate);
   const datesValid = validDay(start) && validDay(end) && end >= start;
   const valid = datesValid && withinParent;
@@ -77,7 +82,7 @@ export function BlockScheduleForm({ card, level, getSuggestion, saved, minDate, 
       setError("Keep this block within its parent dates.");
       return;
     }
-    onSave({ cardId: card.id, start, end, unit, duration: customEnd ? null : durationValue, customEnd });
+    onSave({ cardId: card.id, start, end, unit, duration: customEnd ? null : durationValue, customEnd }, accepted);
   }
 
   return <form className={`plan-schedule-form${level === "session" ? " plan-schedule-session" : ""}`} onSubmit={submit}>
@@ -119,7 +124,7 @@ export function BlockScheduleForm({ card, level, getSuggestion, saved, minDate, 
     </div>
     {(useSuggestion ? level !== "session" || suggestion.status !== "available" : suggestion.status !== "available" || suggestion.start !== start || suggestion.end !== end) && <div className="plan-schedule-suggestion" aria-live="polite" aria-label="Date suggestion">
       <p>{!useSuggestion && suggestion.start && suggestion.end ? `Suggested: ${formatDate(suggestion.start)}${suggestion.start !== suggestion.end ? ` - ${formatDate(suggestion.end)}` : ""}.` : suggestionNote}</p>
-      {!useSuggestion && suggestion.status === "available" && <button className="text-action" type="button" onClick={() => { if (customEnd && suggestion.end) setEndDate(suggestion.end); setManualStart(suggestion.start ?? ""); setUseSuggestion(true); setError(""); }}>Use suggested dates</button>}
+      {!useSuggestion && suggestion.status === "available" && !conflicts.some((conflict) => conflict.blocking && isOverlap(conflict)) && <button className="text-action" type="button" onClick={() => { if (customEnd && suggestion.end) setEndDate(suggestion.end); setManualStart(suggestion.start ?? ""); setUseSuggestion(true); setError(""); }}>Use suggested dates</button>}
     </div>}
     {level !== "session" && validDay(start) && <div className="plan-schedule-preview" aria-live="polite" aria-label="Selected dates">
       <div className="plan-schedule-selected-range">
@@ -129,7 +134,11 @@ export function BlockScheduleForm({ card, level, getSuggestion, saved, minDate, 
       {datesValid && <small>{formatDuration(start, end)}</small>}
     </div>}
     {error && <p className="plan-error" role="alert">{error}</p>}
-    <PlanConflicts conflicts={conflicts} getCardTitle={getCardTitle} />
+    <PlanConflicts conflicts={conflicts.map((conflict) => accepted && isOverlap(conflict) ? { ...conflict, blocking: false } : conflict)} getCardTitle={getCardTitle} />
+    <ConflictChoices conflicts={conflicts} accepted={accepted} onAccept={(value) => setAcceptedRange(value ? rangeKey : "")}
+      onSuggest={suggestion.status === "available" && suggestion.start && suggestion.end && (suggestion.start !== start || suggestion.end !== end) ? () => {
+        setManualStart(suggestion.start!); setEndDate(suggestion.end!); setUseSuggestion(false); setCustomEnd(true); setAcceptedRange(""); setError("");
+      } : undefined} />
     <div className="preview-select-row plan-schedule-save">
       <button className="text-action" type="submit" disabled={disabled || !valid || blocked}>Save to plan</button>
     </div>

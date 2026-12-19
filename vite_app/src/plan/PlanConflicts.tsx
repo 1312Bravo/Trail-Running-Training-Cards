@@ -21,10 +21,10 @@ function explanation(conflict: PlanConflict, title: string) {
 
 function guidance(conflict: PlanConflict) {
   switch (conflict.kind) {
-    case "overlap": return "Choose dates without another block at this level. Intentional overlaps are not supported yet.";
-    case "duplicate": return conflict.blocking ? "Choose a different date range or edit the existing block." : "Check that you want to plan this session twice. You can still save it.";
+    case "overlap": return !conflict.blocking ? "This overlap has been kept intentionally." : "Use available dates to avoid this overlap, adjust the dates manually, or choose Keep overlap if it is intentional.";
+    case "duplicate": return conflict.blocking ? "Choose different dates or keep the overlap if this duplicate is intentional." : conflict.related.level !== "session" ? "This duplicate has been kept intentionally." : "Check that you want to plan this session twice. You can still save it.";
     case "outside-parent": return "Shorten this block or extend its parent first.";
-    case "outside-child": return "Keep this child within the block, or adjust its dates first. Child dates stay unchanged.";
+    case "outside-child": return "Extend this block to include its children, adjust the child dates, or use Move block to shift them together.";
     case "same-day": return "Multiple sessions on one day are allowed. You can save these dates.";
   }
 }
@@ -37,7 +37,8 @@ export function PlanConflicts({ conflicts, getCardTitle }: {
   if (!conflicts.length) return null;
   const blocking = conflicts.filter((conflict) => conflict.blocking).length;
   const duplicate = conflicts.some((conflict) => conflict.kind === "duplicate");
-  const title = blocking ? "Dates to review" : duplicate ? "Possible duplicate" : "Also on this day";
+  const intentional = conflicts.some((conflict) => conflict.kind === "overlap" || (conflict.kind === "duplicate" && conflict.related.level !== "session"));
+  const title = blocking ? "Dates to review" : intentional ? "Intentional overlap" : duplicate ? "Possible duplicate" : "Also on this day";
   return <>
     <section className="plan-conflicts" aria-label="Date checks" aria-live="polite">
       <div className="plan-conflicts-heading"><h4>{title}{conflicts.length > 1 && <span> · {conflicts.length}</span>}</h4><button type="button" className="text-action" onClick={() => setOpen(true)}>View details</button></div>
@@ -47,7 +48,7 @@ export function PlanConflicts({ conflicts, getCardTitle }: {
     {open && <Modal variant="notice" label={title} onClose={() => setOpen(false)}>
       <div className="plan-conflict-details">
         <h2>{title}</h2>
-        <ul>{conflicts.map((conflict) => <li key={`${conflict.kind}-${conflict.related.id}`}>
+        <ul>{conflicts.map((conflict) => <li key={`${conflict.kind}-${conflict.related.id}-${conflict.start}-${conflict.end}`}>
           <h3>{getCardTitle(conflict.related)}</h3>
           <p className="plan-conflict-period">{LEVEL_NAMES[conflict.related.level]} · {range(conflict.related.start, conflict.related.end)}</p>
           <p>{explanation(conflict, "this card")}{conflict.kind === "overlap" && <> Overlap: {range(conflict.start, conflict.end)}.</>}</p>

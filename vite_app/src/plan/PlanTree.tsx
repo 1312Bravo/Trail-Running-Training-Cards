@@ -15,7 +15,7 @@ const STATUS_FILTERS: { id: PlanStatusFilter; label: string }[] = [
 ];
 const DEFAULT_LEVEL_FILTERS: PlanLevelFilters = { macro: "in-progress", mezzo: "in-progress", micro: "in-progress", session: "in-progress" };
 
-export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day, calendarFocus, disabled, onAdd, onEdit, onOpen, onRemove, onReplace }: {
+export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day, calendarFocus, disabled, onAdd, onEdit, onOpen, onRemove, onReplace, onMove }: {
   data: WebLibraryData;
   selectedTags: string[];
   onToggleTag: (tag: string) => void;
@@ -26,6 +26,7 @@ export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day,
   disabled: boolean;
   onAdd: (parentId: string | null) => void;
   onEdit: (entry: Placement) => void;
+  onMove: (entry: Placement) => void;
   onOpen: (card: TrainingCard) => void;
   onRemove: (id: string) => void;
   onReplace: (entry: Placement) => void;
@@ -162,6 +163,7 @@ export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day,
           <button type="button" className="text-action" onClick={() => focus(entry)}>Show branch</button>
           <button type="button" className="text-action" disabled={!card} onClick={() => card && onOpen(card)}>Open card</button>
           <button type="button" className="text-action" disabled={disabled || !card} onClick={() => onEdit(entry)}>Edit dates</button>
+          {entry.level !== "session" && <button type="button" className="text-action" disabled={disabled} onClick={() => onMove(entry)}>Move block</button>}
         </div>
         <div className="plan-tree-branch-actions">
           {entry.level === "session" && <button type="button" className="text-action" disabled={disabled} onClick={() => onReplace(entry)}>Replace session</button>}

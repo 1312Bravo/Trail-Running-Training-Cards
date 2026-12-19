@@ -9,6 +9,7 @@ export interface Placement {
   end: string;
   parentId: string | null;
   completed?: boolean;
+  allowedOverlaps?: { id: string; start: string; end: string }[];
 }
 
 export const STORAGE_KEY = "run-companion-deck.plan.v1";
@@ -99,9 +100,13 @@ export function placementConflicts(entry: Placement, entries: Placement[]): Plan
     }
     if (related.level !== entry.level || related.start > entry.end || entry.start > related.end) continue;
     const duplicate = related.cardId === entry.cardId && related.parentId === entry.parentId && related.start === entry.start && related.end === entry.end;
+    const start = entry.start > related.start ? entry.start : related.start;
+    const end = entry.end < related.end ? entry.end : related.end;
+    const accepted = entry.allowedOverlaps?.some((item) => item.id === related.id && item.start === start && item.end === end)
+      || related.allowedOverlaps?.some((item) => item.id === entry.id && item.start === start && item.end === end);
     conflicts.push({
       kind: duplicate ? "duplicate" : entry.level === "session" ? "same-day" : "overlap",
-      blocking: entry.level !== "session", related,
+      blocking: entry.level !== "session" && !accepted, related,
       start: entry.start > related.start ? entry.start : related.start,
       end: entry.end < related.end ? entry.end : related.end,
     });
@@ -133,6 +138,7 @@ export function decodePlan(raw: string | null): Placement[] {
     const item = value as Placement;
     if (typeof item.id !== "string" || !item.id || typeof item.cardId !== "string" || !item.cardId || !CARD_TYPES.includes(item.level) || !validDay(item.start) || !validDay(item.end) || !(item.parentId === null || typeof item.parentId === "string")) throw new Error("Invalid placement.");
     if (item.completed !== undefined && (typeof item.completed !== "boolean" || item.level !== "session")) throw new Error("Invalid session completion.");
+    if (item.allowedOverlaps !== undefined && (!Array.isArray(item.allowedOverlaps) || item.allowedOverlaps.some((overlap) => !overlap || typeof overlap.id !== "string" || !validDay(overlap.start) || !validDay(overlap.end) || overlap.start > overlap.end))) throw new Error("Invalid overlap choice.");
     return item;
   });
   if (new Set(entries.map((item) => item.id)).size !== entries.length || entries.some((item) => placementError(item, entries))) throw new Error("Invalid plan structure.");

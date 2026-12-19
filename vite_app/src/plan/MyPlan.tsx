@@ -11,6 +11,8 @@ import { PlanDay } from "./PlanDay";
 import { suggestDates } from "./suggestions";
 import { PlanConflicts } from "./PlanConflicts";
 import "./plan.css";
+import { MoveBlockDialog } from "./MoveBlockDialog";
+import { keepOverlaps } from "./moving";
 
 // Stored placements contain dates only. Restore an exact duration when possible.
 function scheduleFromPlacement(entry: Placement): BlockSchedule {
@@ -43,6 +45,8 @@ export function MyPlan({ data, onOpen, selectedTags, onToggleTag, profiles, onPr
   const closeDay = useCallback(() => setShowDay(false), []);
   const [calendarFocus, setCalendarFocus] = useState<{ day: string; planned: boolean } | null>(null);
   const [error, setError] = useState("");
+  const [movingId, setMovingId] = useState<string | null>(null);
+  const closeMove = useCallback(() => setMovingId(null), []);
   const [editor, setEditor] = useState<PlanEditor | null>(null);
   const cards = useMemo(() => new Map(data.cards.map((card) => [card.id, card])), [data]);
   const unavailable = entries.filter((item) => !cards.has(item.cardId)).length;
@@ -61,7 +65,7 @@ export function MyPlan({ data, onOpen, selectedTags, onToggleTag, profiles, onPr
       if (event.key !== STORAGE_KEY && event.key !== null) return;
       try {
         setEntries(decodePlan(event.key === null ? null : event.newValue));
-        setEditor(null); setStorageError(""); setSaveStatus("Updated from another tab");
+        setMovingId(null); setEditor(null); setStorageError(""); setSaveStatus("Updated from another tab");
       } catch { setStorageError("A saved plan update could not be read. Reload before making more changes."); }
     };
     window.addEventListener("storage", receive);
@@ -115,16 +119,18 @@ export function MyPlan({ data, onOpen, selectedTags, onToggleTag, profiles, onPr
     if (commit(next)) closeEditor();
   }
 
-  function saveSchedule(schedule: BlockSchedule) {
+  function saveSchedule(schedule: BlockSchedule, allowOverlap = false) {
     if (!editor || !activeCard) return;
     if (editor.parentId && !parent) { setError("The parent block is no longer available. Choose a block again."); return; }
     const placement: Placement = {
+      ...editing,
       id: editing?.id ?? crypto.randomUUID(), cardId: activeCard.id, level: activeCard.card_type,
       start: schedule.start, end: schedule.end, parentId: editor.parentId,
-      ...(editing?.level === "session" && editing.completed && editing.start === schedule.start ? { completed: true } : {}),
+      ...(editing?.level === "session" ? { completed: Boolean(editing.completed && editing.start === schedule.start) } : {}),
     };
-    const next = editing ? entries.map((item) => item.id === editing.id ? placement : item) : [...entries, placement];
-    const invalid = placementError(placement, next);
+    let next = editing ? entries.map((item) => item.id === editing.id ? placement : item) : [...entries, placement];
+    if (allowOverlap) next = keepOverlaps(next, new Set([placement.id]));
+    const invalid = placementError(next.find((item) => item.id === placement.id)!, next);
     if (invalid) { setError(invalid); return; }
     if (commit(next)) { setEditor(null); setError(""); }
   }
@@ -154,8 +160,15 @@ export function MyPlan({ data, onOpen, selectedTags, onToggleTag, profiles, onPr
     <PlanTree data={data} selectedTags={selectedTags} onToggleTag={onToggleTag} entries={entries} cards={cards} day={day} calendarFocus={calendarFocus} disabled={Boolean(storageError)}
       onAdd={(parentId) => openEditor({ parentId })}
       onEdit={(entry) => openEditor({ parentId: entry.parentId, cardId: entry.cardId, entryId: entry.id })}
+      onMove={(entry) => { setEditor(null); setError(""); setMovingId(entry.id); }}
       onReplace={openReplacement}
       onOpen={onOpen} onRemove={removeBranch} />
+    {movingId && entries.some((entry) => entry.id === movingId) && <MoveBlockDialog entry={entries.find((entry) => entry.id === movingId)!} entries={entries} getCardTitle={(entry) => cards.get(entry.cardId)?.title ?? "Unavailable card"} onClose={closeMove} error={error} onSave={(next) => {
+      const invalid = next.map((entry) => placementError(entry, next)).find(Boolean);
+      if (invalid) { setError(invalid); return false; }
+      if (!commit(next)) return false;
+      setError(""); return true;
+    }} />}
     {editor && <section id="plan-editor" className="plan-editor" aria-label="Add or edit a planned card">
       {!activeCard && <div className="plan-editor-heading"><h3>{editor.replacing ? "Replace session" : `Add ${LEVEL_NAMES[level].toLowerCase()}`}{parent && <small>Within {cards.get(parent.cardId)?.title ?? "parent block"}</small>}{editor.replacing && editing && <small>{cards.get(editing.cardId)?.title ?? "Unavailable session"} · {formatDate(editing.start)}</small>}</h3>
         <button className="text-action" onClick={closeEditor}>Close</button></div>}
@@ -176,7 +189,7 @@ export function MyPlan({ data, onOpen, selectedTags, onToggleTag, profiles, onPr
           </section> : <BlockScheduleForm key={`${editor.entryId ?? "new"}-${activeCard.id}`} card={activeCard} level={activeCard.card_type}
             heading={editing ? "Edit dates" : "Choose dates"} context={parent ? `Within ${cards.get(parent.cardId)?.title ?? "parent block"}` : undefined} onClose={closeEditor}
             getSuggestion={(durationDays) => suggestDates({ level: activeCard.card_type, preferredDay: editor.preferredDay ?? day, durationDays, entries, minDate: parent?.start, maxDate: parent?.end, excludeId: editing?.id })} saved={editing ? scheduleFromPlacement(editing) : undefined}
-            getConflicts={(start, end) => placementConflicts({ id: editing?.id ?? "", cardId: activeCard.id, level: activeCard.card_type, parentId: editor.parentId, start, end }, entries)}
+            getConflicts={(start, end) => placementConflicts({ ...editing, id: editing?.id ?? "", cardId: activeCard.id, level: activeCard.card_type, parentId: editor.parentId, start, end }, entries)}
             getCardTitle={(entry) => cards.get(entry.cardId)?.title ?? "Unavailable card"}
             minDate={parent?.start} maxDate={parent?.end} disabled={Boolean(storageError)} onSave={saveSchedule} />}
         </div>

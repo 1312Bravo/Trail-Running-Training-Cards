@@ -24,6 +24,7 @@ export function PlanDay({ day, entries, cards, data, selectedTags, onToggleTag, 
   disabled: boolean;
   editorOpen: boolean;
 }) {
+  const [branchId, setBranchId] = useState<string | null>(null);
   const [removingId, setRemovingId] = useState<string | null>(null);
   const closeRemoval = useCallback(() => setRemovingId(null), []);
   const removalTarget = entries.find((entry) => entry.id === removingId && entry.level === "session" && covers(entry, day));
@@ -31,7 +32,15 @@ export function PlanDay({ day, entries, cards, data, selectedTags, onToggleTag, 
   const sessions = active.filter((entry) => entry.level === "session");
   const available = sessions.filter((entry) => cards.has(entry.cardId));
   const missing = sessions.length - available.length;
-  const parent = active.find((entry) => entry.level === "micro") ?? active.find((entry) => entry.level === "mezzo") ?? active.find((entry) => entry.level === "macro");
+  const blocks = active.filter((entry) => entry.level !== "session");
+  const branches = blocks.filter((entry) => !blocks.some((child) => child.parentId === entry.id));
+  const parent = branches.find((entry) => entry.id === branchId) ?? branches.find((entry) => entry.level === "micro") ?? branches[0];
+  const path: Placement[] = [];
+  let ancestor: Placement | undefined = parent;
+  while (ancestor && !path.some((entry) => entry.id === ancestor!.id)) {
+    path.push(ancestor);
+    ancestor = blocks.find((entry) => entry.id === ancestor!.parentId);
+  }
   const nextLevel = parent ? CARD_TYPES[CARD_TYPES.indexOf(parent.level) + 1] : "macro";
   const today = dateKey(new Date());
   const isToday = day === today;
@@ -59,9 +68,13 @@ export function PlanDay({ day, entries, cards, data, selectedTags, onToggleTag, 
           <button type="button" className="plan-day-date-arrow" aria-label="Next day" disabled={!validDay(nextDay)} onClick={() => onSelectDay(nextDay)}>›</button>
         </nav>
       </header>
+      {branches.length > 1 && <div className="plan-day-branch-choices" aria-label="Branches on this day">
+        <p>Branches on this day</p>
+        {branches.map((entry) => <button key={entry.id} type="button" className="text-action" aria-pressed={parent?.id === entry.id} onClick={() => setBranchId(entry.id)}>{cards.get(entry.cardId)?.title ?? "Unavailable block"} · {formatDate(entry.start)}</button>)}
+      </div>}
       <div className="plan-day-pathway">
         <PathwaySteps steps={CARD_TYPES.filter((level) => level !== "session").map((level) => {
-          const entry = active.find((item) => item.level === level);
+          const entry = path.find((item) => item.level === level);
           const card = entry ? cards.get(entry.cardId) : undefined;
           return { level, title: entry ? card?.title ?? "Unavailable card" : undefined,
             description: entry ? `${formatDate(entry.start)} - ${formatDate(entry.end)}` : undefined,
