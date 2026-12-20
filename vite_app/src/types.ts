@@ -56,11 +56,9 @@ export interface WebLibraryData {
 
 export const APP_TITLE = "Run Companion Deck";
 export const APP_MODES = [
-  "Browse cards",
+  "Explore cards",
   "Find a session",
-  "Build pathway",
-  "My Plan",
-  "Card library",
+  "Plan",
   "Coaching philosophies",
 ] as const;
 export type AppMode = (typeof APP_MODES)[number];
@@ -97,21 +95,21 @@ export const DETAIL_SECTION_ORDER = [
 ];
 
 export const MODE_INFO: Record<AppMode, { intro: string; bullets: string[] }> = {
-  "My Plan": {
-    intro: "Build your training plan one dated card at a time.",
+  "Explore cards": {
+    intro: "Explore the training cards as previews or grouped by coaching philosophy.",
     bullets: [
-      "Start with a macro, then add mezzo blocks, micro blocks and sessions as you go.",
-      "Each card shows its dates. Expand a branch to add cards or edit its dates.",
-      "Your plan saves in this browser on this device.",
+      "Browse cards shows the familiar card previews.",
+      "By philosophy uses the compact library groups and rows.",
+      "Level, search, philosophy and tag filters stay selected when you switch views.",
+      "Open a card name to read its full coaching details.",
     ],
   },
-  "Browse cards": {
-    intro: "A flexible deck view for exploring cards across every training level or finding a specific idea quickly.",
+  "Plan": {
+    intro: "Schedule your training or build a reusable block.",
     bullets: [
-      "Filter by card level, coaching philosophy, or tags.",
-      "Search card content, workout options, or a parent training phase such as base.",
-      "Philosophy filters include the shared cards explicitly used by that philosophy.",
-      "Open a card to inspect the full coaching details.",
+      "Scheduled plan contains your dated tree, calendar and session checkmarks.",
+      "Build a block uses durations and relative days, then lets you choose dates when scheduling.",
+      "Your plan saves in this browser on this device.",
     ],
   },
   "Find a session": {
@@ -120,23 +118,7 @@ export const MODE_INFO: Record<AppMode, { intro: string; bullets: string[] }> = 
       "Results update as you type.",
       "Filter by coaching philosophy or select tags on a card.",
       "Open a card to read its full guidance.",
-      "Your scheduled sessions and checkmarks are in My Plan.",
-    ],
-  },
-  "Card library": {
-    intro: "A structured library view for checking how cards are distributed across coaching philosophies and levels.",
-    bullets: [
-      "Browse cards grouped by coaching philosophy.",
-      "Filter by all cards, macro, mezzo, micro, or session cards.",
-      "Expand a philosophy group to scan cards and preview details.",
-    ],
-  },
-  "Build pathway": {
-    intro: "A guided builder for linking cards into a macro-to-session training sequence.",
-    bullets: [
-      "Choose one card at each level, from macro to session.",
-      "Each step shows related options based on your previous choice.",
-      "Use search, tags, and philosophy filters to shape the next choice.",
+      "Your scheduled sessions and checkmarks are in Plan.",
     ],
   },
   "Coaching philosophies": {

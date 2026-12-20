@@ -8,7 +8,7 @@ import {
   orderedProfiles,
   philosophyName,
 } from "./data";
-import { CardPips, TagLabels, fieldLabel } from "./components";
+import { CenteredText, CardPips, TagLabels, fieldLabel } from "./components";
 import type { CardReference, TrainingCard, WebLibraryData } from "./types";
 
 type DetailRecord = Record<string, unknown>;
@@ -64,7 +64,7 @@ export function CardDetail({
         <div className="detail-card-title-row"><h2 className="detail-card-title">{card.title}</h2><CardPips type={card.card_type} /></div>
       </div>
       <div className="detail-card-type-line"><span>{displayLabel(card.card_type)}</span></div>
-      {card.summary && <section className="detail-section detail-section-summary"><div className="detail-section-label">{fieldLabel(data, "summary")}</div><div className="detail-section-value">{card.summary}</div></section>}
+      {card.summary && <section className="detail-section detail-section-summary"><div className="detail-section-label">{fieldLabel(data, "summary")}</div><div className="detail-section-value"><CenteredText text={card.summary} /></div></section>}
       {keyFacts.length > 0 && <section className={`detail-key-facts detail-key-facts-${card.card_type}`}>
         {keyFacts.map(([label, value]) => <div className="detail-key-fact" key={label}><span className="detail-key-fact-label">{label}</span><span className="detail-key-fact-value">{value}</span></div>)}
       </section>}

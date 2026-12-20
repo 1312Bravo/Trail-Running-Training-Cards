@@ -45,3 +45,45 @@
   .plan-editor-heading > h3 { grid-column: 1; text-align: left; }
   .plan-editor-heading > .text-action { grid-column: 2; }
 }
+
+.plan-feedback { position: fixed; bottom: max(1.25rem, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 1200; pointer-events: none; max-width: calc(100vw - 2rem); color: var(--ink); background: var(--paper); font-size: .9rem; text-align: center; }
+.plan-feedback.is-visible { padding: .6rem 1rem; border-bottom: 1px solid var(--card-gold); }
+.plan-feedback > span { color: var(--card-gold); margin-right: .25rem; }
+.plan-calendar-empty { text-align: center; color: var(--muted-ink); font-size: .85rem; margin: .5rem 0 1rem; }
+
+.plan-total-summary { display:flex; flex-wrap:wrap; justify-content:center; align-items:baseline; gap:.4rem 1rem; margin:.5rem auto 1rem; color:var(--muted-ink); font-size:.82rem; }
+.plan-coverage { display:block; color:var(--muted-ink); font-size:.72rem; text-align:center; }
+.plan-tree-gaps li .text-action { margin-left:.4rem; }
+
+.build-scope { display:flex; justify-content:center; flex-wrap:wrap; gap:1.5rem; margin:1rem auto; }
+.build-plan > .preview-select-row { flex-wrap:wrap; gap:1rem; }
+.build-plan .preview-select-row small { color:var(--muted-ink); }
+.draft-placement { max-width:1020px; margin:auto; }
+.draft-placement > h2, .draft-placement > p, .draft-placement > small { display:block; text-align:center; }
+.draft-parent-list { padding:0; list-style:none; max-width:36rem; margin:1rem auto; }
+.draft-parent-list li { padding:.75rem 0; border-bottom:1px solid var(--line); }
+.draft-parent-list label { display:flex; justify-content:space-between; align-items:center; gap:1rem; margin-top:.5rem; color:var(--muted-ink); }
+.draft-parent-list input { width:5rem; }
+.draft-start { max-width:26rem; margin:1.5rem auto; }
+.draft-start > label { color:var(--muted-ink); font-size:.85rem; }
+
+.draft-parent-list input, .build-plan .plan-schedule-field > input { border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent; color:var(--ink); font:inherit; padding:.45rem 0; min-height:2.5rem; box-shadow:none; }
+.draft-parent-list input:focus, .build-plan .plan-schedule-field > input:focus { border-bottom-color:var(--card-gold); outline:none; box-shadow:none; }
+.draft-placement > .plan-tree-path-picker { display:block; max-width:36rem; margin:1rem auto; }
+
+/* Form focus uses the same thin underline as the date fields. */
+.draft-parent-list input:hover, .build-plan .plan-schedule-field > input:hover { border-bottom-color:var(--card-gold); }
+.draft-parent-list input { font-size:.95rem; min-height:2.75rem; }
+.build-plan .plan-schedule-field > input { min-height:2.75rem; font-size:.95rem; }
+.build-scope .text-action { border-bottom-color:transparent; }
+.build-scope .text-action[aria-pressed="true"] { border-bottom-color:var(--card-gold); }
+.build-scope .text-action:hover:not(:disabled) { border-bottom-color:var(--line); }
+.build-scope .text-action[aria-pressed="true"]:hover { border-bottom-color:var(--card-gold); }
+.build-plan .plan-schedule-selected-range { justify-content:center; }
+@media (max-width:760px) {
+  .draft-parent-list input, .build-plan .plan-schedule-field > input { font-size:1rem; }
+}
+
+.build-plan .plan-schedule-fields > .plan-schedule-field:only-child { grid-column:1 / -1; width:min(100%, 12rem); justify-self:center; text-align:center; }
+.build-plan .plan-schedule-fields > .plan-schedule-field:only-child input { text-align:center; }
+.draft-placement > .text-action { display:block; margin:1rem auto; }

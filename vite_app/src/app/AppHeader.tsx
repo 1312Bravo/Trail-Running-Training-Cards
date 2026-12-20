@@ -37,7 +37,7 @@ export function AppHeader({ mode, planSaveStatus, onModeChange }: {
           </nav>
           <details className="mode-info" ref={modeInfoRef}>
             <summary aria-label={`About ${mode}`} title={`About ${mode}`}>ⓘ</summary>
-            <div className="mode-info-copy"><strong>{mode}</strong><p>{MODE_INFO[mode].intro}</p><ul>{MODE_INFO[mode].bullets.map((line) => <li key={line}>{line}</li>)}</ul>{mode === "My Plan" && <p className="mode-info-status" role="status">{planSaveStatus} · This device</p>}</div>
+            <div className="mode-info-copy"><strong>{mode}</strong><p>{MODE_INFO[mode].intro}</p><ul>{MODE_INFO[mode].bullets.map((line) => <li key={line}>{line}</li>)}</ul>{mode === "Plan" && <p className="mode-info-status" role="status">{planSaveStatus} · This device</p>}</div>
           </details>
         </div>
       </header>

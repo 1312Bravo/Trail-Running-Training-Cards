@@ -1,20 +1,18 @@
+import { ExploreCards, INITIAL_EXPLORE_STATE } from "./features/ExploreCards";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { CardPreview, MarkdownContent, Modal } from "./components";
+import { MarkdownContent, Modal } from "./components";
 import { CardDetail } from "./detail";
-import { PathwaySelector } from "./PathwaySelector";
+import { BuildPlan } from "./plan/BuildPlan";
 import { MyPlan } from "./plan/MyPlan";
 import { AppHeader } from "./app/AppHeader";
 import { AppFooter } from "./app/AppFooter";
-import { BrowseCards } from "./features/BrowseCards";
 import { FindSession } from "./features/FindSession";
-import { CardLibrary } from "./features/CardLibrary";
 import { CoachingPhilosophies } from "./features/CoachingPhilosophies";
-import { APP_MODES, APP_TITLE, type AppMode, type CardType, type TrainingCard, type WebLibraryData } from "./types";
-import { cardMatchesSearch, cardsOfType, loadLibrary, matchesAllTerms, matchesPhilosophies, sortCards } from "./data";
+import { APP_MODES, APP_TITLE, type AppMode, type TrainingCard, type WebLibraryData } from "./types";
+import { searchSessions, cardMatchesSearch, cardsOfType, loadLibrary, matchesAllTerms, matchesPhilosophies, sortCards } from "./data";
 
 type ModalState =
   | { type: "card"; cardId: string }
-  | { type: "preview"; cardId: string }
   | { type: "philosophy"; profileId: string }
   | { type: "sources"; profileId: string }
   | null;
@@ -23,24 +21,17 @@ export default function App() {
   const [data, setData] = useState<WebLibraryData | null>(null);
   const [loadError, setLoadError] = useState("");
   const [mode, setMode] = useState<AppMode>(APP_MODES[0]);
+  const [planView, setPlanView] = useState<"scheduled" | "builder">("scheduled");
+  const [planArrival, setPlanArrival] = useState<{id:string;day:string}|null>(null);
   const [planSaveStatus, setPlanSaveStatus] = useState("Saved in this browser");
   const [modal, setModal] = useState<ModalState>(null);
   const [cardHistory, setCardHistory] = useState<string[]>([]);
 
-  const [scope, setScope] = useState("All");
-  const [search, setSearch] = useState("");
+  const [exploreState, setExploreState] = useState(INITIAL_EXPLORE_STATE);
   const [profiles, setProfiles] = useState<string[]>([]);
   const [tags, setTags] = useState<string[]>([]);
   const [sessionSearch, setSessionSearch] = useState("");
-  const [pathway, setPathway] = useState<Record<CardType, string | null>>({
-    macro: null,
-    mezzo: null,
-    micro: null,
-    session: null,
-  });
-  const [libraryLevel, setLibraryLevel] = useState("All");
-  const [librarySearch, setLibrarySearch] = useState("");
-  const [expandedProfiles, setExpandedProfiles] = useState<string[]>([]);
+
   const [pages, setPages] = useState<Record<string, number>>({});
 
   useEffect(() => {
@@ -54,7 +45,6 @@ export default function App() {
     [data],
   );
   const currentCard = modal?.type === "card" ? cardsById.get(modal.cardId) : undefined;
-  const previewCard = modal?.type === "preview" ? cardsById.get(modal.cardId) : undefined;
   const activeHistory = cardHistory.map((id) => cardsById.get(id)).filter((card): card is TrainingCard => Boolean(card));
 
   const setPage = (key: string, page: number) => setPages((current) => ({ ...current, [key]: page }));
@@ -71,6 +61,7 @@ export default function App() {
   }, []);
   const changeMode = (next: AppMode) => {
     setMode(next);
+    if(next !== "Plan") setPlanArrival(null);
     closeModal();
   };
   const toggleTag = (tag: string) => {
@@ -102,25 +93,24 @@ export default function App() {
     onProfilesChange: (next: string[]) => { setProfiles(next); resetPages(); },
   };
   const renderMode = () => {
-    if (mode === "My Plan") return <MyPlan data={data} onOpen={openCard} selectedTags={tags} onToggleTag={toggleTag} profiles={profiles} onProfilesChange={setProfiles} onSaveStatusChange={setPlanSaveStatus} />;
-    if (mode === "Browse cards") return <BrowseCards {...sharedResults}
-      items={filtered(data.cards.filter((card) => scope === "All" || card.card_type === scope.toLowerCase()), search)}
-      onClearFilters={() => { setScope("All"); setSearch(""); setProfiles([]); setTags([]); resetPages(); }}
-      scope={scope} search={search} onScopeChange={(next) => { setScope(next); resetPages(); }}
-      onSearchChange={(next) => { setSearch(next); resetPages(); }} page={pageFor("browse_cards")} onPage={(page) => setPage("browse_cards", page)} />;
+    if (mode === "Plan") return <>
+      <nav className="plan-view-tabs build-scope" aria-label="Plan views">
+        <button type="button" className="text-action" aria-pressed={planView === "scheduled"} onClick={() => setPlanView("scheduled")}>Scheduled plan</button>
+        <button type="button" className="text-action" aria-pressed={planView === "builder"} onClick={() => setPlanView("builder")}>Build a block</button>
+      </nav>
+      {planView === "scheduled"
+        ? <MyPlan arrival={planArrival} data={data} onOpen={openCard} selectedTags={tags} onToggleTag={toggleTag} profiles={profiles} onProfilesChange={setProfiles} onSaveStatusChange={setPlanSaveStatus} />
+        : <BuildPlan data={data} onOpen={openCard} selectedTags={tags} onToggleTag={toggleTag} profiles={profiles} onProfilesChange={setProfiles} onPlaced={arrival => { setPlanArrival(arrival); setPlanView("scheduled"); }} />}
+    </>;
+    if (mode === "Explore cards") return <ExploreCards {...sharedResults} cardsById={cardsById} state={exploreState}
+      onChange={setExploreState} />;
     if (mode === "Find a session") return <FindSession {...sharedResults}
-      items={filtered(cardsOfType(data.cards, "session"), sessionSearch)} search={sessionSearch}
+      items={searchSessions(data, filtered(cardsOfType(data.cards, "session"), ""), sessionSearch, profiles)} search={sessionSearch}
       onSearchChange={(next) => { setSessionSearch(next); resetPages(); }}
       onClearFilters={() => { setSessionSearch(""); setProfiles([]); setTags([]); resetPages(); }}
       page={pageFor("find_sessions")} onPage={(page) => setPage("find_sessions", page)} />;
-    if (mode === "Card library") return <CardLibrary data={data} cardsById={cardsById} level={libraryLevel} search={librarySearch}
-      onLevelChange={(next) => { setLibraryLevel(next); setExpandedProfiles([]); resetPages(); }} onSearchChange={(next) => { setLibrarySearch(next); resetPages(); }}
-      expandedProfiles={expandedProfiles} onExpandedChange={setExpandedProfiles} pages={pages} onPage={setPage}
-      onOpen={(id) => setModal({ type: "preview", cardId: id })} />;
-    if (mode === "Build pathway") return <PathwaySelector data={data} cardsById={cardsById} value={pathway} onChange={setPathway}
-      onOpen={openCard} selectedTags={tags} onToggleTag={toggleTag} profiles={profiles} onProfilesChange={sharedResults.onProfilesChange} />;
     return <CoachingPhilosophies data={data}
-      onShowCards={(profileId) => { setMode("Browse cards"); setScope("All"); setSearch(""); setTags([]); setProfiles([profileId]); resetPages(); closeModal(); }}
+      onShowCards={(profileId) => { setMode("Explore cards"); setExploreState({ ...INITIAL_EXPLORE_STATE }); setTags([]); setProfiles([profileId]); resetPages(); closeModal(); }}
       onReadPhilosophy={(profileId) => setModal({ type: "philosophy", profileId })}
       onViewSources={(profileId) => setModal({ type: "sources", profileId })} />;
   };
@@ -155,14 +145,8 @@ export default function App() {
       />
     </Modal>}
 
-    {previewCard && <Modal onClose={closeModal}>
-      <div className="library-preview-wrap">
-        <CardPreview card={previewCard} data={data} onOpen={() => setModal({ type: "card", cardId: previewCard.id })} compact selectedTags={tags} onToggleTag={toggleTag} />
-      </div>
-    </Modal>}
-
     {modal?.type === "philosophy" && <Modal onClose={closeModal} wide>
-      <MarkdownContent source={data.philosophies[modal.profileId]?.detail ?? ""} className="philosophy-detail" />
+      <div className="philosophy-detail"><p>Practical overview</p><MarkdownContent source={data.philosophies[modal.profileId]?.summary ?? ""} /><details><summary>Full philosophy and authoring notes</summary><MarkdownContent source={data.philosophies[modal.profileId]?.detail ?? ""} /></details></div>
     </Modal>}
 
     {modal?.type === "sources" && <Modal onClose={closeModal} wide>

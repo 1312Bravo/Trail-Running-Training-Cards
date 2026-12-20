@@ -57,7 +57,7 @@ export function BlockScheduleForm({ card, level, getSuggestion, saved, minDate, 
       ? `No free range fits ${formatDayCount(durationDays!)}. Longest gap: ${formatDuration(suggestion.longestGap.start, suggestion.longestGap.end)} (${formatDate(suggestion.longestGap.start)} - ${formatDate(suggestion.longestGap.end)}).`
       : maxDate ? "This parent is fully planned. Adjust an existing block or extend the parent dates." : "This duration cannot fit within the available dates."
     : suggestion.reason === "earlier-gap" ? "Suggested in an earlier gap within this block."
-    : suggestion.reason === "next-gap" ? "Suggested in the next available gap."
+    : suggestion.reason === "next-gap" ? level === "session" ? "Suggested on the next day without a session." : "Suggested in the next available gap."
     : suggestion.reason === "parent-start" ? "Suggested within the parent dates."
     : "Suggested from the selected day.";
   const end = level === "session" ? start : customEnd ? endDate : validDay(start) && Number.isSafeInteger(durationValue) && durationValue > 0

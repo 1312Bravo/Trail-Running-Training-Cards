@@ -407,3 +407,111 @@ test("Movement uses calendar days across daylight saving and leap days", () => {
 test("Invalid saved overlap metadata is rejected", () => {
   assert.throws(() => decodePlan(save([{ ...macro, allowedOverlaps: [{ id: "x", start: "bad", end: "2027-01-01" }] }])));
 });
+
+const { blockGaps, gapDays } = await import(await compile("plan/gaps", { "./dates": dates }));
+const { readPreference, savePreference, validTreeSize, validTreeView, validCalendarView, validLevels, validLevelFilters } = await import(await compile("plan/preferences", { "../types": types }));
+
+test("Block gaps merge overlapping child coverage and include both edges", () => {
+  const children = [
+    { ...mezzo, start: "2027-01-03", end: "2027-01-10" },
+    { ...mezzo, id: "second", start: "2027-01-08", end: "2027-01-14" },
+    { ...mezzo, id: "third", start: "2027-01-18", end: "2027-01-25" }
+  ];
+  const gaps = blockGaps(macro, children);
+  assert.deepEqual(gaps, [{ start:"2027-01-01",end:"2027-01-02" }, { start:"2027-01-15",end:"2027-01-17" }, { start:"2027-01-26",end:"2027-01-31" }]);
+  assert.equal(gapDays(gaps), 11);
+});
+
+test("Gap notes ignore grandchildren and do not call session-free days unplanned", () => {
+  assert.deepEqual(blockGaps(macro, [micro, session]), []);
+  assert.deepEqual(blockGaps(micro, [session]), []);
+  assert.deepEqual(blockGaps(macro, [{ ...mezzo, start: macro.start, end: macro.end }]), []);
+});
+
+test("Gap dates remain inclusive over leap days and adjacent child blocks", () => {
+  const parent = { ...macro, start: "2028-02-28", end: "2028-03-03" };
+  assert.deepEqual(blockGaps(parent, [{ ...mezzo, start:"2028-02-28",end:"2028-02-28" }, { ...mezzo,id:"next",start:"2028-03-01",end:"2028-03-03" }]), [{start:"2028-02-29",end:"2028-02-29"}]);
+});
+
+test("View preferences validate saved values and tolerate unavailable storage", () => {
+  const previous = globalThis.localStorage;
+  const saved = new Map();
+  try {
+    globalThis.localStorage = { getItem: key => saved.get(key) ?? null, setItem: (key,value) => saved.set(key,value) };
+    savePreference("size", 120);
+    assert.equal(readPreference("size",100,validTreeSize),120);
+    savePreference("size",125);
+    assert.equal(readPreference("size",100,validTreeSize),100);
+    savePreference("view","full");
+    assert.equal(readPreference("view","overview",validTreeView),"full");
+    assert.equal(validCalendarView("year"),true);
+    assert.equal(validLevels([]),true);
+    assert.equal(validLevels(["macro","unknown"]),false);
+    assert.equal(validLevels(["macro","macro"]),false);
+    assert.equal(validLevelFilters(FULL_PLAN_FILTERS),true);
+    assert.equal(validLevelFilters({macro:"all"}),false);
+    globalThis.localStorage = { getItem: () => { throw new Error("Unavailable"); }, setItem: () => { throw new Error("Unavailable"); } };
+    assert.equal(readPreference("view","overview",validTreeView),"overview");
+    assert.doesNotThrow(() => savePreference("size",100));
+  } finally { if (previous === undefined) delete globalThis.localStorage; else globalThis.localStorage = previous; }
+});
+
+const { duplicateBranch, coverageDays, planTotals } = await import(await compile("plan/planActions", { "./dates": dates, "./model": await compile("plan/model", { "../types": types, "./dates": dates }) }));
+test("Duplicating a week remaps children and clears completion", () => {
+ let id=0;
+ const copies=duplicateBranch(plan, micro.id, "2027-01-08", ()=>"copy-"+id++);
+ assert.equal(copies.length,2);
+ assert.equal(copies[0].start,"2027-01-08");
+ assert.equal(copies[0].parentId,mezzo.id);
+ assert.equal(copies[1].parentId,copies[0].id);
+ assert.equal(copies[1].start,"2027-01-10");
+ assert.equal(copies[1].completed,undefined);
+ const earlier=duplicateBranch(plan,micro.id,"2026-12-25",()=>"earlier-"+id++);
+ assert.equal(earlier[1].start,"2026-12-27");
+});
+test("Coverage and totals count overlapping dates once", () => {
+ assert.equal(coverageDays(macro,[mezzo,{...mezzo,id:"other",start:"2027-01-10",end:"2027-01-20"}]),20);
+ assert.deepEqual(planTotals([macro,...plan.slice(1),{...macro,id:"overlap",start:"2027-01-20",end:"2027-02-07"}]),{macros:2,days:38,sessions:1});
+});
+test("New sessions suggest a free day while edits can retain a busy day", () => {
+ const args={level:"session",preferredDay:session.start,durationDays:1,entries:plan,minDate:micro.start,maxDate:micro.end};
+ assert.equal(suggestDates({...args,preferFreeSessionDay:true}).start,"2027-01-04");
+ assert.equal(suggestDates(args).start,session.start);
+});
+
+const { draftError, draftPlacements, decodeDraft, recommendedDays } = await import(await compile("plan/draft", { "../types":types, "./dates":dates, "./model":await compile("plan/model", {"../types":types,"./dates":dates}) }));
+const weekDraft=[{id:"week",cardId:"micro-card",level:"micro",parentId:null,offset:0,days:7},{id:"run",cardId:"session-card",level:"session",parentId:"week",offset:2,days:1}];
+test("Reusable drafts can start at any block level",()=>{
+ for(const level of ["macro","mezzo","micro"]) assert.equal(draftError([{...weekDraft[0],level}]),"");
+ assert.equal(draftError(weekDraft),"");
+ assert.ok(draftError([{...weekDraft[0],level:"session"}]));
+});
+test("Draft durations reject overflow and broken hierarchy",()=>{
+ assert.ok(draftError([weekDraft[0],{...weekDraft[1],offset:7}]));
+ assert.ok(draftError([weekDraft[0],{...weekDraft[1],parentId:"missing"}]));
+ assert.ok(draftError([weekDraft[0],{...weekDraft[1],days:2}]));
+ assert.ok(draftError([{...weekDraft[0],days:Infinity}]));
+});
+test("Scheduled copies preserve relative days and remap hierarchy",()=>{
+ const copies=draftPlacements(weekDraft,"2027-01-08",mezzo.id,id=>"new-"+id);
+ assert.equal(copies[0].parentId,mezzo.id);
+ assert.equal(copies[0].end,"2027-01-14");
+ assert.equal(copies[1].parentId,"new-week");
+ assert.equal(copies[1].start,"2027-01-10");
+ assert.equal(placementError(copies[0],[macro,mezzo,...copies]),"");
+ assert.equal(weekDraft[1].offset,2);
+});
+test("Draft storage preserves partial plans and rejects extra roots",()=>{
+ assert.deepEqual(decodeDraft(JSON.stringify({version:1,blocks:weekDraft})),weekDraft);
+ assert.throws(()=>decodeDraft(JSON.stringify({version:1,blocks:[...weekDraft,{...weekDraft[0],id:"second"}]})));
+});
+test("Recommended durations use the card range and unit",()=>{
+ assert.equal(recommendedDays({card_type:"macro",recommended_duration_weeks:"8-16"}),84);
+ assert.equal(recommendedDays({card_type:"micro",recommended_duration_days:"7"}),7);
+});
+test("Placement requires parents and rejects overlapping scheduled copies",()=>{
+ const copies=draftPlacements(weekDraft,"2027-01-08",null);
+ assert.ok(placementError(copies[0],copies));
+ const overlap=draftPlacements(weekDraft,"2027-01-01",mezzo.id,id=>"new-"+id);
+ assert.ok(placementError(overlap[0],[...plan,...overlap]));
+});

@@ -1,9 +1,10 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { CARD_TYPES, type CardType, type TrainingCard } from "../types";
+import { readPreference, savePreference, validCalendarView, validLevels } from "./preferences";
 import { calendarBlockRows } from "./calendar";
 import { CalendarBlockSummary } from "./CalendarBlockSummary";
 import { covers, LEVEL_NAMES, type Placement } from "./model";
-import { dateKey, formatDate, formatDateRange, formatMonth, parseDay, WEEKDAY_NAMES } from "./dates";
+import { dateKey, formatDate, formatDateRange, formatMonth, parseDay, validDay, WEEKDAY_NAMES } from "./dates";
 
 export function PlanCalendar({ entries, cards, day, onSelectDay }: {
   entries: Placement[];
@@ -11,15 +12,19 @@ export function PlanCalendar({ entries, cards, day, onSelectDay }: {
   day: string;
   onSelectDay: (day: string) => void;
 }) {
-  const [cursor, setCursor] = useState(() => new Date());
-  const [view, setView] = useState<"month" | "year">("month");
-  const [shownLevels, setShownLevels] = useState<CardType[]>([...CARD_TYPES]);
+  const [cursor, setCursor] = useState(() => parseDay(readPreference("calendar-month", dateKey(new Date()), validDay)));
+  const previousDay = useRef(day);
+  const [view, setView] = useState<"month" | "year">(() => readPreference("calendar-view", "month", validCalendarView));
+  const [shownLevels, setShownLevels] = useState<CardType[]>(() => readPreference("calendar-levels", [...CARD_TYPES], validLevels));
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const highlightedBlock = entries.find((entry) => entry.id === highlightedId);
   const today = dateKey(new Date());
   const periodStart = dateKey(new Date(cursor.getFullYear(), view === "year" ? 0 : cursor.getMonth(), 1, 12));
   const periodEnd = dateKey(new Date(cursor.getFullYear(), view === "year" ? 12 : cursor.getMonth() + 1, 0, 12));
-  useEffect(() => { setCursor(parseDay(day)); }, [day]);
+  useEffect(() => { if (previousDay.current !== day) { previousDay.current = day; setCursor(parseDay(day)); } }, [day]);
+  useEffect(() => { savePreference("calendar-view", view); }, [view]);
+  useEffect(() => { savePreference("calendar-levels", shownLevels); }, [shownLevels]);
+  useEffect(() => { savePreference("calendar-month", dateKey(cursor)); }, [cursor]);
   useEffect(() => {
     if (highlightedId && (!highlightedBlock || highlightedBlock.end < periodStart || highlightedBlock.start > periodEnd)) setHighlightedId(null);
   }, [highlightedId, highlightedBlock, periodStart, periodEnd]);
@@ -97,6 +102,8 @@ export function PlanCalendar({ entries, cards, day, onSelectDay }: {
         </div>
         <p>{view === "year" ? "Choose a month or a day to explore." : "Select a day to explore your plan."}</p>
       </div>
+      {shownLevels.length === 0 && <p className="plan-calendar-empty">Calendar labels are hidden. <button type="button" className="text-action" onClick={() => setShownLevels([...CARD_TYPES])}>Show all levels</button></p>}
+      {shownLevels.length > 0 && !entries.some((entry) => entry.start <= periodEnd && entry.end >= periodStart) && <p className="plan-calendar-empty">{entries.length ? "No blocks or sessions planned in this " + view + "." : "Your calendar is empty. Choose a macro card above to start planning."}</p>}
       {highlightedBlock && <div className="plan-calendar-highlight-note" role="status">
         <span>{cards.get(highlightedBlock.cardId)?.title ?? "Unavailable card"} · {formatDateRange(highlightedBlock.start, highlightedBlock.end)}</span>
         <button type="button" className="text-action" onClick={() => setHighlightedId(null)}>Clear highlight</button>

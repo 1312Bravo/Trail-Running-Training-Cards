@@ -247,3 +247,29 @@ export function replacePathwayCard(data: WebLibraryData, value: Record<CardType,
   }
   return next;
 }
+
+// Workout discovery searches identity fields, never incidental instructions.
+export function searchSessions(data: WebLibraryData, cards: TrainingCard[], query: string, profiles: string[] = []): TrainingCard[] {
+  const clean = (text: string) => normalizeSearch(text.normalize("NFD").replace(/[\u0300-\u036f]/g, "")).replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+  const term = clean(query);
+  if (!term) return cards;
+  const words = term.split(" ");
+  const phase = data.cards.some(card => card.card_type === "macro" &&
+    [card.title, ...card.tags].some(label => clean(label) === term));
+  const contains = (text: string, word: string) => text.split(" ").some(token => token === word);
+  const familyTitle = (card: TrainingCard) => {
+    const family = card.session_family;
+    return typeof family === "string" ? family : family && typeof family === "object" && "title" in family ? asText(family.title) : "";
+  };
+  const ranked = cards.map(card => {
+    const title = clean(card.title);
+    const family = clean(familyTitle(card));
+    const identity = clean([card.title, familyTitle(card), ...(card.tags ?? [])].join(" "));
+    const contextMatch = phase && words.every(word => contains(clean(cardSearchContext(data, card, profiles)), word));
+    const matches = words.every(word => contains(identity, word));
+    const score = title === term ? 0 : title.startsWith(term) ? 1 : title.includes(term) ? 2 :
+      words.every(word => contains(title, word)) ? 3 : family === term ? 4 : matches ? 5 : 6;
+    return { card, score, matches: matches || contextMatch };
+  });
+  return ranked.filter(item => item.matches).sort((a, b) => a.score - b.score).map(item => item.card);
+}

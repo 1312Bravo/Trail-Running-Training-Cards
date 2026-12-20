@@ -8,3 +8,5 @@ export { fieldLabel, formatDetailValue } from "../presentation";
 export { PaginatedCards } from "./PaginatedCards";
 export { ScopeTabs } from "./ScopeTabs";
 export { PathwaySteps } from "./PathwaySteps";
+
+export { CenteredText } from "./CenteredText";

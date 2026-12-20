@@ -39,7 +39,7 @@ export function MoveBlockDialog({ entry, entries, getCardTitle, onClose, onSave,
       {children.size > 1 && <div className="plan-move-scope" aria-label="Child dates">
         <button type="button" className="text-action" aria-pressed={withChildren} onClick={() => { setWithChildren(true); setAccepted(false); }}>Move children too</button>
         <button type="button" className="text-action" aria-pressed={!withChildren} onClick={() => { setWithChildren(false); setAccepted(false); }}>Keep child dates</button>
-        <small>{withChildren ? "All " + (children.size - 1) + " child cards shift by the same number of days. Completion records are kept." : "Only this block moves. Its children must remain within its new dates."}</small>
+        <small>{withChildren ? (children.size === 2 ? "The child card shifts by the same number of days." : "All " + (children.size - 1) + " child cards shift by the same number of days.") + " Completion records are kept." : "Only this block moves. Its children must remain within its new dates."}</small>
       </div>}
       <div className="plan-move-preview" aria-live="polite"><p>{formatDateRange(moved.start, moved.end)}</p><small>{formatDuration(moved.start, moved.end)} · Duration stays the same</small></div>
       <PlanConflicts conflicts={conflicts.map((conflict) => accepted && isOverlap(conflict) ? { ...conflict, blocking: false } : conflict)} getCardTitle={getCardTitle} />

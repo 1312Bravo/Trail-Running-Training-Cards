@@ -27,7 +27,8 @@ export function PlanCardPicker({ data, level, parent, selectedTags, onToggleTag,
   const filterParentId = parent && source === "linked" ? parent.id : undefined;
   const visible = sortCards(data, candidates.filter((card) => card.id !== excludeCardId && cardMatchesSearch(data, card, search, profiles) &&
     selectedTags.every((tag) => card.tags?.includes(tag)) && matchesPhilosophies(data, card, profiles, filterParentId)));
-  const emptyMessage = !parent ? `No ${level} cards match these filters.` : source === "linked"
+  const eligible = candidates.filter((card) => card.id !== excludeCardId);
+  const emptyMessage = !eligible.length ? parent && source === "linked" ? `No ${level} cards are linked to this parent. Try Free choice.` : `No ${level} cards are available here.` : !parent ? `No ${level} cards match these filters.` : source === "linked"
     ? `No linked ${level} cards match these filters. Try Free choice or adjust the filters.`
     : `No other ${level} cards match these filters. Try Linked or adjust the filters.`;
   return <>

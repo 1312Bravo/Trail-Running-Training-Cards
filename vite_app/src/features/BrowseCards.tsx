@@ -19,6 +19,6 @@ export function BrowseCards({ data, items, scope, search, onScopeChange, onSearc
       <ActiveFilters tags={tags} onRemoveTag={onRemoveTag} />
       <ResultsSummary total={items.length} filtered={Boolean(scope !== "All" || search || profiles.length || tags.length)} onClear={onClearFilters} />
     </section>
-    <PaginatedCards cards={items} data={data} page={page} onPage={onPage} onOpen={onOpen} selectedTags={tags} onToggleTag={onToggleTag} />
+    <PaginatedCards profiles={profiles} cards={items} data={data} page={page} onPage={onPage} onOpen={onOpen} selectedTags={tags} onToggleTag={onToggleTag} />
   </>;
 }

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CARD_TYPES, type TrainingCard, type WebLibraryData } from "../types";
 import { PlanTree } from "./PlanTree";
 import { PlanCardPicker } from "./PlanCardPicker";
@@ -12,6 +12,8 @@ import { suggestDates } from "./suggestions";
 import { PlanConflicts } from "./PlanConflicts";
 import "./plan.css";
 import { MoveBlockDialog } from "./MoveBlockDialog";
+import { duplicateBranch } from "./planActions";
+import { DuplicateWeekDialog } from "./DuplicateWeekDialog";
 import { keepOverlaps } from "./moving";
 
 // Stored placements contain dates only. Restore an exact duration when possible.
@@ -22,9 +24,10 @@ function scheduleFromPlacement(entry: Placement): BlockSchedule {
   const customEnd = !Number.isInteger(duration);
   return { cardId: entry.cardId, start: entry.start, end: entry.end, unit, duration: customEnd ? null : duration, customEnd };
 }
-interface PlanEditor { preferredDay?: string; parentId: string | null; cardId?: string; entryId?: string; replacing?: boolean; returnToDay?: boolean; }
+interface PlanEditor { gapEnd?: string; preferredDay?: string; parentId: string | null; cardId?: string; entryId?: string; replacing?: boolean; returnToDay?: boolean; }
 
-export function MyPlan({ data, onOpen, selectedTags, onToggleTag, profiles, onProfilesChange, onSaveStatusChange }: {
+export function MyPlan({ arrival, data, onOpen, selectedTags, onToggleTag, profiles, onProfilesChange, onSaveStatusChange }: {
+  arrival?: {id:string;day:string}|null;
   data: WebLibraryData;
   onOpen: (card: TrainingCard) => void;
   selectedTags: string[];
@@ -40,14 +43,39 @@ export function MyPlan({ data, onOpen, selectedTags, onToggleTag, profiles, onPr
   const [entries, setEntries] = useState(initial.entries);
   const [storageError, setStorageError] = useState(initial.error);
   const [saveStatus, setSaveStatus] = useState("Saved in this browser");
-  const [day, setDay] = useState(() => dateKey(new Date()));
+  const [day, setDay] = useState(() => arrival?.day ?? dateKey(new Date()));
   const [showDay, setShowDay] = useState(false);
   const closeDay = useCallback(() => setShowDay(false), []);
-  const [calendarFocus, setCalendarFocus] = useState<{ day: string; planned: boolean } | null>(null);
+  const [calendarFocus, setCalendarFocus] = useState<{ day: string; planned: boolean } | null>(arrival ? {day:arrival.day,planned:true} : null);
   const [error, setError] = useState("");
+  const [duplicateId, setDuplicateId] = useState<string | null>(null);
   const [movingId, setMovingId] = useState<string | null>(null);
-  const closeMove = useCallback(() => setMovingId(null), []);
+  const closeMove = useCallback(() => { setMovingId(null); restorePlace(); }, []);
   const [editor, setEditor] = useState<PlanEditor | null>(null);
+  const [recentlySavedId, setRecentlySavedId] = useState<string | null>(arrival?.id ?? null);
+  const [feedback, setFeedback] = useState<{ text: string; time: number } | null>(null);
+  const returnPoint = useRef<{ element: HTMLElement | null; top: number; anchor: HTMLElement | null; offset: number } | null>(null);
+  function rememberPlace() {
+    const element = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const anchor = element?.closest<HTMLElement>("[data-plan-id]") ?? document.getElementById("plan-tree");
+    returnPoint.current = { element, top: window.scrollY, anchor, offset: anchor?.getBoundingClientRect().top ?? 0 };
+  }
+  function restorePlace(restoreFocus = true) {
+    const point = returnPoint.current;
+    if (!point) return;
+    requestAnimationFrame(() => {
+      const top = point.anchor?.isConnected ? window.scrollY + point.anchor.getBoundingClientRect().top - point.offset : point.top;
+      window.scrollTo({ top, behavior: "instant" });
+      if (!restoreFocus) return;
+      if (point.element?.isConnected) point.element.focus({ preventScroll: true });
+      else if (point.anchor?.isConnected) point.anchor.focus({ preventScroll: true });
+    });
+  }
+  useEffect(() => {
+    if (!feedback) return;
+    const timeout = window.setTimeout(() => setFeedback(null), 4500);
+    return () => window.clearTimeout(timeout);
+  }, [feedback]);
   const cards = useMemo(() => new Map(data.cards.map((card) => [card.id, card])), [data]);
   const unavailable = entries.filter((item) => !cards.has(item.cardId)).length;
   const parent = editor?.parentId ? entries.find((item) => item.id === editor.parentId) : undefined;
@@ -65,24 +93,26 @@ export function MyPlan({ data, onOpen, selectedTags, onToggleTag, profiles, onPr
       if (event.key !== STORAGE_KEY && event.key !== null) return;
       try {
         setEntries(decodePlan(event.key === null ? null : event.newValue));
-        setMovingId(null); setEditor(null); setStorageError(""); setSaveStatus("Updated from another tab");
+        setDuplicateId(null); setMovingId(null); setEditor(null); setStorageError(""); setSaveStatus("Updated from another tab");
       } catch { setStorageError("A saved plan update could not be read. Reload before making more changes."); }
     };
     window.addEventListener("storage", receive);
     return () => window.removeEventListener("storage", receive);
   }, []);
 
-  function commit(next: Placement[]) {
+  function commit(next: Placement[], message = "Plan updated") {
     if (storageError) return false;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, placements: next }));
       setEntries(next); setSaveStatus("Saved in this browser");
+      setFeedback({ text: message, time: Date.now() });
       return true;
     } catch { setSaveStatus("Could not save"); setError("This browser could not save your change. Free up browser storage or allow site storage, then try again."); return false; }
   }
 
   function openEditor(next: PlanEditor) {
-    setError(""); setEditor({ ...next, preferredDay: day });
+    rememberPlace();
+    setError(""); setEditor({ ...next, preferredDay: next.preferredDay ?? day });
     window.setTimeout(() => document.getElementById("plan-editor")?.scrollIntoView({ block: "start", behavior: "smooth" }), 0);
   }
 
@@ -100,6 +130,7 @@ export function MyPlan({ data, onOpen, selectedTags, onToggleTag, profiles, onPr
 
   function closeEditor() {
     if (editor?.returnToDay) setShowDay(true);
+    restorePlace(!editor?.returnToDay);
     setEditor(null);
     setError("");
   }
@@ -116,7 +147,7 @@ export function MyPlan({ data, onOpen, selectedTags, onToggleTag, profiles, onPr
     const next = entries.map((entry) => entry.id === editing.id ? replacement : entry);
     const invalid = placementError(replacement, next);
     if (invalid) { setError(invalid); return; }
-    if (commit(next)) closeEditor();
+    if (commit(next, "Session replaced")) { setRecentlySavedId(replacement.id); closeEditor(); }
   }
 
   function saveSchedule(schedule: BlockSchedule, allowOverlap = false) {
@@ -132,13 +163,13 @@ export function MyPlan({ data, onOpen, selectedTags, onToggleTag, profiles, onPr
     if (allowOverlap) next = keepOverlaps(next, new Set([placement.id]));
     const invalid = placementError(next.find((item) => item.id === placement.id)!, next);
     if (invalid) { setError(invalid); return; }
-    if (commit(next)) { setEditor(null); setError(""); }
+    if (commit(next, editing ? "Dates updated" : "Added to plan")) { setRecentlySavedId(placement.id); closeEditor(); }
   }
 
   function setSessionComplete(id: string, completed: boolean) {
     try {
       const next = updateSessionCompletion(entries, id, completed, dateKey(new Date()));
-      if (commit(next)) setError("");
+      if (commit(next, completed ? "Session marked complete" : "Session marked planned")) setError("");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Could not update this session's checkmark.");
     }
@@ -146,7 +177,7 @@ export function MyPlan({ data, onOpen, selectedTags, onToggleTag, profiles, onPr
 
   function removeBranch(id: string) {
     const removed = descendantIds(entries, id);
-    if (commit(entries.filter((item) => !removed.has(item.id)))) {
+    if (commit(entries.filter((item) => !removed.has(item.id)), removed.size > 1 ? "Branch removed" : "Card removed")) {
       if (editor && (removed.has(editor.entryId ?? "") || removed.has(editor.parentId ?? ""))) setEditor(null);
       setError("");
       return true;
@@ -155,18 +186,32 @@ export function MyPlan({ data, onOpen, selectedTags, onToggleTag, profiles, onPr
   }
 
   return <div className="my-plan">
+    <div className={`plan-feedback${feedback ? " is-visible" : ""}`} role="status" aria-live="polite" aria-atomic="true">{feedback && <><span aria-hidden="true">✓</span> {feedback.text}</>}</div>
     {storageError && <p className="plan-error" role="alert">{storageError}</p>}
     {unavailable > 0 && <p className="plan-notice">{unavailable} planned card(s) are unavailable in this library. Their dates are kept.</p>}
-    <PlanTree data={data} selectedTags={selectedTags} onToggleTag={onToggleTag} entries={entries} cards={cards} day={day} calendarFocus={calendarFocus} disabled={Boolean(storageError)}
+    <PlanTree data={data} selectedTags={selectedTags} onToggleTag={onToggleTag} entries={entries} cards={cards} day={day} calendarFocus={calendarFocus} recentlySavedId={recentlySavedId} disabled={Boolean(storageError)}
       onAdd={(parentId) => openEditor({ parentId })}
       onEdit={(entry) => openEditor({ parentId: entry.parentId, cardId: entry.cardId, entryId: entry.id })}
-      onMove={(entry) => { setEditor(null); setError(""); setMovingId(entry.id); }}
+      onDuplicate={(entry) => { rememberPlace(); setError(""); setDuplicateId(entry.id); }}
+      onGap={(parentId, start, end) => openEditor({ parentId, preferredDay: start, gapEnd: end })}
+      onMove={(entry) => { rememberPlace(); setEditor(null); setError(""); setMovingId(entry.id); }}
       onReplace={openReplacement}
       onOpen={onOpen} onRemove={removeBranch} />
+    {duplicateId && entries.some(e => e.id === duplicateId) && <DuplicateWeekDialog entry={entries.find(e => e.id === duplicateId)!} entries={entries} error={error} onClose={() => { setDuplicateId(null); setError(""); restorePlace(); }} onSave={(start) => {
+      try {
+        const copies = duplicateBranch(entries, duplicateId, start, () => crypto.randomUUID());
+        const next = [...entries, ...copies];
+        const invalid = next.map(e => placementError(e,next)).find(Boolean);
+        if (invalid) { setError(invalid); return false; }
+        if (!commit(next, "Week duplicated")) return false;
+        setRecentlySavedId(copies.find(e => e.level === "micro")!.id); setError(""); return true;
+      } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not duplicate week."); return false; }
+    }} />}
     {movingId && entries.some((entry) => entry.id === movingId) && <MoveBlockDialog entry={entries.find((entry) => entry.id === movingId)!} entries={entries} getCardTitle={(entry) => cards.get(entry.cardId)?.title ?? "Unavailable card"} onClose={closeMove} error={error} onSave={(next) => {
       const invalid = next.map((entry) => placementError(entry, next)).find(Boolean);
       if (invalid) { setError(invalid); return false; }
-      if (!commit(next)) return false;
+      if (!commit(next, "Block moved")) return false;
+      setRecentlySavedId(movingId);
       setError(""); return true;
     }} />}
     {editor && <section id="plan-editor" className="plan-editor" aria-label="Add or edit a planned card">
@@ -188,10 +233,10 @@ export function MyPlan({ data, onOpen, selectedTags, onToggleTag, profiles, onPr
             <div className="preview-select-row"><button type="button" className="text-action" disabled={Boolean(storageError)} onClick={saveReplacement}>Replace session</button></div>
           </section> : <BlockScheduleForm key={`${editor.entryId ?? "new"}-${activeCard.id}`} card={activeCard} level={activeCard.card_type}
             heading={editing ? "Edit dates" : "Choose dates"} context={parent ? `Within ${cards.get(parent.cardId)?.title ?? "parent block"}` : undefined} onClose={closeEditor}
-            getSuggestion={(durationDays) => suggestDates({ level: activeCard.card_type, preferredDay: editor.preferredDay ?? day, durationDays, entries, minDate: parent?.start, maxDate: parent?.end, excludeId: editing?.id })} saved={editing ? scheduleFromPlacement(editing) : undefined}
+            getSuggestion={(durationDays) => suggestDates({ level: activeCard.card_type, preferFreeSessionDay: !editing, preferredDay: editing?.start ?? editor.preferredDay ?? day, durationDays, entries, minDate: parent?.start, maxDate: parent?.end, excludeId: editing?.id })} saved={editing ? scheduleFromPlacement(editing) : undefined}
             getConflicts={(start, end) => placementConflicts({ ...editing, id: editing?.id ?? "", cardId: activeCard.id, level: activeCard.card_type, parentId: editor.parentId, start, end }, entries)}
             getCardTitle={(entry) => cards.get(entry.cardId)?.title ?? "Unavailable card"}
-            minDate={parent?.start} maxDate={parent?.end} disabled={Boolean(storageError)} onSave={saveSchedule} />}
+            minDate={editor.gapEnd ? editor.preferredDay : parent?.start} maxDate={editor.gapEnd ?? parent?.end} disabled={Boolean(storageError)} onSave={saveSchedule} />}
         </div>
       </> : <PlanCardPicker key={editor.parentId ?? "macro"} data={data} level={level} parent={parent ? cards.get(parent.cardId) : undefined}
         excludeCardId={editor.replacing ? editing?.cardId : undefined}
@@ -204,6 +249,6 @@ export function MyPlan({ data, onOpen, selectedTags, onToggleTag, profiles, onPr
     {showDay && <PlanDay day={day} entries={entries} cards={cards} data={data} selectedTags={selectedTags} onToggleTag={onToggleTag}
       onReplace={(entry) => openReplacement(entry, true)} onRemove={removeBranch}
       error={error} onCompletionChange={setSessionComplete} onClose={closeDay} onSelectDay={selectCalendarDay} onOpenBranch={openDayBranch} disabled={Boolean(storageError)} editorOpen={Boolean(editor)}
-      onOpen={(card) => { closeDay(); onOpen(card); }} onAdd={(parentId) => { closeDay(); openEditor({ parentId }); }} /> }
+      onOpen={(card) => { closeDay(); onOpen(card); }} onAdd={(parentId) => { closeDay(); openEditor({ parentId, returnToDay: true }); }} /> }
   </div>;
 }

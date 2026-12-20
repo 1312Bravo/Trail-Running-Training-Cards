@@ -20,7 +20,7 @@
 .detail-section-value { color: #41433e; font-size: 0.9rem; line-height: 1.5; white-space: pre-line; }
 .detail-section-summary { margin: 0.65rem 0 0.9rem; padding: 0.85rem 1rem; border: 1px solid rgb(185 154 63 / 36%); border-radius: 8px; background: #fffdf7; }
 .detail-section-summary .detail-section-label { text-align: center; }
-.detail-section-summary .detail-section-value { color: #30322e; font-size: 0.96rem; text-align: center; }
+.detail-section-summary .detail-section-value { color: #30322e; font-size: 0.96rem; }
 .detail-key-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 0.6rem 0 0.85rem; border-top: 1px solid #dedfd9; border-bottom: 1px solid #dedfd9; }
 .detail-key-fact { display: grid; align-content: start; gap: 0.22rem; padding: 0.5rem 0.55rem; }
 .detail-key-fact + .detail-key-fact { border-left: 1px solid #dedfd9; }

@@ -65,7 +65,8 @@
 .plan-tree-path-picker[open] > summary { border-bottom-color: var(--card-gold); }
 .plan-tree-path-picker[open] > summary::after { transform: translateY(-20%) rotate(225deg); }
 .plan-tree-path-picker > summary:hover { border-bottom-color: var(--card-gold); }
-.plan-tree-path-picker > summary:focus-visible, .plan-tree-path-menu > button:focus-visible { outline: 1px solid var(--card-gold); outline-offset: 3px; }
+.plan-tree-path-picker > summary:focus-visible { outline:none; border-bottom-color:var(--card-gold); }
+.plan-tree-path-menu > button:focus-visible { outline:1px solid var(--card-gold); outline-offset:3px; }
 .plan-tree-path-menu { position: absolute; top: calc(100% + .35rem); left: 0; z-index: 15; width: 100%; max-height: min(22rem, 45vh); overflow-y: auto; padding: .4rem; border: 1px solid var(--line); border-radius: 6px; background: #fff; box-shadow: 0 8px 24px rgb(40 41 35 / 12%); }
 .plan-tree-path-menu > button { position: relative; display: grid; gap: .2rem; width: 100%; padding: .65rem .8rem; border: 0; border-radius: 3px; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
 .plan-tree-path-menu > button + button { border-top: 1px solid #eeefeb; }
@@ -137,3 +138,13 @@
 .plan-tree-view-branch .plan-tree-node.is-focused .plan-tree-dates > span:first-child { text-decoration: underline; text-decoration-color: var(--card-gold); text-underline-offset: .2rem; }
 
 .plan-tree-view-branch .plan-tree-node.is-current::before { display: none; }
+
+.plan-tree-node.is-connected { box-shadow: 0 -1px 0 var(--card-gold); }
+.plan-tree-node.is-connected.is-historical { box-shadow: 0 -1px 0 var(--muted-ink); }
+.plan-tree-gaps { max-width: 22rem; margin: .4rem auto .8rem; color: var(--muted-ink); text-align: center; font-size: .75rem; white-space: normal; }
+.plan-tree-gaps summary { cursor: pointer; list-style: none; }
+.plan-tree-gaps summary::-webkit-details-marker { display: none; }
+.plan-tree-gaps summary::after { content: " +"; }
+.plan-tree-gaps[open] summary::after { content: " −"; }
+.plan-tree-gaps ul { margin: .5rem 0 0; padding: 0; list-style: none; }
+.plan-tree-gaps li { margin: .25rem 0; }

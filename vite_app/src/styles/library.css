@@ -42,3 +42,47 @@
 
 .philosophy-website .markdown-content a { color: var(--muted-ink); text-decoration-color: var(--muted-ink); text-underline-offset: .18rem; }
 .philosophy-website .markdown-content a:hover { color: var(--ink); }
+
+.explore-views { display: flex; justify-content: center; gap: 1.5rem; margin: 0 auto 1.25rem; }
+.explore-views .mode-tab { border-bottom-color: transparent; }
+.explore-views .mode-tab.is-selected { border-bottom-color: var(--card-gold); }
+.app-content:has(.explore-views) .library-group-toggle { font-weight: 400; text-decoration: none; }
+
+.explore-philosophy-grid { column-gap: 2rem; row-gap: .35rem; }
+.explore-philosophy-grid .library-group { margin-bottom: .4rem; padding-bottom: 0; }
+.explore-philosophy-grid .library-group-toggle { gap: .75rem; min-height: 4.1rem; padding: .8rem .35rem; font-weight: 400; text-decoration: none; }
+.explore-philosophy-name { flex: 1; min-width: 0; font-size: 1.05rem; line-height: 1.3; }
+.explore-philosophy-count { flex: 0 0 auto; color: var(--muted-ink); font-size: .78rem; }
+.explore-philosophy-chevron { width: 1.2rem; flex: 0 0 auto; color: var(--muted-ink); font-size: 1.1rem; text-align: center; }
+.explore-philosophy-grid .library-group.is-expanded > .library-group-toggle { border-bottom: 1px solid var(--card-gold); }
+.explore-philosophy-grid .library-group .library-expanded { margin: 0; padding: .7rem .35rem .85rem; }
+.explore-philosophy-grid .library-entry-count { margin: .2rem 0 1rem; font-size: .75rem; }
+.explore-level-heading { margin: 1.15rem 0 .2rem; padding: 0 0 .45rem; border-bottom: 1px solid var(--line); color: var(--muted-ink); font-size: .72rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
+.explore-library-row { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.35fr) minmax(5rem, .55fr); gap: 1.3rem; align-items: center; padding: .9rem 0; border-bottom: 1px solid #ecece8; }
+.explore-row-name { min-width: 0; }
+.explore-philosophy-grid .library-card-link { display: block; min-height: 1.8rem; padding: .1rem 0; color: var(--ink); font-size: .94rem; font-weight: 400; text-decoration: none; }
+.explore-philosophy-grid .library-card-link:hover { text-decoration: underline; text-decoration-color: var(--card-gold); }
+.explore-row-source { display: block; margin-top: .2rem; color: var(--muted-ink); font-size: .73rem; line-height: 1.4; }
+.explore-row-focus { margin: 0; color: var(--muted-ink); font-size: .86rem; line-height: 1.45; }
+.explore-row-duration { color: var(--ink); font-size: .82rem; text-align: right; overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .explore-philosophy-grid { grid-template-columns: minmax(0, 1fr); gap: .35rem; }
+  .explore-philosophy-grid .library-group-toggle { min-height: 4.1rem; gap: .55rem; }
+  .explore-philosophy-name { font-size: 1rem; }
+  .explore-library-row { grid-template-columns: minmax(0, 1fr) minmax(4.5rem, auto); gap: .45rem .8rem; padding: .85rem 0; }
+  .explore-row-name { grid-column: 1; grid-row: 1; }
+  .explore-row-focus { grid-column: 1 / -1; grid-row: 2; }
+  .explore-row-duration { grid-column: 2; grid-row: 1; align-self: start; padding-top: .35rem; }
+  .explore-philosophy-grid .library-card-link { min-height: 2.75rem; }
+}
+
+.explore-level-filters { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1.15rem; margin: .2rem 0 .6rem; }
+.explore-level-filters button { display: inline-flex; align-items: baseline; gap: .35rem; min-height: 2rem; padding: .2rem 0 .25rem; border: 0; border-bottom: 1px solid transparent; background: transparent; color: var(--muted-ink); font: inherit; font-size: .82rem; cursor: pointer; }
+.explore-level-filters button.is-selected { border-bottom-color: var(--card-gold); color: var(--ink); }
+.explore-level-filters button:hover { color: var(--ink); }
+.explore-level-filters button span { color: var(--muted-ink); font-size: .72rem; }
+.explore-level-filters button:disabled { opacity: .45; cursor: default; }
+@media (max-width: 760px) {
+  .explore-level-filters { gap: .25rem .9rem; }
+  .explore-level-filters button { min-height: 2.75rem; }
+}

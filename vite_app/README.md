@@ -105,3 +105,9 @@ $env:NETLIFY_AUTH_TOKEN = "your-token"
 ```
 
 The script sends the built ZIP to the existing Netlify project and waits for Netlify to report that it is live. Keep the token in your terminal or a private credential store; do not put it in Git or the app's public environment. This deployment remains manual or command driven until a separate continuous deployment workflow is configured.
+
+### Build Plan
+
+Build Plan stores one reusable browser draft under run-companion-deck.builder.v1. Start at Macro, Mezzo or Micro, set durations and relative day positions, and add child blocks through the shared plan tree and card picker. My Plan keeps its existing dated storage format.
+
+Placement accepts an existing immediate parent or walks through creating missing Macro and Mezzo blocks. It suggests dates, validates hierarchy and overlaps, checks for concurrent plan changes, and writes independently identified scheduled copies only after confirmation. The reusable draft is retained. The builder supports one draft at a time. Overlaps are reviewed during placement using the same intentional-overlap choice as My Plan.

@@ -12,7 +12,8 @@ export interface DateSuggestion {
 }
 
 // Suggest a full duration without altering any saved placements or shortening it.
-export function suggestDates({ level, preferredDay, durationDays, entries, minDate, maxDate, excludeId }: {
+export function suggestDates({ level, preferredDay, durationDays, entries, minDate, maxDate, excludeId, preferFreeSessionDay }: {
+  preferFreeSessionDay?: boolean;
   level: CardType;
   preferredDay: string;
   durationDays: number | null;
@@ -24,7 +25,14 @@ export function suggestDates({ level, preferredDay, durationDays, entries, minDa
   if (!durationDays || !Number.isSafeInteger(durationDays) || durationDays < 1) return { status: "needs-duration", start: null, end: null };
   const outsideParent = (!!minDate && preferredDay < minDate) || (!!maxDate && preferredDay > maxDate);
   const anchor = outsideParent && minDate ? minDate : preferredDay;
-  if (level === "session") return { status: "available", start: anchor, end: anchor, reason: outsideParent ? "parent-start" : "selected-day" };
+  if (level === "session" && !preferFreeSessionDay) return { status: "available", start: anchor, end: anchor, reason: outsideParent ? "parent-start" : "selected-day" };
+  if (level === "session") {
+    const occupied = new Set(entries.filter(e => e.level === "session" && e.id !== excludeId).map(e => e.start));
+    let candidate = anchor;
+    while (occupied.has(candidate) && validDay(candidate) && (!maxDate || candidate <= maxDate)) candidate = addDays(candidate, 1);
+    if (validDay(candidate) && (!maxDate || candidate <= maxDate)) return { status:"available", start:candidate, end:candidate, reason:candidate !== anchor ? "next-gap" : outsideParent ? "parent-start" : "selected-day" };
+    return { status:"available", start:anchor, end:anchor, reason:outsideParent ? "parent-start" : "selected-day" };
+  }
   const occupied = entries.filter((entry) => entry.level === level && entry.id !== excludeId)
     .sort((a, b) => a.start.localeCompare(b.start));
   const gaps: Gap[] = [];
