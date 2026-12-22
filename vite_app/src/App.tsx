@@ -9,7 +9,8 @@ import { AppFooter } from "./app/AppFooter";
 import { FindSession } from "./features/FindSession";
 import { CoachingPhilosophies } from "./features/CoachingPhilosophies";
 import { APP_MODES, APP_TITLE, type AppMode, type TrainingCard, type WebLibraryData } from "./types";
-import { searchSessions, cardMatchesSearch, cardsOfType, loadLibrary, matchesAllTerms, matchesPhilosophies, sortCards } from "./data";
+import { loadLibrary } from "./data";
+import { EMPTY_CARD_FILTERS } from "./cardFilters";
 
 type ModalState =
   | { type: "card"; cardId: string }
@@ -30,7 +31,7 @@ export default function App() {
   const [exploreState, setExploreState] = useState(INITIAL_EXPLORE_STATE);
   const [profiles, setProfiles] = useState<string[]>([]);
   const [tags, setTags] = useState<string[]>([]);
-  const [sessionSearch, setSessionSearch] = useState("");
+  const [sessionFilters, setSessionFilters] = useState(EMPTY_CARD_FILTERS);
 
   const [pages, setPages] = useState<Record<string, number>>({});
 
@@ -80,14 +81,6 @@ export default function App() {
     );
   }
 
-  const filtered = (items: TrainingCard[], query: string, andTerms: string[] = [], parentId?: string) =>
-    sortCards(data, items.filter((card) =>
-      cardMatchesSearch(data, card, query, profiles) &&
-      matchesAllTerms(data, card, andTerms, profiles) &&
-      (tags.length === 0 || tags.every((tag) => card.tags?.includes(tag))) &&
-      matchesPhilosophies(data, card, profiles, parentId),
-    ));
-
   const sharedResults = {
     data, profiles, tags, onOpen: openCard, onRemoveTag: removeTag, onToggleTag: toggleTag,
     onProfilesChange: (next: string[]) => { setProfiles(next); resetPages(); },
@@ -105,9 +98,8 @@ export default function App() {
     if (mode === "Explore cards") return <ExploreCards {...sharedResults} cardsById={cardsById} state={exploreState}
       onChange={setExploreState} />;
     if (mode === "Find a session") return <FindSession {...sharedResults}
-      items={searchSessions(data, filtered(cardsOfType(data.cards, "session"), ""), sessionSearch, profiles)} search={sessionSearch}
-      onSearchChange={(next) => { setSessionSearch(next); resetPages(); }}
-      onClearFilters={() => { setSessionSearch(""); setProfiles([]); setTags([]); resetPages(); }}
+      filters={sessionFilters} onFiltersChange={next => { setSessionFilters(next); resetPages(); }}
+      onClearFilters={() => { setSessionFilters({ ...EMPTY_CARD_FILTERS }); setProfiles([]); setTags([]); resetPages(); }}
       page={pageFor("find_sessions")} onPage={(page) => setPage("find_sessions", page)} />;
     return <CoachingPhilosophies data={data}
       onShowCards={(profileId) => { setMode("Explore cards"); setExploreState({ ...INITIAL_EXPLORE_STATE }); setTags([]); setProfiles([profileId]); resetPages(); closeModal(); }}

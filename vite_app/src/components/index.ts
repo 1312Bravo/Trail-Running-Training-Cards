@@ -2,6 +2,7 @@
 export { CardPips, TagLabels, CardPreview, CardsGrid } from "./Cards";
 export { Pagination } from "./Pagination";
 export { ActiveFilters, ProfileFilter } from "./Filters";
+export { CardSearchFilters } from "./CardSearchFilters";
 export { MarkdownContent } from "./MarkdownContent";
 export { Modal } from "./Modal";
 export { fieldLabel, formatDetailValue } from "../presentation";

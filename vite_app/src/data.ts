@@ -108,6 +108,7 @@ export function cardMatchesSearch(data: WebLibraryData, card: TrainingCard, quer
     asList(card.training_profile).join(" "),
     searchableText(card.workout_blocks),
     searchableText(card.session_family),
+    searchableText(Object.fromEntries(Object.entries(card).filter(([field]) => !["references", "id"].includes(field)))),
     cardSearchContext(data, card, profiles),
   ]
     .join(" ")
@@ -249,13 +250,13 @@ export function replacePathwayCard(data: WebLibraryData, value: Record<CardType,
 }
 
 // Workout discovery searches identity fields, never incidental instructions.
-export function searchSessions(data: WebLibraryData, cards: TrainingCard[], query: string, profiles: string[] = []): TrainingCard[] {
+export function searchCardsByIdentity(data: WebLibraryData, cards: TrainingCard[], query: string, profiles: string[] = []): TrainingCard[] {
   const clean = (text: string) => normalizeSearch(text.normalize("NFD").replace(/[\u0300-\u036f]/g, "")).replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
   const term = clean(query);
   if (!term) return cards;
   const words = term.split(" ");
-  const phase = data.cards.some(card => card.card_type === "macro" &&
-    [card.title, ...card.tags].some(label => clean(label) === term));
+  const phaseTerms = new Set(data.cards.filter(card => card.card_type === "macro").flatMap(card =>
+    [card.title, ...card.tags].map(clean)));
   const contains = (text: string, word: string) => text.split(" ").some(token => token === word);
   const familyTitle = (card: TrainingCard) => {
     const family = card.session_family;
@@ -265,7 +266,9 @@ export function searchSessions(data: WebLibraryData, cards: TrainingCard[], quer
     const title = clean(card.title);
     const family = clean(familyTitle(card));
     const identity = clean([card.title, familyTitle(card), ...(card.tags ?? [])].join(" "));
-    const contextMatch = phase && words.every(word => contains(clean(cardSearchContext(data, card, profiles)), word));
+    const context = clean(cardSearchContext(data, card, profiles));
+    const contextMatch = words.every(word => contains(identity, word) ||
+      ((phaseTerms.has(term) || phaseTerms.has(word)) && contains(context, word)));
     const matches = words.every(word => contains(identity, word));
     const score = title === term ? 0 : title.startsWith(term) ? 1 : title.includes(term) ? 2 :
       words.every(word => contains(title, word)) ? 3 : family === term ? 4 : matches ? 5 : 6;
@@ -273,3 +276,5 @@ export function searchSessions(data: WebLibraryData, cards: TrainingCard[], quer
   });
   return ranked.filter(item => item.matches).sort((a, b) => a.score - b.score).map(item => item.card);
 }
+
+export const searchSessions = searchCardsByIdentity;

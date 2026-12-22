@@ -2,9 +2,12 @@ import { Fragment } from "react";
 import { cardPreviewFields } from "../presentation";
 import { Pagination, ScopeTabs } from "../components";
 import { cardMatchesSearch, displayLabel, philosophyName } from "../data";
+import { filterCards, type CardFilterState } from "../cardFilters";
 import { CARD_TYPES, LIBRARY_PAGE_SIZE, type CardType, type LibraryEntry, type TrainingCard, type WebLibraryData } from "../types";
 
-export function CardLibrary({ data, cardsById, level, search, onLevelChange, onSearchChange, expandedProfiles, onExpandedChange, pages, onPage, onOpen, groupLevels = {}, onGroupLevelChange, appearance = "standard", hideToolbar = false, allowedCardIds, profileIds = [] }: {
+export function CardLibrary({ data, cardsById, level, search, onLevelChange, onSearchChange, expandedProfiles, onExpandedChange, pages, onPage, onOpen, groupLevels = {}, onGroupLevelChange, appearance = "standard", hideToolbar = false, allowedCardIds, profileIds = [], filters, tags = [] }: {
+  filters?: CardFilterState;
+  tags?: string[];
   groupLevels?: Record<string, string>;
   onGroupLevelChange?: (profileId: string, level: string) => void;
   appearance?: "standard" | "explore";
@@ -29,8 +32,10 @@ export function CardLibrary({ data, cardsById, level, search, onLevelChange, onS
     for (const level of levels) {
       for (const entry of data.card_library_index.levels[level]?.[profileId] ?? []) merged.set(entry.card_id, { ...entry, level });
     }
+    const matchedIds = filters ? new Set(filterCards(data, [...merged.keys()].map(id => cardsById.get(id)).filter((card): card is TrainingCard => Boolean(card)), filters, [profileId], tags).map(card => card.id)) : null;
     const entries = [...merged.values()].filter((entry) => {
       if (allowedCardIds && !allowedCardIds.has(entry.card_id)) return false;
+      if (matchedIds) return matchedIds.has(entry.card_id);
       const haystack = [entry.title, entry.description, entry.card_id, entry.level, entry.source, entry.source === "direct" ? "original" : "shared", entry.source_profile, entry.source_profile?.replaceAll("_", " ")].join(" ").toLowerCase();
       const card = cardsById.get(entry.card_id);
       return haystack.includes(search.trim().toLowerCase().replaceAll("_", " ")) ||

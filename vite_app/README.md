@@ -31,7 +31,15 @@ The generated `public/data/library.json` is ignored by Git because the accepted 
 
 ## Session discovery and checks
 
-Browse searches card text, workout options, session families, and the card's parent phases, blocks, and weeks. For example, select Session and Mainstream Endurance, then search `base` to find ordinary easy aerobic sessions and related base support. Phase labels match whole words so `base` does not match `effort-based`.
+Choose a card type first in Explore cards. Browse cards and By philosophy share that choice and its filters. Each type retains its own search, phase and duration selections when switching types; coaching philosophies and focus tags remain shared across modes.
+
+Explore, Find a session and plan card pickers use the same search and filter engine. Names & tags searches names, tags, session families and linked training phases, ranking title matches first. All card text also searches written coaching guidance and workout options. Multiple search words combine, so `base easy` can find easy sessions in a base phase without matching incidental warm-ups in harder workouts. Phase labels match whole words so `base` does not match `effort-based`.
+
+Every card type has Focus, Training phase, Duration and Coaching philosophy. Micro adds Training block and uses Focus / week purpose for the written focus tags. Session adds Session type and Activity / variation; the latter lists named main-workout options, while terrain keywords are available under Focus. No experience-level filter is used. Choices are generated from the loaded cards and hierarchy, not a maintained list of phase names, focus tags or workout types. A refreshed library automatically contributes new options.
+
+All menus allow multiple selections. Choices within a filter use OR; different filters use AND. Counts apply the other filters while leaving the menu's own group unrestricted. Zero-count choices remain selectable, and selected values remain visible even if they no longer occur in the current card source. Remove individual selections beneath the controls or use Clear filters. Menus support option search, outside dismissal, Escape and an explicit Done action.
+
+Duration choices are generated within the written ranges, in weeks for macro/mezzo, days for micro, and 15-minute steps for sessions. Short ranges with no standard step contribute their starting duration. Other weeks/days/minutes accepts a custom positive duration. A selection matches a card whose written overall range includes it; `+` keeps the upper end open. A rest choice appears when a card specifies no exercise. Unrecognized duration prose is not guessed. Session ranges can cover several variations, so open the card to check the individual workout option.
 
 Philosophy filters include explicitly inherited and reused cards as well as that philosophy's own cards. Shared cards retain their original coaching provenance. Parent search context stays inside the selected philosophy and follows hierarchy references and reuse metadata. Support and sequencing references do not create phase ancestry. Card library uses the same context inside each philosophy group.
 

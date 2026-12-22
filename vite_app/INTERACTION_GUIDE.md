@@ -15,6 +15,8 @@ Read this alongside [UI style rules](UI_STYLE_GUIDE.md) before changing interact
 - Reset pagination when the result set changes. On page change, return to the start of the result region.
 - Show counts where available. Explain empty results and offer a way to clear filters. Distinguish an empty library from no matches.
 - Keep multi-select filters open while choosing options. Support outside dismissal and Escape using the shared details hook.
+- Select a card type before refining cards. Generate filter choices from the loaded cards and hierarchy. Combine choices within one filter with OR and different filters with AND, including focus tags. Preserve each type's discovery selections when switching types. Coaching philosophies and focus tags remain shared across modes.
+- Use the shared card search engine in browsing, session discovery and plan pickers. Default to Names & tags; offer All card text for guidance searches. Duration filters match written ranges without inventing prescriptions.
 
 ## Dialogs and edits
 

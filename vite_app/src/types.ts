@@ -100,7 +100,8 @@ export const MODE_INFO: Record<AppMode, { intro: string; bullets: string[] }> = 
     bullets: [
       "Browse cards shows the familiar card previews.",
       "By philosophy uses the compact library groups and rows.",
-      "Level, search, philosophy and tag filters stay selected when you switch views.",
+      "Choose a card type, then combine focus, phase, duration and philosophy filters.",
+      "Search and filter selections stay selected when you switch browsing views.",
       "Open a card name to read its full coaching details.",
     ],
   },
@@ -116,7 +117,8 @@ export const MODE_INFO: Record<AppMode, { intro: string; bullets: string[] }> = 
     intro: "Find a session in the card library using search, tags, and coaching philosophies.",
     bullets: [
       "Results update as you type.",
-      "Filter by coaching philosophy or select tags on a card.",
+      "Combine focus, session type, training phase, duration and philosophy filters.",
+      "Select several choices within a filter, or remove selections beneath the controls.",
       "Open a card to read its full guidance.",
       "Your scheduled sessions and checkmarks are in Plan.",
     ],

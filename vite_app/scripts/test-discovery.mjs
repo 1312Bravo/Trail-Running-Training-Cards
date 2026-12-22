@@ -11,7 +11,7 @@ async function compile(name) {
   let code = ts.transpileModule(await readFile(new URL(`../src/${name}.ts`, import.meta.url), "utf8"), {
     compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
   }).outputText;
-  for (const dependency of ["types", "discovery", "data", "previewFocus"]) {
+  for (const dependency of ["types", "discovery", "data", "previewFocus", "cardFilters"]) {
     if (code.includes(`from "./${dependency}"`)) code = code.replaceAll(`from "./${dependency}"`, `from "${await compile(dependency)}"`);
   }
   const url = `data:text/javascript;base64,${Buffer.from(code).toString("base64")}`;
@@ -20,6 +20,7 @@ async function compile(name) {
 }
 const { searchSessions, cardMatchesSearch, matchesAllTerms, matchesPhilosophies, getChildCards, replacePathwayCard } = await import(await compile("data"));
 const { sessionPreviewFacts, sessionPreviewFields, cardPreviewFields } = await import(await compile("presentation"));
+const { EMPTY_CARD_FILTERS, filterCards, cardFilterOptions, facetsForType } = await import(await compile("cardFilters"));
 const dataPath = new URL("../public/data/library.json", import.meta.url);
 const data = JSON.parse(await readFile(dataPath, "utf8"));
 const byId = new Map(data.cards.map((card) => [card.id, card]));
@@ -199,4 +200,90 @@ test("Written preview aims belong to existing block cards", () => {
     assert.notEqual(byId.get(id).card_type, "session", id);
     assert.ok(aim.trim().length > 0, id);
   }
+});
+
+test("All card types have focus and only sessions have session-specific filters", () => {
+  for (const type of ["macro", "mezzo", "micro", "session"]) {
+    assert.ok(facetsForType(type).includes("focus"));
+    assert.ok(!facetsForType(type).includes("experience"));
+    assert.equal(facetsForType(type).includes("sessionTypes"), type === "session");
+  }
+});
+
+test("Choices broaden their own group and combine with other filter groups", () => {
+  const cards = data.cards.filter(card => card.card_type === "session");
+  const filters = { ...EMPTY_CARD_FILTERS, sessionTypes: ["Easy", "Threshold"], durations: ["min:45"] };
+  const results = filterCards(data, cards, filters, [], ["aerobic", "threshold"]);
+  assert.ok(results.some(card => card.title === "Easy Aerobic Run"));
+  assert.ok(results.some(card => card.title === "Controlled Threshold Session"));
+  assert.ok(!results.some(card => card.title === "Long Easy Run")); // Minimum 60 minutes.
+  assert.ok(!results.some(card => card.title === "Aerobic Power Intervals"));
+  assert.ok(!results.some(card => card.title === "Recovery Run"));
+  const single = filterCards(data, cards, { ...filters, sessionTypes: ["Easy"] }, [], ["aerobic", "threshold"]);
+  assert.ok(single.every(card => results.some(result => result.id === card.id)));
+  assert.ok(results.length > single.length);
+});
+
+test("Duration matches written ranges, open upper ends, rest, and custom values", () => {
+  const macros = data.cards.filter(card => card.card_type === "macro");
+  const eight = filterCards(data, macros, { ...EMPTY_CARD_FILTERS, durations: ["weeks:8"] }, [], []);
+  assert.ok(eight.some(card => card.id === "macro_002"));
+  assert.ok(!eight.some(card => card.id === "macro_005"));
+  const fifty = filterCards(data, macros, { ...EMPTY_CARD_FILTERS, durations: ["weeks:50"] }, [], []);
+  assert.ok(fifty.some(card => card.id === "macro_006"));
+  assert.ok(!fifty.some(card => card.id === "macro_002"));
+  assert.ok(cardFilterOptions(data, macros, EMPTY_CARD_FILTERS, [], []).durations.some(option => option.value === "weeks:20"));
+  const cards = [byId.get("session_001"), byId.get("session_009")];
+  assert.deepEqual(filterCards(data, cards, { ...EMPTY_CARD_FILTERS, durations: ["min:0"] }, [], []).map(card => card.id), ["session_001"]);
+  assert.deepEqual(filterCards(data, cards, { ...EMPTY_CARD_FILTERS, durations: ["min:41"] }, [], []).map(card => card.id), ["session_009"]);
+  const unknown = { ...byId.get("session_009"), typical_duration: "As appropriate" };
+  assert.equal(filterCards(data, [unknown], { ...EMPTY_CARD_FILTERS, durations: ["min:30"] }, [], []).length, 0);
+});
+
+test("Structured phase filters follow actual ancestry within the chosen philosophy", () => {
+  const cards = data.cards.filter(card => card.card_type === "session");
+  const base = { ...EMPTY_CARD_FILTERS, phases: ["macro_002"] };
+  assert.ok(filterCards(data, cards, base, ["mainstream_endurance"], []).some(card => card.id === "session_009"));
+  assert.equal(filterCards(data, cards, { ...base, phases: ["macro_024"] }, ["mainstream_endurance"], []).length, 0);
+  assert.ok(filterCards(data, cards, { ...base, phases: ["macro_024"] }, ["evoke_endurance"], []).some(card => card.id === "session_009"));
+  const fixture = structuredClone(data);
+  const invented = { ...fixture.cards.find(card => card.id === "session_009"), id: "unlinked", title: "Base Development", tags: ["base"], references: [] };
+  fixture.cards.push(invented);
+  fixture.cards.find(card => card.id === "macro_002").references.push({ card_id: invented.id, relationship: "support" });
+  assert.equal(filterCards(fixture, [invented], base, ["mainstream_endurance"], []).length, 0);
+});
+
+test("Option counts exclude their own group and preserve philosophy-specific context", () => {
+  const cards = data.cards.filter(card => card.card_type === "session");
+  const options = cardFilterOptions(data, cards, { ...EMPTY_CARD_FILTERS, sessionTypes: ["Easy"] }, [], []);
+  assert.ok(options.sessionTypes.find(option => option.value === "Endurance").count > 0);
+  const phaseOptions = cardFilterOptions(data, cards, { ...EMPTY_CARD_FILTERS, phases: ["macro_024"] }, ["mainstream_endurance"], []);
+  assert.equal(phaseOptions.profiles.find(option => option.value === "mainstream_endurance").count, 0);
+  assert.ok(phaseOptions.profiles.find(option => option.value === "evoke_endurance").count > 0);
+});
+
+test("New cards automatically contribute focus, families, variations, durations and phases", () => {
+  const fixture = structuredClone(data);
+  const added = { ...fixture.cards.find(card => card.id === "session_009"), id: "new_session", title: "New Workout", tags: ["new_focus"],
+    session_family: { title: "New Session Family" }, typical_duration: "420-480 minutes",
+    workout_blocks: [{ block_type: "main", options: [{ title: "New Terrain Variation", parts: [] }] }] };
+  const phase = { ...fixture.cards.find(card => card.id === "macro_002"), id: "new_phase", title: "New Training Phase", references: [{ card_id: "mezzo_001", relationship: "child" }] };
+  fixture.cards.push(added, phase);
+  const cards = fixture.cards.filter(card => card.card_type === "session");
+  const options = cardFilterOptions(fixture, cards, EMPTY_CARD_FILTERS, [], []);
+  assert.ok(options.focus.some(option => option.value === "new_focus"));
+  assert.ok(options.sessionTypes.some(option => option.value === "New Session Family"));
+  assert.ok(options.activities.some(option => option.value === "New Terrain Variation"));
+  assert.ok(options.durations.some(option => option.value === "min:480"));
+  assert.ok(options.phases.some(option => option.value === "new_phase"));
+  assert.deepEqual(filterCards(fixture, cards, { ...EMPTY_CARD_FILTERS, activities: ["New Terrain Variation"] }, [], []).map(card => card.id), [added.id]);
+});
+
+test("The shared search supports phase plus focus and deliberate full guidance searches", () => {
+  const cards = data.cards.filter(card => card.card_type === "session");
+  assert.ok(filterCards(data, cards, { ...EMPTY_CARD_FILTERS, search: "base easy" }, ["mainstream_endurance"], []).some(card => card.id === "session_009"));
+  const card = { ...byId.get("session_009"), watchouts: ["quartzvolcano"] };
+  assert.equal(filterCards(data, [card], { ...EMPTY_CARD_FILTERS, search: "quartzvolcano" }, [], []).length, 0);
+  assert.equal(filterCards(data, [card], { ...EMPTY_CARD_FILTERS, search: "quartzvolcano", searchIn: "guidance" }, [], []).length, 1);
+  assert.deepEqual(filterCards(data, [card], { ...EMPTY_CARD_FILTERS, search: "   " }, [], []), [card]);
 });

@@ -38,6 +38,7 @@ This guide governs new and changed UI in `vite_app`. Read it before designing a 
 - Disabled controls lose their underline and use reduced opacity where the component does so. Set the native `disabled` attribute. Represent toggle state with `aria-pressed` and the current page with `aria-current` where applicable.
 - Preserve visible keyboard focus. The shared outline is 2px with a 2px offset. If a component uses a border for focus, ensure the focused control is still clearly identifiable. Do not remove focus styling without an equivalent visible indicator.
 - Place active filters near the results and provide a way to remove or clear them. Keep result counts and empty states visible when filters produce no matches. Reset pagination when filters change.
+- Card discovery uses the shared `CardSearchFilters` surface: a labeled search field, text scope actions, and a three-column grid of labeled filter disclosures (two columns on phones, one on narrow phones). Reuse the philosophy menu styling and shared dismissal hook; menus flip above their trigger when space below is limited. Keep selection counts in the triggers and removable selections immediately below the grid. Feature rules live in `src/styles/discovery.css`.
 
 ## Cards and detail views
 
