@@ -108,6 +108,7 @@ export function cardMatchesSearch(data: WebLibraryData, card: TrainingCard, quer
     asList(card.training_profile).join(" "),
     searchableText(card.workout_blocks),
     searchableText(card.session_family),
+    searchableText(Object.fromEntries(Object.entries(card).filter(([field]) => !["references", "id"].includes(field)))),
     cardSearchContext(data, card, profiles),
   ]
     .join(" ")
@@ -233,3 +234,47 @@ export function formatFieldValue(field: string, value: unknown): string {
   if (field === "recommended_duration_days" && text && !/day/i.test(text)) return `${text} days`;
   return text;
 }
+
+// Replacing a pathway step retains only the continuous chain linked below it.
+export function replacePathwayCard(data: WebLibraryData, value: Record<CardType, string | null>, card: TrainingCard): Record<CardType, string | null> {
+  const next = { ...value, [card.card_type]: card.id };
+  let parent: TrainingCard | undefined = card;
+  for (const level of CARD_TYPES.slice(CARD_TYPES.indexOf(card.card_type) + 1)) {
+    const child: TrainingCard | undefined = parent
+      ? getChildCards(data, data.cards, parent, level).find((candidate) => candidate.id === value[level])
+      : undefined;
+    next[level] = child?.id ?? null;
+    parent = child;
+  }
+  return next;
+}
+
+// Workout discovery searches identity fields, never incidental instructions.
+export function searchCardsByIdentity(data: WebLibraryData, cards: TrainingCard[], query: string, profiles: string[] = []): TrainingCard[] {
+  const clean = (text: string) => normalizeSearch(text.normalize("NFD").replace(/[\u0300-\u036f]/g, "")).replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+  const term = clean(query);
+  if (!term) return cards;
+  const words = term.split(" ");
+  const phaseTerms = new Set(data.cards.filter(card => card.card_type === "macro").flatMap(card =>
+    [card.title, ...card.tags].map(clean)));
+  const contains = (text: string, word: string) => text.split(" ").some(token => token === word);
+  const familyTitle = (card: TrainingCard) => {
+    const family = card.session_family;
+    return typeof family === "string" ? family : family && typeof family === "object" && "title" in family ? asText(family.title) : "";
+  };
+  const ranked = cards.map(card => {
+    const title = clean(card.title);
+    const family = clean(familyTitle(card));
+    const identity = clean([card.title, familyTitle(card), ...(card.tags ?? [])].join(" "));
+    const context = clean(cardSearchContext(data, card, profiles));
+    const contextMatch = words.every(word => contains(identity, word) ||
+      ((phaseTerms.has(term) || phaseTerms.has(word)) && contains(context, word)));
+    const matches = words.every(word => contains(identity, word));
+    const score = title === term ? 0 : title.startsWith(term) ? 1 : title.includes(term) ? 2 :
+      words.every(word => contains(title, word)) ? 3 : family === term ? 4 : matches ? 5 : 6;
+    return { card, score, matches: matches || contextMatch };
+  });
+  return ranked.filter(item => item.matches).sort((a, b) => a.score - b.score).map(item => item.card);
+}
+
+export const searchSessions = searchCardsByIdentity;

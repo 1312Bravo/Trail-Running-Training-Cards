@@ -56,10 +56,9 @@ export interface WebLibraryData {
 
 export const APP_TITLE = "Run Companion Deck";
 export const APP_MODES = [
-  "Browse cards",
-  "Today session",
-  "Card library",
-  "Build pathway",
+  "Explore cards",
+  "Find a session",
+  "Plan",
   "Coaching philosophies",
 ] as const;
 export type AppMode = (typeof APP_MODES)[number];
@@ -96,38 +95,32 @@ export const DETAIL_SECTION_ORDER = [
 ];
 
 export const MODE_INFO: Record<AppMode, { intro: string; bullets: string[] }> = {
-  "Browse cards": {
-    intro: "A flexible deck view for exploring cards across every training level or finding a specific idea quickly.",
+  "Explore cards": {
+    intro: "Explore the training cards as previews or grouped by coaching philosophy.",
     bullets: [
-      "Filter by card level, coaching philosophy, or tags.",
-      "Search card content, workout options, or a parent training phase such as base.",
-      "Philosophy filters include the shared cards explicitly used by that philosophy.",
-      "Open a card to inspect the full coaching details.",
+      "Browse cards shows the familiar card previews.",
+      "By philosophy uses the compact library groups and rows.",
+      "Choose a card type, then combine focus, phase, duration and philosophy filters.",
+      "Search and filter selections stay selected when you switch browsing views.",
+      "Open a card name to read its full coaching details.",
     ],
   },
-  "Today session": {
-    intro: "A focused view for choosing a single workout-style session card without browsing the full deck.",
+  "Plan": {
+    intro: "Schedule your training or build a reusable block.",
     bullets: [
-      "Search session cards by goal, terrain, intensity, or theme.",
-      "Add multiple search terms when you want more specific results.",
-      "Filter by coaching philosophy or active tag selections.",
-      "Open a card when you want the full session structure.",
+      "Scheduled plan contains your dated tree, calendar and session checkmarks.",
+      "Build a block uses durations and relative days, then lets you choose dates when scheduling.",
+      "Your plan saves in this browser on this device.",
     ],
   },
-  "Card library": {
-    intro: "A structured library view for checking how cards are distributed across coaching philosophies and levels.",
+  "Find a session": {
+    intro: "Find a session in the card library using search, tags, and coaching philosophies.",
     bullets: [
-      "Browse cards grouped by coaching philosophy.",
-      "Filter by all cards, macro, mezzo, micro, or session cards.",
-      "Expand a philosophy group to scan cards and preview details.",
-    ],
-  },
-  "Build pathway": {
-    intro: "A guided builder for linking cards into a macro-to-session training sequence.",
-    bullets: [
-      "Choose one card at each level, from macro to session.",
-      "Each step shows related options based on your previous choice.",
-      "Use search, tags, and philosophy filters to shape the next choice.",
+      "Results update as you type.",
+      "Combine focus, session type, training phase, duration and philosophy filters.",
+      "Select several choices within a filter, or remove selections beneath the controls.",
+      "Open a card to read its full guidance.",
+      "Your scheduled sessions and checkmarks are in Plan.",
     ],
   },
   "Coaching philosophies": {
