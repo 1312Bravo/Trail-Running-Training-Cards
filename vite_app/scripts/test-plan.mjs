@@ -479,7 +479,7 @@ test("New sessions suggest a free day while edits can retain a busy day", () => 
  assert.equal(suggestDates(args).start,session.start);
 });
 
-const { draftError, draftPlacements, decodeDraft, recommendedDays } = await import(await compile("plan/draft", { "../types":types, "./dates":dates, "./model":await compile("plan/model", {"../types":types,"./dates":dates}) }));
+const { DRAFT_KEY, draftError, draftPlacements, decodeDraft, recommendedDays, writeDraftIfCurrent } = await import(await compile("plan/draft", { "../types":types, "./dates":dates, "./model":await compile("plan/model", {"../types":types,"./dates":dates}) }));
 const weekDraft=[{id:"week",cardId:"micro-card",level:"micro",parentId:null,offset:0,days:7},{id:"run",cardId:"session-card",level:"session",parentId:"week",offset:2,days:1}];
 test("Reusable drafts can start at any block level",()=>{
  for(const level of ["macro","mezzo","micro"]) assert.equal(draftError([{...weekDraft[0],level}]),"");
@@ -504,6 +504,23 @@ test("Scheduled copies preserve relative days and remap hierarchy",()=>{
 test("Draft storage preserves partial plans and rejects extra roots",()=>{
  assert.deepEqual(decodeDraft(JSON.stringify({version:1,blocks:weekDraft})),weekDraft);
  assert.throws(()=>decodeDraft(JSON.stringify({version:1,blocks:[...weekDraft,{...weekDraft[0],id:"second"}]})));
+});
+test("Stale draft saves and removals preserve the latest draft", () => {
+  const values = new Map();
+  const storage = { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
+  const original = writeDraftIfCurrent(storage, null, weekDraft);
+  const updated = [{ ...weekDraft[0], days: 10 }, weekDraft[1]];
+  const latest = writeDraftIfCurrent(storage, original, updated);
+
+  assert.equal(writeDraftIfCurrent(storage, original, weekDraft.slice(0, 1)), null);
+  assert.equal(writeDraftIfCurrent(storage, original, []), null);
+  assert.equal(writeDraftIfCurrent(storage, null, weekDraft), null);
+  assert.equal(storage.getItem(DRAFT_KEY), latest);
+  assert.deepEqual(decodeDraft(latest), updated);
+
+  const recovered = writeDraftIfCurrent(storage, latest, weekDraft);
+  assert.deepEqual(decodeDraft(recovered), weekDraft);
+  assert.equal(storage.getItem(DRAFT_KEY), recovered);
 });
 test("Recommended durations use the card range and unit",()=>{
  assert.equal(recommendedDays({card_type:"macro",recommended_duration_weeks:"8-16"}),84);

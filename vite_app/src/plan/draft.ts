@@ -52,5 +52,14 @@ export function decodeDraft(raw: string | null): DraftBlock[] {
         throw Error(error);
     return saved.blocks;
 }
+
+export function writeDraftIfCurrent(storage: Pick<Storage, "getItem" | "setItem">, expected: string | null, blocks: DraftBlock[]): string | null {
+    if (storage.getItem(DRAFT_KEY) !== expected)
+        return null;
+    const raw = JSON.stringify({ version: 1, blocks });
+    storage.setItem(DRAFT_KEY, raw);
+    return raw;
+}
+
 export function relativeDay(day: string): number { return Math.round((parseDay(day).getTime() - parseDay(DRAFT_DAY).getTime()) / 86400000) + 1; }
 export function placementErrors(entries: Placement[]): string { return entries.map(e => placementError(e, entries)).find(Boolean) ?? ""; }
