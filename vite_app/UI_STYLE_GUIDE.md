@@ -31,14 +31,14 @@ This guide governs new and changed UI in `vite_app`. Read it before designing a 
 
 ## Navigation and controls
 
-- Main modes use `mode-tab` inside `mode-navigation`. Scope filters use `scope-tab` and show counts beneath the label. Selected tabs use `is-selected` and a gold bottom border. Hover darkens text and the border.
-- Use `text-action`, `plain-button` or `button` for compact text actions as appropriate to the existing component. These normally have transparent backgrounds and an underline. Use gold for the underline when identifying an action or selected state.
+- Main modes use `mode-tab` inside `mode-navigation`. Scope filters use `scope-tab` and show counts beneath the label. Selected tabs use `is-selected` and a gold bottom border. Leave inactive tabs plain at rest.
+- Use `text-action`, `plain-button` or `button` for compact actions. Underline inline links and standalone text actions that need it for recognition. Quiet borders on card and philosophy actions, arrows on reference rows, and icons on footer links already identify those controls. Preserve the shared focus outline.
 - Use a real button for actions and an anchor for navigation to a URL. Give icon-only controls an accessible name. Keep labels short and descriptive. Avoid making a whole card clickable when it contains other controls.
 - Search and form fields use transparent backgrounds and a single bottom border. Keep labels visible for inputs whose purpose is not clear from nearby text. Use the existing profile picker and date picker patterns for comparable inputs.
 - Disabled controls lose their underline and use reduced opacity where the component does so. Set the native `disabled` attribute. Represent toggle state with `aria-pressed` and the current page with `aria-current` where applicable.
 - Preserve visible keyboard focus. The shared outline is 2px with a 2px offset. If a component uses a border for focus, ensure the focused control is still clearly identifiable. Do not remove focus styling without an equivalent visible indicator.
 - Place active filters near the results and provide a way to remove or clear them. Keep result counts and empty states visible when filters produce no matches. Reset pagination when filters change.
-- Card discovery uses the shared `CardSearchFilters` surface: a labeled search field, text scope actions, and a three-column grid of labeled filter disclosures (two columns on phones, one on narrow phones). Reuse the philosophy menu styling and shared dismissal hook; menus flip above their trigger when space below is limited. Keep selection counts in the triggers and removable selections immediately below the grid. Feature rules live in `src/styles/discovery.css`.
+- Card discovery uses the shared `CardSearchFilters` surface with a labeled search field, text scope actions, and a three-column grid of labeled filter disclosures that reflows to two columns on phones. Allow long labels to wrap. Reuse the philosophy menu styling and shared dismissal hook. Menus flip above their trigger when space below is limited. Keep selection counts in the triggers and removable selections immediately below the grid. Feature rules live in `src/styles/discovery.css`.
 
 ## Cards and detail views
 
@@ -59,7 +59,7 @@ This guide governs new and changed UI in `vite_app`. Read it before designing a 
 
 ## Library, pathway and plan views
 
-- Library groups expand in place. Use underlined group names, a subtle divider, and full-width expanded content. Align table columns for name, description and metadata. On narrow screens put the name and description on their own rows.
+- Library groups expand in place. Use a disclosure indicator, a subtle divider, and full-width expanded content. Align table columns for name, description and metadata. On narrow screens put the name and description on their own rows.
 - Philosophy cards use top and bottom rules, centered serif titles, compact text actions and a scrollable desktop summary. Let summaries flow naturally on mobile.
 - Pathway selection displays the levels in order, with a label, selected title or empty state, and actions per level. Use vertical dividers on desktop. The selector may stick to the top on desktop and flows normally on mobile. Keep clear and replace actions explicit.
 - My Plan uses the same text actions and gold selection marks. Calendar cells use thin grid lines, level markers and readable date numbers. Use the established level colors for markers and include a legend. Keep calendar navigation and view switching close to the calendar.
@@ -69,10 +69,10 @@ This guide governs new and changed UI in `vite_app`. Read it before designing a 
 ## Responsive behavior
 
 - Use the existing 760px breakpoint for the main mobile layout. At this width, stack card grids, library grids, philosophy grids and toolbar fields. Reduce shell top padding and retain side space.
-- Keep primary navigation horizontally scrollable when it cannot fit. Wrap scope tabs. Increase common interactive targets to about 2.75rem where space allows. Use at least 1rem for mobile search input text.
+- Keep all four main modes visible. At 480px and below, lay them out in two rows of two with the mode help control alongside. Wrap scope tabs. Increase common interactive targets to about 2.75rem where space allows. Use at least 1rem for mobile search input text.
 - Stack preview field labels above values. Move pips into the title layout so long titles cannot overlap them. Let tags and actions wrap. Remove fixed card minimum heights on mobile.
 - On mobile, detail dialogs sit near the bottom with safe-area spacing and scroll within the available height. Confirmations retain their centered treatment. Give the close button a generous target.
-- Use two columns for the mobile pathway selector and one column for its detailed day summary where the existing view does so. Calendar layouts retain seven days and simplify cell content at narrow widths. Check the calendar at 540px and 380px as well as the main breakpoint.
+- Use two columns for the mobile pathway selector and one column for its detailed day summary where the existing view does so. Calendar layouts retain seven days and simplify cell content at narrow widths. Stack the year view's months at 540px and below. Check the calendar at 540px and 380px as well as the main breakpoint.
 - Check the existing 420px and 440px adjustments for compact cards and scheduling fields. Avoid horizontal page overflow at 320px. Where a tree needs horizontal scrolling, confine it to the tree region.
 
 ## Implementation and review

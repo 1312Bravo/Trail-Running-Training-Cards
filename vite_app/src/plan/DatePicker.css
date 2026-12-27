@@ -12,14 +12,19 @@
 .date-picker-weekdays, .date-picker-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .15rem; }
 .date-picker-weekdays { margin-bottom: .4rem; color: #73756f; font-size: .7rem; text-align: center; }
 .date-picker-weekdays abbr { text-decoration: none; }
-.date-picker-days button { aspect-ratio: 1; min-height: 2rem; padding: 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: .8rem; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: .3rem; cursor: pointer; }
-.date-picker-days button:hover:not(:disabled) { text-decoration-color: #8f7428; }
-.date-picker-days button[aria-current="date"] { text-decoration-color: var(--card-gold); }
-.date-picker-days button[aria-pressed="true"] { color: #111; font-weight: 600; text-decoration-color: var(--card-gold); }
-.date-picker-popup :disabled { opacity: .3; cursor: default; text-decoration: none; }
-.date-picker-days button:disabled { text-decoration: none; }
+.date-picker-days button { aspect-ratio: 1; min-height: 2rem; padding: 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: .8rem; cursor: pointer; }
+.date-picker-days button:hover:not(:disabled) { background: var(--card-gold-soft); }
+.date-picker-days button:is([aria-current="date"], [aria-pressed="true"]):not(:disabled) { font-weight: 600; text-decoration: underline; text-decoration-color: var(--card-gold); text-underline-offset: .3rem; }
+.date-picker-popup :disabled { opacity: .3; cursor: default; }
 .date-picker-popup :focus-visible { outline: 1px solid var(--card-gold); outline-offset: 2px; }
 .date-picker-footer { display: flex; justify-content: space-between; margin-top: .75rem; padding-top: .5rem; border-top: 1px solid var(--line); }
 .date-picker-footer .text-action { min-height: 2rem; color: var(--ink); text-decoration-color: var(--card-gold); font-size: .78rem; }
 
 .date-picker-month-year select:focus-visible { outline:none; border-bottom-color:var(--card-gold); }
+
+@media (max-width: 760px) {
+  .date-picker-navigation > button, .date-picker-month-year select, .date-picker-footer .text-action { min-height: 2.75rem; }
+  .date-picker-navigation > button { width: 2.75rem; }
+  .date-picker-month-year select { font-size: 1rem; }
+  .date-picker-days button { min-height: 2.25rem; }
+}

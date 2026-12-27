@@ -3,9 +3,9 @@
 .library-toolbar > input { align-self: center; }
 .library-profile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.1rem; max-width: 980px; margin: 0 auto; }
 .library-group { width: 100%; margin: 0 0 0.7rem; padding: 0 0 0.3rem; border-bottom: 1px solid #dedfd9; background: #fff; }
-.library-group-toggle { display: flex; align-items: center; gap: 0.45rem; width: 100%; min-height: 2.15rem; padding: 0.38rem 0.7rem; border: 0; background: transparent; color: #30322e; font-size: 0.94rem; font-weight: 500; text-align: left; text-decoration: underline; text-decoration-color: var(--card-gold); text-underline-offset: 0.2rem; cursor: pointer; }
+.library-group-toggle { display: flex; align-items: center; gap: 0.45rem; width: 100%; min-height: 2.15rem; padding: 0.38rem 0.7rem; border: 0; background: transparent; color: #30322e; font-size: 0.94rem; font-weight: 500; text-align: left; cursor: pointer; }
 .library-group-toggle[aria-expanded="true"] { font-weight: 600; }
-.library-group-toggle:hover { color: #111310; text-decoration-color: #8f7428; }
+.library-group-toggle:hover { background: var(--soft-surface); color: #111310; }
 .library-expanded { max-width: 980px; margin: 0.85rem auto 0; padding: 0.75rem 0.15rem 0; border-top: 1px solid #cfd1ca; }
 .library-expanded-title { color: #252725; font-size: 1.02rem; font-weight: 600; line-height: 1.3; }
 .library-entry-count { margin: 0.2rem 0 0.65rem; color: #666862; font-size: 0.8rem; }
@@ -23,7 +23,8 @@
 .philosophy-card-actions { margin-bottom: 1.15rem; padding-bottom: 1.1rem; border-bottom: 1px solid var(--line); }
 .philosophy-card-count { margin-bottom: .85rem; color: var(--muted-ink); font-size: .82rem; text-align: center; }
 .philosophy-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem 1rem; }
-.philosophy-actions .plain-button { min-width: 0; min-height: 2.1rem; padding: .2rem 0; font-size: .82rem; white-space: normal; }
+.philosophy-actions .plain-button { min-width: 0; min-height: 2.1rem; padding: .25rem .55rem; border: 1px solid var(--line); border-radius: 5px; font-size: .82rem; white-space: normal; text-decoration: none; }
+.philosophy-actions .plain-button:hover { border-color: var(--card-gold); background: var(--card-gold-soft); text-decoration: none; }
 .philosophy-website { min-height: 1.6rem; margin-bottom: .65rem; }
 .philosophy-website .markdown-content { margin: 0; font-size: .82rem; text-align: center; }
 .philosophy-website .markdown-content p { margin: 0; }
@@ -44,13 +45,10 @@
 .philosophy-website .markdown-content a:hover { color: var(--ink); }
 
 .explore-views { display: flex; justify-content: center; gap: 1.5rem; margin: 0 auto 1.25rem; }
-.explore-views .mode-tab { border-bottom-color: transparent; }
-.explore-views .mode-tab.is-selected { border-bottom-color: var(--card-gold); }
-.app-content:has(.explore-views) .library-group-toggle { font-weight: 400; text-decoration: none; }
 
 .explore-philosophy-grid { column-gap: 2rem; row-gap: .35rem; }
 .explore-philosophy-grid .library-group { margin-bottom: .4rem; padding-bottom: 0; }
-.explore-philosophy-grid .library-group-toggle { gap: .75rem; min-height: 4.1rem; padding: .8rem .35rem; font-weight: 400; text-decoration: none; }
+.explore-philosophy-grid .library-group-toggle { gap: .75rem; min-height: 4.1rem; padding: .8rem .35rem; }
 .explore-philosophy-name { flex: 1; min-width: 0; font-size: 1.05rem; line-height: 1.3; }
 .explore-philosophy-count { flex: 0 0 auto; color: var(--muted-ink); font-size: .78rem; }
 .explore-philosophy-chevron { width: 1.2rem; flex: 0 0 auto; color: var(--muted-ink); font-size: 1.1rem; text-align: center; }
@@ -66,6 +64,7 @@
 .explore-row-focus { margin: 0; color: var(--muted-ink); font-size: .86rem; line-height: 1.45; }
 .explore-row-duration { color: var(--ink); font-size: .82rem; text-align: right; overflow-wrap: anywhere; }
 @media (max-width: 760px) {
+  .explore-views { margin-bottom: .6rem; }
   .explore-philosophy-grid { grid-template-columns: minmax(0, 1fr); gap: .35rem; }
   .explore-philosophy-grid .library-group-toggle { min-height: 4.1rem; gap: .55rem; }
   .explore-philosophy-name { font-size: 1rem; }

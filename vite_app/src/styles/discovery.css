@@ -36,23 +36,19 @@
 .discovery-chip-label { color: var(--muted-ink); font-size: .75rem; }
 
 @media (max-width: 760px) {
-  .card-discovery { margin-top: 1rem; }
+  .card-discovery { margin-top: .85rem; }
   .discovery-search-field > input, .discovery-menu-search { min-height: 2.75rem; font-size: 1rem; }
   .discovery-search-field .text-action, .discovery-search-scope .text-action { min-height: 2.75rem; }
-  .discovery-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem 1rem; }
-  .discovery-picker > summary { min-height: 3.4rem; padding-top: .3rem; }
-  .discovery-picker > summary::after { top: 1.55rem; }
+  .discovery-help { margin: .35rem 0 .75rem; }
+  .discovery-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem .85rem; }
+  .discovery-picker > summary { display: flex; flex-direction: column; justify-content: end; min-height: 3.25rem; padding-top: .3rem; }
+  .discovery-picker > summary::after { top: auto; bottom: .7rem; }
   .discovery-filter-label { font-size: .68rem; }
-  .discovery-picker-menu { width: min(22rem, calc(100vw - 4rem)); max-height: min(30rem, 65dvh); }
+  .discovery-picker-menu { width: min(22rem, calc(100vw - 2.75rem)); max-height: min(30rem, 65dvh); }
   .discovery-filter-grid > .discovery-picker:nth-child(n) .discovery-picker-menu { left: auto; right: 0; }
   .discovery-filter-grid > .discovery-picker:nth-child(2n + 1) .discovery-picker-menu { left: 0; right: auto; }
   .discovery-options label, .discovery-menu-done, .discovery-menu-header .text-action, .discovery-custom-duration .text-action { min-height: 2.75rem; }
   .discovery-options input { width: 1.1rem; height: 1.1rem; }
   .discovery-custom-duration input { min-height: 2.75rem; font-size: 1rem; }
-  .discovery-active-filters .filter-chip { min-height: 2.75rem; text-align: left; }
-}
-
-@media (max-width: 380px) {
-  .discovery-filter-grid { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
-  .discovery-filter-grid > .discovery-picker:nth-child(n) .discovery-picker-menu { width: 100%; left: 0; right: auto; }
+  .discovery-active-filters .filter-chip { text-align: left; }
 }
