@@ -11,7 +11,7 @@ export function AppHeader({ mode, planSaveStatus, onModeChange }: {
       <header className="app-header">
         <h1 className="app-title" aria-label={APP_TITLE}>
           <span>Run Companion</span>
-          <img className="title-deck-mark" src="/runner-deck-mark.png" alt="" />
+          <img className="title-deck-mark" src="/runner-deck-mark.svg" alt="" />
           <span>Deck</span>
         </h1>
         <p className="app-subtitle">Run &amp; Train with Deck of Cards</p>
