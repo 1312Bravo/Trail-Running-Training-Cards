@@ -17,7 +17,6 @@
   .mode-navigation { flex-wrap: wrap; align-items: stretch; gap: .25rem .55rem; width: auto; margin: 0; border: 0; }
   .mode-tab { min-height: 2.75rem; padding: .35rem .25rem; font-size: .9rem; }
   .mode-navigation .mode-tab { white-space: normal; }
-  .mode-navigation .mode-tab.is-selected { background: var(--card-gold-soft); }
   .scope-tabs { flex-wrap: wrap; gap: .35rem .75rem; overflow: visible; }
   .scope-tab { min-width: 2.75rem; min-height: 2.75rem; }
   .mode-info { position: relative; }
