@@ -11,8 +11,8 @@ $graphics.TranslateTransform([single](($size - 128 * $scale) / 2), [single](($si
 $graphics.ScaleTransform([single]$scale, [single]$scale)
 $gold = [System.Drawing.ColorTranslator]::FromHtml('#b99a3f')
 $ink = [System.Drawing.ColorTranslator]::FromHtml('#252723')
-$pen = [System.Drawing.Pen]::new($gold, 2.5)
-$white = [System.Drawing.SolidBrush]::new([System.Drawing.Color]::White)
+$pen = [System.Drawing.Pen]::new($gold, 3)
+$white = [System.Drawing.Drawing2D.LinearGradientBrush]::new([System.Drawing.RectangleF]::new(5, 3, 118, 132), [System.Drawing.Color]::White, [System.Drawing.ColorTranslator]::FromHtml('#fbfaf6'), 45)
 $goldBrush = [System.Drawing.SolidBrush]::new($gold)
 $inkBrush = [System.Drawing.SolidBrush]::new($ink)
 
@@ -27,6 +27,16 @@ foreach ($top in @(13, 3)) {
     $graphics.DrawPath($pen, $path)
     $path.Dispose()
 }
+$inset = [System.Drawing.Drawing2D.GraphicsPath]::new()
+$inset.AddArc(9, 7, 26, 26, 180, 90)
+$inset.AddArc(93, 7, 26, 26, 270, 90)
+$inset.AddArc(93, 105, 26, 26, 0, 90)
+$inset.AddArc(9, 105, 26, 26, 90, 90)
+$inset.CloseFigure()
+$insetPen = [System.Drawing.Pen]::new([System.Drawing.Color]::FromArgb(140, $gold), 1)
+$graphics.DrawPath($insetPen, $inset)
+$insetPen.Dispose()
+$inset.Dispose()
 foreach ($center in @(22, 40)) {
     $points = for ($i = 0; $i -lt 10; $i++) {
         $angle = -[Math]::PI / 2 + $i * [Math]::PI / 5
