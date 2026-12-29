@@ -10,7 +10,6 @@
   .app-shell, .load-state { width: calc(100% - 2rem); padding-top: 1.5rem; padding-bottom: max(2rem, env(safe-area-inset-bottom)); }
   h1 { font-size: 2rem; line-height: 1.05; }
   .app-title { column-gap: 0.1em; font-size: clamp(1.8rem, 7.5vw, 2.65rem); line-height: 1.08; }
-  .title-deck-mark { width: 1em; height: 0.88em; }
   .app-subtitle { gap: 0.55rem; margin-top: 0.48rem; font-size: 0.92rem; }
   .app-subtitle::before, .app-subtitle::after { width: min(7vw, 1.6rem); }
   .mode-navigation-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .3rem; margin: 1rem 0; }
