@@ -1,6 +1,6 @@
 # Frontend review
 
-Reviewed commit `c29af78` on the isolated `frontend-review` branch. This is a review report. Application source has not been changed.
+Initially reviewed commit `c29af78` on the isolated `frontend-review` branch. The findings below describe the original defects. The authorized fixes and their verification are recorded at the end of this report.
 
 ## Findings
 
@@ -55,4 +55,22 @@ Initial pnpm commands could not run because sandbox dependency-registration syml
 
 ## Limits
 
-This was a broad source review and selected browser walkthrough, not exhaustive coverage of every interaction. Cross-tab races, storage failure injection, full four-level scheduling workflows, all tree views, year-calendar interactions, screen-reader use, 200% zoom, measured color contrast and every responsive breakpoint remain unverified in the browser. Existing automated checks cover several planning and discovery rules but do not cover the dialog findings. No application fixes were included.
+This was a broad source review and selected browser walkthrough, not exhaustive coverage of every interaction. Cross-tab races, storage failure injection, full four-level scheduling workflows, all tree views, year-calendar interactions, screen-reader use, 200% zoom, measured color contrast and every responsive breakpoint remain unverified in the browser. Existing automated checks cover several planning and discovery rules but do not cover the dialog findings.
+
+## Fixes and verification
+
+All three fixes live in the shared `vite_app/src/components/Modal.tsx`. Focus boundaries now use visible, enabled controls that participate in keyboard navigation. A focus listener recovers focus when it leaves the active dialog. Mounted panels share one scroll lock, and only the uppermost panel processes keyboard events. Covered panels become inert until the preview closes. Native modal date pickers retain keyboard and focus ownership while open. Stable callback references prevent parent rerenders from unregistering and reordering open panels.
+
+The implementation retains a preview above the placement dialog so its temporary parent selections remain available. No plan storage or generated-data contracts changed.
+
+The coordinating agent verified these behaviors in the production preview in Chrome.
+
+- With Base Development reference groups collapsed, Shift+Tab from Close reaches Alternative and Tab returns to Close. With Alternative expanded, Shift+Tab reaches its Maintenance link and Tab returns to Close. Escape restores focus to Open card and releases the final scroll lock.
+- Opening a parent-card preview during draft placement makes the placement panel inert. Escape closes only the preview and restores focus to its Open card button. The placement picker remains available and body overflow remains hidden until placement closes. The preview close button follows the same behavior. Closing placement restores focus to Add to My Plan and clears the scroll lock.
+- In Move block, the native date picker accepts arrow-key navigation. Escape closes only the picker, returns focus to New start date, and preserves the enclosing editor and dates. A second Escape closes Move block and restores focus and scrolling.
+
+TypeScript checking, 23 discovery checks, 66 planning checks, and the production Vite build passed again using the installed Node entry points. The existing 375-card bundle was reused, with no Python data regeneration. Browser verification provides the direct evidence for the dialog behavior.
+
+A fresh frontend_developer agent independently reviewed the implementation and relevant callers, then verified all three original bugs in Chrome. It found no material regression in the checked scope. Its placement check preserved a selected Base Development parent, an edited 13-week duration, the Linked source and an Aerobic search across preview Escape and close-button dismissal. The latter was repeated at 380 × 820 with no page overflow. It also checked the lower panel's inert state and modal semantics, native picker Tab navigation through Today and Close, the two-step Escape behavior, and both focus boundaries around collapsed philosophy notes. The viewport override was reset. These checks complement the coordinating agent's card-reference boundary checks above.
+
+Verification remains limited to Chrome and the documented flows. No automated DOM regression suite or cross-browser run was added. The original broader review limits still apply outside these fixes.
