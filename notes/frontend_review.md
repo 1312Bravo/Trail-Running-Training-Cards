@@ -42,6 +42,8 @@ Browser checks covered all four current main modes, Browse cards and By philosop
 
 The review used a copy of the existing generated library bundle containing 375 cards. Its freshness against Google Drive was not established. Dependencies were reused from the existing installation through a local junction. No Drive operations or library-content edits were performed. Disposable browser data was created only on the dedicated review origin `http://127.0.0.1:5188`.
 
+The initial development preview blocked web fonts because the dependency junction resolved outside Vite's serving allow list. After finding that environment issue, the coordinating agent rechecked the production build with bundled fonts, including desktop Explore, mobile session discovery and scheduled plan at 380px, and philosophy cards at 320px. The reported dialog reproductions are independent of font loading.
+
 ## Executable checks
 
 - TypeScript checking passed with `node node_modules/typescript/bin/tsc --noEmit`.
