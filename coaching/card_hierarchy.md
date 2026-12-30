@@ -2,7 +2,7 @@
 
 This note explains the card hierarchy from a coach's point of view. The goal is to make each card level feel like a real planning tool, not just a data structure.
 
-For technical schema details, use `notes/schema_design_and_validation.md`. This note stays focused on coaching decisions and how the layers work together.
+For technical schema details, use `.agents/skills/app-development/backend-development/references/schema_design_and_validation.md`. This note stays focused on coaching decisions and how the layers work together.
 
 ## How This File Is Used
 

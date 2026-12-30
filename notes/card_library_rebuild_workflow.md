@@ -2,7 +2,7 @@
 
 This workflow governs deliberate replacement of the current Training Cards library with a newly authored library. It applies when we replace card content from the coaching foundation, card matrix, and philosophy profiles rather than incrementally editing the current library.
 
-For normal download, edit, validate, bundle, and upload work, use `cloud_library_storage_workflow.md` instead. For schema rules, use `schema_design_and_validation.md`.
+For normal download, edit, validate, bundle, and upload work, use [library-sync](../.agents/skills/library-sync/SKILL.md) instead. For schema rules, use [the schema guide](../.agents/skills/app-development/backend-development/references/schema_design_and_validation.md).
 
 It does **not** author cards. It protects the current source of truth and defines the cutover process once the new cards are ready.
 

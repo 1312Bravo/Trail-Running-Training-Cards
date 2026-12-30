@@ -7,8 +7,10 @@ The active card source is Google Drive JSON. The local cache is downloaded into 
 ## Project Structure
 
 - `training_cards/`: importable Python package with schemas, registry, JSON/Drive sync, scripts, and card-authoring examples.
-- `coaching/`: shared coaching foundation, card-authoring guidance, hierarchy notes, and philosophy profiles.
-- `notes/`: durable schema, evidence, and cloud-storage notes.
+- `coaching/` contains the shared coaching foundation, card-authoring guidance and hierarchy notes.
+- [Philosophy skills](.agents/skills/coaching-philosophies/README.md) contain each method's skill entry point, interpretation and source record.
+- App development uses [frontend development](.agents/skills/app-development/frontend-development/SKILL.md) for design and browser behavior and [backend development](.agents/skills/app-development/backend-development/SKILL.md) for Python logic and data contracts. Their inherited guides live under the corresponding `references/` folders.
+- `notes/` contains shared feature, structure and testing guidance, project decisions and rebuild notes.
 - `vite_app/`: browser interface for browsing cards, building pathways, and reviewing coaching philosophies.
 
 For code ownership and maintenance checks, see [Project structure](notes/project_structure.md). The browser app file map is in [vite_app/README.md](vite_app/README.md).
@@ -17,7 +19,7 @@ For code ownership and maintenance checks, see [Project structure](notes/project
 
 Google Drive JSON is the source of truth for real card content. The local cache is only a working copy, and Python card files are examples or temporary authoring scaffolds.
 
-For detailed workflows, see `notes/cloud_library_storage_workflow.md`.
+For storage and sync work, use [library-sync](.agents/skills/library-sync/SKILL.md). Its supporting reference contains the detailed workflow and recorded library history.
 
 ## Useful Commands
 

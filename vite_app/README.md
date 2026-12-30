@@ -1,6 +1,6 @@
 # Run Companion Deck
 
-UI work follows the [style](UI_STYLE_GUIDE.md), [interaction](INTERACTION_GUIDE.md), [component](COMPONENT_GUIDE.md) and [accessibility](ACCESSIBILITY_GUIDE.md) guides.
+UI work follows the [style](../.agents/skills/app-development/frontend-development/references/UI_STYLE_GUIDE.md), [interaction](../.agents/skills/app-development/frontend-development/references/INTERACTION_GUIDE.md), [component](../.agents/skills/app-development/frontend-development/references/COMPONENT_GUIDE.md) and [accessibility](../.agents/skills/app-development/frontend-development/references/ACCESSIBILITY_GUIDE.md) guides.
 
 Run Companion Deck is the browser app for browsing the training-card library, exploring coaching philosophies, and building training pathways.
 

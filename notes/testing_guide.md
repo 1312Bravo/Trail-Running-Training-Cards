@@ -24,4 +24,4 @@ Choose checks by the behavior affected. Run commands from the repository root un
 
 ## Reporting
 
-State which checks ran and their results. Distinguish a failed check from one that could not run. Keep generated bundles, credentials and local cache files out of commits.
+State which checks ran and their results. Distinguish a failed check from one that could not run. Report [independent technical review](feature_development.md#independent-technical-review), self-review and executable checks separately, including the scope and any unverified behavior. Keep generated bundles, credentials and local cache files out of commits.

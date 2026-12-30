@@ -1,6 +1,6 @@
 # Card Philosophy Inventory
 
-This inventory records the current card-level philosophy provenance model and the active Drive/cache library status.
+This inventory records the card-level philosophy provenance model and historical Drive/cache snapshots. Use the current validated manifest for active library counts and versions.
 
 ## Current Rule
 
@@ -12,9 +12,9 @@ This inventory records the current card-level philosophy provenance model and th
 - Philosophy-specific implementation filenames, object names, and slugs should be prefixed when the same visible card concept could exist under multiple philosophies.
 - A named-philosophy card should exist only when the philosophy meaningfully changes the app choice, explanation, structure, filtering, or sequencing.
 
-## Current Drive/Cache Library
+## Recorded Drive/Cache Library
 
-The configured cloud source of truth currently contains the verified 365-card macro, mezzo, micro, and session library.
+The earlier snapshot recorded below contained the accepted 365-card macro, mezzo, micro and session library. The [later Drive/readback checkpoint](../.agents/skills/library-sync/references/cloud_library_storage_workflow.md#recorded-google-drive-library-state) records 375 cards on 2026-11-22. The status table and counts below preserve the earlier record.
 
 | Level | Status |
 | --- | --- |
@@ -23,7 +23,7 @@ The configured cloud source of truth currently contains the verified 365-card ma
 | Micro | Accepted and uploaded |
 | Session | Accepted and uploaded |
 
-## Card Counts
+## Earlier Card Counts
 
 | Level | Accepted cards |
 | --- | ---: |
@@ -32,7 +32,7 @@ The configured cloud source of truth currently contains the verified 365-card ma
 | Micro | 177 |
 | Session | 77 |
 
-Total accepted cards: 365.
+Total accepted cards in this earlier snapshot: 365.
 
 ## Review Standard
 

@@ -158,12 +158,11 @@ def upload_cached_library(client, config: GoogleDriveLibraryConfig = GOOGLE_DRIV
 
     validate_pathway_publish_ready(cards)
     refresh_library_bundle(config.local_cache_dir)
-    root_items = client.list_folder(config.root_folder_id)
-
-    _upsert_root_library_files(client, config, root_items)
-
     for card_type, folder_id in config.card_type_folder_ids.items():
         _upload_card_type_files(client, config, card_type, folder_id)
+
+    root_items = client.list_folder(config.root_folder_id)
+    _upsert_root_library_files(client, config, root_items)
 
 
 # Upload only root metadata files, leaving all remote card JSON files untouched.
@@ -211,10 +210,10 @@ def upload_cached_mezzo_library(client, config: GoogleDriveLibraryConfig = GOOGL
 
     validate_pathway_publish_ready(cards)
     refresh_library_bundle(config.local_cache_dir)
-    root_items = client.list_folder(config.root_folder_id)
-
-    _upsert_root_library_files(client, config, root_items)
     _upload_card_type_files(client, config, "mezzo", config.mezzo_folder_id)
+
+    root_items = client.list_folder(config.root_folder_id)
+    _upsert_root_library_files(client, config, root_items)
 
 
 # Upload root metadata plus only micro card files, leaving existing macro/mezzo files untouched.
@@ -237,10 +236,10 @@ def upload_cached_micro_library(client, config: GoogleDriveLibraryConfig = GOOGL
 
     validate_pathway_publish_ready(cards)
     refresh_library_bundle(config.local_cache_dir)
-    root_items = client.list_folder(config.root_folder_id)
-
-    _upsert_root_library_files(client, config, root_items)
     _upload_card_type_files(client, config, "micro", config.micro_folder_id)
+
+    root_items = client.list_folder(config.root_folder_id)
+    _upsert_root_library_files(client, config, root_items)
 
 
 # Upload root metadata plus only session card files, leaving existing macro/mezzo/micro files untouched.
@@ -263,10 +262,10 @@ def upload_cached_session_library(client, config: GoogleDriveLibraryConfig = GOO
 
     validate_pathway_publish_ready(cards)
     refresh_library_bundle(config.local_cache_dir)
-    root_items = client.list_folder(config.root_folder_id)
-
-    _upsert_root_library_files(client, config, root_items)
     _upload_card_type_files(client, config, "session", config.session_folder_id)
+
+    root_items = client.list_folder(config.root_folder_id)
+    _upsert_root_library_files(client, config, root_items)
 
 
 def _find_drive_item(items: list[DriveItem], title: str) -> DriveItem:

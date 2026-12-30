@@ -1,0 +1,26 @@
+---
+name: backend-development
+description: Implement or review the Python training-card domain and app-data layer, including schemas, serialization, validation, hierarchy, reuse rules, display metadata and generated browser data contracts.
+---
+
+# Backend development
+
+The current backend is the Python training-card package and data-generation pipeline used by the static browser app. Read the inherited [schema and validation guide](references/schema_design_and_validation.md), shared [project structure](../../../../notes/project_structure.md), [feature workflow](../../../../notes/feature_development.md) and [testing guide](../../../../notes/testing_guide.md). Read the relevant existing modules and callers before changing a contract.
+
+Establish the requested behavior, the owning layer, the affected fields or rules and the expected consumer behavior. Trace changes through the relevant parts of `training_cards/schemas/`, `serialization.py`, `json_store.py`, `pathway.py`, the reuse modules, `card_library_index.py`, `display_config.py` and the thin script entry points. Load only the owners needed for the task. Keep domain rules in their existing modules and entry points focused on orchestration.
+
+Preserve stable card IDs, canonical philosophy IDs, documented relationship meanings and public interfaces unless the assignment includes changing them. Follow the [coaching foundation](../../../../coaching/coaching_foundation.md), [authoring guidance](../../../../coaching/card_authoring_guidance.md) and selected philosophy when a schema or rule affects coaching interpretation. Coordinate substantive coaching decisions with the relevant coach. Existing authoring examples illustrate structure and remain separate from accepted Drive JSON content.
+
+For schema changes, inspect dataclass construction, parsing, serialization, validation, schema-version handling, generated display metadata, manifests and bundles together. Identify compatibility implications and the migration needed for existing data when applicable. Update the maintained schema reference with the actual behavior. Use the existing distinction between schema and library versions. Preserve useful validation failures and report incomplete draft data accurately.
+
+For hierarchy and reuse changes, inspect direct relationships and the effective philosophy context created by explicit reuse and inherited hierarchy. Preserve source-card provenance and the source-to-target relationship contract. Check generated library-index entries and the corresponding browser consumers. Shared rules should produce consistent results across Python exports and browser discovery.
+
+For generated app data, follow the path through `training_cards/scripts/cache/build_web_bundle.py`, `vite_app/philosophy_content.py` and `vite_app/scripts/prepare-data.mjs` as relevant. Coordinate field, type and behavior changes with [frontend-development](../frontend-development/SKILL.md), reviewing the consuming TypeScript data models and helpers. Preserve the distinction between the accepted library bundle and browser-only additions such as philosophy descriptions.
+
+The library engineer owns assigned Drive transfers, cache operations, publication and readback through [library-sync](../../library-sync/SKILL.md). Coordinate changes to shared JSON/storage code or transport behavior with that role and the main agent. A data-layer implementation task uses the assignment's authorized scope for any cache or remote operations. Keep credentials and accepted library data out of source control.
+
+Use focused checks from the testing guide. Schema, serialization and JSON-storage changes can use `py -m unittest tests.test_json_storage` and the relevant profile tests. Hierarchy and reuse changes can use `py -m unittest tests.test_pathway tests.test_explicit_week_reuse`. Select the modules actually affected and check changed Python modules compile. Use isolated fixtures or temporary directories for storage behavior where possible. After actual card JSON changes or syncing, validate the cache. Include session and pipeline audits for the corresponding content, weekly guidance or reuse work. Coordinate discovery checks with the frontend when exported behavior changes, and use full checks at the larger checkpoints described in the testing guide.
+
+For substantial implementation changes, follow the shared [independent technical review workflow](../../../../notes/feature_development.md#independent-technical-review). The main agent can assign a fresh instance of the relevant developer to inspect the final implementation and affected contracts. When assigned review, return specific findings and actual check coverage. Distinguish independent review from self-review and apply corrections only within the review assignment's editing scope.
+
+Check the result against the user task and both sides of any changed data contract. Review the diff for unrelated edits, generated files and local cache data. Return the behavior changed, owning modules and affected consumers, compatibility or migration decisions, actual check results and unresolved questions. Report unavailable inputs and checks accurately. The main agent coordinates specialist assignments and integration.

@@ -6,7 +6,7 @@ from pathlib import Path
 APP_ROOT = Path(__file__).resolve().parent
 PROJECT_ROOT = APP_ROOT.parent
 APP_PHILOSOPHIES_DIR = APP_ROOT / "content" / "philosophies"
-COACHING_DIR = PROJECT_ROOT / "coaching"
+PHILOSOPHY_SKILLS_DIR = PROJECT_ROOT / ".agents" / "skills" / "coaching-philosophies"
 
 REVIEWED_SOURCE_SECTIONS = {
     "80_20_endurance": {"## Reviewed Official 80/20 Material"},
@@ -61,11 +61,11 @@ def app_summary_path(profile_id: str) -> Path:
 
 
 def detailed_note_path(profile_id: str) -> Path:
-    return COACHING_DIR / "philosophies" / profile_id / "philosophy.md"
+    return PHILOSOPHY_SKILLS_DIR / profile_id.replace("_", "-") / "references" / "philosophy.md"
 
 
 def sources_note_path(profile_id: str) -> Path | None:
-    path = COACHING_DIR / "philosophies" / profile_id / "sources.md"
+    path = PHILOSOPHY_SKILLS_DIR / profile_id.replace("_", "-") / "references" / "sources.md"
     return path if path.exists() else None
 
 

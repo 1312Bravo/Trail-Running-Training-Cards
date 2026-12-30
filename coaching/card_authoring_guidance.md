@@ -7,8 +7,8 @@ Use this file with:
 - `coaching/coaching_foundation.md`
 - `coaching/card_hierarchy.md`
 - `coaching/card_storage_architecture.md`
-- `coaching/philosophies/<profile>/philosophy.md`
-- `coaching/philosophies/<profile>/sources.md`
+- `.agents/skills/coaching-philosophies/<skill-name>/references/philosophy.md`
+- `.agents/skills/coaching-philosophies/<skill-name>/references/sources.md`
 
 Treat the current schema as the working container for card content. Do not redesign the schema during normal card writing; only flag a schema limitation when the coaching content truly cannot be expressed with the current fields.
 
@@ -18,9 +18,9 @@ Before writing or rebuilding a card, check:
 
 - the intended card level in `coaching/card_hierarchy.md`
 - the shared coach identity and standards in `coaching/coaching_foundation.md`
-- the selected coaching approach in `coaching/philosophies/<profile>/philosophy.md`
-- any relevant source record in `coaching/philosophies/<profile>/sources.md`
-- the `philosophy_profile_ids` value: use the exact directory names of every actual training-method profile that materially shaped the card
+- the selected coaching approach in `.agents/skills/coaching-philosophies/<skill-name>/references/philosophy.md`
+- any relevant source record in `.agents/skills/coaching-philosophies/<skill-name>/references/sources.md`
+- the `philosophy_profile_ids` value: use the canonical IDs from `training_cards/philosophy_profiles.py` for every training method that materially shaped the card
 - in temporary Python-authored cards, use the profile ID constants from `training_cards/philosophy_profiles.py` rather than raw profile strings before converting to JSON
 - choose the profile ID from its documented method, source record, and actual influence on the card
 - do not use `common`; the shared coaching foundation is always-on and is not a card-level philosophy profile
@@ -80,7 +80,7 @@ A good card should make it easy to understand:
 ## Field Discipline
 
 - `summary`: one preview-safe sentence for quick comparison.
-- `philosophy_profile_ids`: structured training-method provenance. Use only IDs defined in `training_cards/philosophy_profiles.py`. Profile IDs match directories under `coaching/philosophies/` exactly. In Python cards, use constants such as `MAINSTREAM_ENDURANCE`, `CTS`, `EVOKE_ENDURANCE`, `SWAP`, `SHARMAN_ULTRA`, `ENDURANCE_80_20`, and `LYDIARD`. Exported JSON stores the literal string values. `common` is not valid card provenance.
+- `philosophy_profile_ids`: structured training-method provenance. Use only IDs defined in `training_cards/philosophy_profiles.py`. The corresponding skill folders under `.agents/skills/coaching-philosophies/` replace underscores in profile IDs with hyphens. Card JSON retains the canonical profile IDs. In Python cards, use constants such as `MAINSTREAM_ENDURANCE`, `CTS`, `EVOKE_ENDURANCE`, `SWAP`, `SHARMAN_ULTRA`, `ENDURANCE_80_20`, and `LYDIARD`. Exported JSON stores the literal string values. `common` is not valid card provenance.
 - `purpose`: the coaching job of the card.
 - `goal_race_context`: when this card fits the athlete, goal, phase, or terrain context.
 - `training_profile`: the actual stress pattern, feel, terrain, and loading demand.
@@ -116,7 +116,7 @@ Make obvious cleanup adjustments immediately. If an adjustment has non-obvious c
 
 ## App Display Assumption
 
-Cards will later be shown in the Training Platform app with two levels of detail:
+Cards are shown in the browser app with two levels of detail:
 
 - Preview: the most important information needed to compare cards quickly.
 - Detail view: the full coaching context, including when to use the card, when not to use it, terrain demands, risks, progression, regression, and sequencing.
@@ -155,7 +155,7 @@ Example: a mainstream and a Lydiard version may both display as `Easy Aerobic Ru
 
 When creating or reviewing a card, produce content that can be mapped into the training-card classes. Use stable labels, consistent terminology, and clear lists.
 
-Until the final card schema is defined, include enough information to understand:
+Use the current card schema to express enough information to understand:
 
 - The identity, planning level, and purpose of the card.
 - The athlete level, readiness, or context it fits.

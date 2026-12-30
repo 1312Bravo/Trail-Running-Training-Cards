@@ -13,7 +13,8 @@ LYDIARD = "lydiard"
 
 
 # This is the canonical controlled vocabulary for card philosophy provenance.
-# IDs must match the corresponding coaching/philosophies directory names.
+# Philosophy skill folders under .agents/skills/coaching-philosophies/ replace
+# underscores in these stable card IDs with hyphens.
 PHILOSOPHY_PROFILES: dict[str, str] = {
     MAINSTREAM_ENDURANCE: "Mainstream Endurance",
     CTS: "CTS",

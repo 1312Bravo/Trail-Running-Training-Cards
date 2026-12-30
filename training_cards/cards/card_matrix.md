@@ -1,6 +1,6 @@
 # Card Matrix
 
-This file is the working build map for the training card library. It owns card taxonomy, coach review decisions, philosophy-specific card justification, and build-status notes. It does not own cloud upload/download workflow or schema rules; those live in `notes/cloud_library_storage_workflow.md` and `notes/schema_design_and_validation.md`.
+This file is the working build map for the training card library. It owns card taxonomy, coach review decisions, philosophy-specific card justification, and build-status notes. It does not own cloud upload/download workflow or schema rules; those live in `.agents/skills/library-sync/SKILL.md` and `.agents/skills/app-development/backend-development/references/schema_design_and_validation.md`.
 
 It has four connected roles:
 
@@ -1449,9 +1449,9 @@ Build status:
 - Pathway reachability after build: 0 dead-end micro cards
 - App wiring: pathway children and philosophy filters now read the micro-to-session reuse layer
 
-Cloud status: the session layer and updated root metadata have been uploaded to Drive and verified by download/readback validation. The Drive-backed library now contains 365 cards and `micro_session_reuse.json` with 1087 entries.
+Cloud status at this build checkpoint: the session layer and updated root metadata were uploaded to Drive and verified by download/readback validation. The recorded library contained 365 cards and `micro_session_reuse.json` with 1087 entries. Later review checkpoints below record subsequent changes.
 
-Next session step: review app pathway behavior with named-philosophy micro cards to confirm reused mainstream sessions and specific session cards appear together correctly.
+Follow-up recorded at this checkpoint: review app pathway behavior with named-philosophy micro cards to confirm reused mainstream sessions and specific session cards appear together correctly.
 
 ### Session review 2026-11-22
 

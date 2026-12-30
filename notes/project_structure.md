@@ -1,13 +1,13 @@
 # Project structure
 
-Use this as the ownership reference when placing new code. For feature work follow [feature development](feature_development.md) and [testing](testing_guide.md). Browser presentation follows the guides in `vite_app/`.
+Use this as the ownership reference when placing new code. For feature work follow [feature development](feature_development.md) and [testing](testing_guide.md). Browser presentation follows the inherited guides in [frontend-development](../.agents/skills/app-development/frontend-development/SKILL.md).
 
 The project has three main responsibilities. Keep code with the responsibility it owns.
 
 | Area | Owns | Entry points |
 | --- | --- | --- |
 | Training card package | Card schemas, serialization, validation, hierarchy and reuse | `training_cards/schemas/`, `serialization.py`, `pathway.py`, and the three reuse modules |
-| Storage and publishing workflow | Local JSON working cache, validated bundles and explicit Drive operations | `json_store.py`, `cloud_store.py`, `google_drive_client.py`, and `training_cards/scripts/` |
+| Storage and publishing workflow | Local JSON working cache, validated bundles and explicit Drive operations | `json_store.py`, `cloud_store.py`, `google_drive_client.py`, and `training_cards/scripts/`. Agent workflow lives in [library-sync](../.agents/skills/library-sync/SKILL.md). |
 | Browser app | Card discovery, details, pathway selection and personal planning | `vite_app/src/` and `vite_app/README.md` |
 
 ## Python boundaries
@@ -17,7 +17,7 @@ The project has three main responsibilities. Keep code with the responsibility i
 - `training_cards/cloud_store.py` coordinates explicit cloud transfers through the Drive client. Local UI work should not trigger cloud writes.
 - Reuse and pathway modules own card relationships. Keep those rules separate from app presentation and storage transport.
 - `training_cards/scripts/` provides thin commands grouped by cache, cloud, authoring, workflow and reporting tasks. Shared behavior belongs in package modules.
-- `coaching/` and `training_cards/cards/card_matrix.md` own coaching interpretation and card taxonomy. Source code organization should not change those decisions.
+- `coaching/` owns shared coaching guidance, `.agents/skills/coaching-philosophies/` owns philosophy skills and their interpretation/source references, and `training_cards/cards/card_matrix.md` owns card taxonomy. Source code organization should not change those decisions.
 
 ## Browser boundaries
 

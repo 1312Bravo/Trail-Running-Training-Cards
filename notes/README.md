@@ -7,12 +7,12 @@ This folder holds durable project notes. Keep each file focused so workflow, sch
 - `project_structure.md`: code boundaries, module ownership and checks for structural changes.
 - `feature_development.md`: workflow for defining, implementing and reviewing features.
 - `testing_guide.md`: checks to choose by change type.
-- `cloud_library_storage_workflow.md`: Google Drive storage, local cache, upload/download commands, bundle generation, and Python authoring helper workflows.
-- `schema_design_and_validation.md`: card classes, fields, references, pathway validation, registry behavior, display config, and session workout structure.
 - `card_library_rebuild_workflow.md`: deliberate full-library replacement, including safeguards for deleting obsolete Drive files.
 - `product_backlog.md`: future product, app, and workflow ideas that are not active implementation rules.
 
 ## What Does Not Belong Here
 
+- [Backend development](../.agents/skills/app-development/backend-development/SKILL.md) owns the inherited schema and validation reference. [Frontend development](../.agents/skills/app-development/frontend-development/SKILL.md) owns the inherited style, interaction, component and accessibility guides.
 - Card taxonomy and coach review decisions belong in `training_cards/cards/card_matrix.md`.
-- Coaching philosophy and source interpretation belong in `coaching/`.
+- Shared coaching guidance belongs in `coaching/`, and philosophy interpretation and sources belong in `.agents/skills/coaching-philosophies/`.
+- [Library sync](../.agents/skills/library-sync/SKILL.md) owns storage and transfer workflow, with the detailed reference under that skill's `references/` directory.

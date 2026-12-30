@@ -27,8 +27,8 @@ training_cards/cards/examples/
 When Python authoring is helpful, use one of the workflow templates:
 
 ```text
-training_cards/scripts/template_cloud_json_to_python_card.py
-training_cards/scripts/template_targeted_authoring_helper.py
+training_cards/scripts/authoring/template_cloud_json_to_python_card.py
+training_cards/scripts/authoring/template_targeted_authoring_helper.py
 ```
 
 The temporary Python object must be converted back into cache JSON, validated, bundled, uploaded, and verified before it becomes accepted library content.
@@ -101,4 +101,4 @@ The active Drive/cache library stores accepted cards by planning level and philo
 cards/<level>/<profile_folder>/<slug>.json
 ```
 
-The current Drive-backed library has 365 accepted cards across macro, mezzo, micro, and session levels. The cards were planned from `training_cards/cards/card_matrix.md`. Future cards should follow the same specificity standard: create a named-philosophy version only when that philosophy meaningfully changes the app choice, explanation, structure, filtering, or sequencing.
+An earlier accepted library snapshot contained 365 cards across macro, mezzo, micro and session levels. The [later verification record](../.agents/skills/library-sync/references/cloud_library_storage_workflow.md#recorded-google-drive-library-state) records 375 cards on 2026-11-22. These are historical snapshots. Use the current validated Drive/cache manifest to establish the active count and versions. The cards were planned from `training_cards/cards/card_matrix.md`. Future cards should follow the same specificity standard: create a named-philosophy version only when that philosophy meaningfully changes the app choice, explanation, structure, filtering, or sequencing.

@@ -1,6 +1,6 @@
 # Schema Design And Validation
 
-These notes explain the current card-class structure, reference model, validation behavior, and reasoning behind them. Keep cloud upload/download workflow in `cloud_library_storage_workflow.md`, full Drive replacement safeguards in `card_library_rebuild_workflow.md`, and card taxonomy decisions in `training_cards/cards/card_matrix.md`.
+These notes explain the current card-class structure, reference model, validation behavior, and reasoning behind them. Keep cloud upload/download workflow in [library-sync](../../../library-sync/SKILL.md), full Drive replacement safeguards in `notes/card_library_rebuild_workflow.md`, and card taxonomy decisions in `training_cards/cards/card_matrix.md`.
 
 ## Coaching Guidance
 
@@ -9,10 +9,10 @@ Before changing schemas or creating cards, consult:
 ```text
 coaching/coaching_foundation.md
 coaching/card_authoring_guidance.md
-coaching/philosophies/<profile>/philosophy.md
+.agents/skills/coaching-philosophies/<skill-name>/references/philosophy.md
 ```
 
-The prompt is the coaching standard for this folder. It should guide both the card content and the schema design.
+The shared coaching foundation, authoring guidance and relevant philosophy define the coaching standards for card content and schema decisions.
 
 ## Class Structure
 
@@ -51,7 +51,7 @@ BaseTrainingCard
 - Use only real training-method profile IDs.
 - The shared coaching foundation applies to every card, but it is not card-level provenance.
 - Do not use `common`; it is not a valid philosophy profile.
-- Use the philosophy directory name under `coaching/philosophies/` exactly.
+- Use the canonical profile ID exactly. Skill folders under `.agents/skills/coaching-philosophies/` replace underscores in that ID with hyphens.
 - The allowed IDs and their display names are defined once in `training_cards/philosophy_profiles.py` and enforced when cards are created or loaded.
 - The field is visible in the card preview and detail view, searchable, and available as a Browse-mode filter.
 
@@ -233,7 +233,7 @@ Add fields only when they support a real coaching decision, comparison, recommen
 
 ## App Display Assumption
 
-Cards are expected to support two app views later:
+Cards support two app views:
 
 - Preview: quick comparison using concise fields such as title, summary, purpose, suitable levels, and key context.
 - Detail view: deeper coaching information such as additional information, race context, training profile, expected adaptations, watchouts, progression, regression, and sequencing.
@@ -278,13 +278,14 @@ For `support`, read `source -> target` as: the target materially supports or con
 
 `training_cards/pathway.py` turns the flat card list into a reusable pathway index for macro -> mezzo -> micro -> session browsing.
 
-The index is intentionally not a separate source of truth. It only reads the existing `references` fields from the JSON-backed card objects.
+The index derives its view from the JSON-backed card objects' `references` and the explicit macro-to-mezzo, mezzo-to-micro and micro-to-session reuse configurations. Card content and reuse metadata remain the maintained inputs.
 
 Current pathway behavior:
 
 - child links can be found from explicit `child` references on a parent card
 - child links can also be inferred from matching `parent` references on the child card
-- parent lookup works in the opposite direction for the same reason
+- parent lookup uses those direct card references in the opposite direction
+- child lookup also includes explicit reuse entries at each configured planning-level boundary
 - cards are sorted by planning level and title for stable app display
 
 Validation is deliberately relaxed about coverage, but strict about hierarchy meaning:
@@ -303,7 +304,7 @@ Publish/export flows also run pathway validation automatically:
 
 - cache export and upload tooling validates before writing or publishing card JSON
 - cache upload validates before rebuilding the bundle and uploading to Google Drive
-- the Vite data-preparation command can still read the current cache while we are cleaning pathway issues
+- Vite data preparation loads the library bundle and validates its generated library index before adding app-facing philosophy content
 
 ## Registry
 

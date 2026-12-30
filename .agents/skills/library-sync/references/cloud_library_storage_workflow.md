@@ -1,6 +1,8 @@
 # Cloud Library Storage Workflow
 
-These notes own storage and sync workflow for the training-card cloud library. Keep schema details in `schema_design_and_validation.md`, full replacement safeguards in `card_library_rebuild_workflow.md`, and card taxonomy decisions in `training_cards/cards/card_matrix.md`.
+This reference owns storage and sync details for the training-card cloud library. Keep schema details in [the schema guide](../../app-development/backend-development/references/schema_design_and_validation.md), full replacement safeguards in [the rebuild workflow](../../../../notes/card_library_rebuild_workflow.md), and card taxonomy decisions in [the card matrix](../../../../training_cards/cards/card_matrix.md).
+
+Use the [library-sync skill](../SKILL.md) for execution guidance and the current implementation caveats. The recorded verification dates, counts and illustrative version examples below preserve the existing project history. Check the configured library and current code before treating them as current state.
 
 ## Direction
 
@@ -36,7 +38,7 @@ GitHub is also a good option if we want version history and review for every car
 
 A database such as Supabase can wait until the app needs in-app editing, multi-user access, permissions, or search/filtering that becomes awkward with plain files.
 
-## Current Google Drive Library
+## Recorded Google Drive Library State
 
 Replaced in place and verified on 2026-09-06. The macro layer was uploaded first, then root metadata, mezzo files, and micro files were uploaded incrementally so existing accepted cloud files were not disturbed. The macro-plus-mezzo-plus-micro library was downloaded and verified from Drive on 2026-09-09. The session-card schema/display metadata was then uploaded as root metadata only and verified from Drive as schema `1.3.0`, library `0.7.0`. The session layer and updated root metadata were uploaded and verified by Drive readback on 2026-09-10.
 
@@ -54,7 +56,7 @@ Folder IDs:
 - `cards/micro`: `14uD_WS3RosZeQ8HRP6xOvBDA41lVi16N`
 - `cards/session`: `1NuzKGJSHSis0jNQkPUhsLenfp00fjlV2`
 
-Current Drive library contents:
+Recorded Drive library contents for the 2026-11-22 checkpoint:
 
 - `manifest.json`: 1 file
 - `display_config.json`: 1 file
@@ -68,7 +70,7 @@ Current Drive library contents:
 - `cards/micro`: 182 files
 - `cards/session`: 79 files
 
-The current Drive library contains accepted macro cards, accepted mezzo cards, accepted micro cards, accepted session cards, explicit macro-to-reused-mezzo mapping metadata, explicit mezzo-to-reused-micro mapping metadata, explicit micro-to-reused-session mapping metadata, and an app-facing card library index for quick philosophy/block browsing.
+The recorded Drive library contains accepted macro cards, accepted mezzo cards, accepted micro cards, accepted session cards, explicit macro-to-reused-mezzo mapping metadata, explicit mezzo-to-reused-micro mapping metadata, explicit micro-to-reused-session mapping metadata, and an app-facing card library index for quick philosophy/block browsing.
 
 Verified Drive/readback status on 2026-11-22: library `0.10.0`, schema `1.3.0`, contains 375 cards: 34 macro, 80 mezzo, 182 micro, and 79 session cards. The session cards include 47 mainstream and 32 named-philosophy sessions. Reuse metadata contains 114 macro-to-mezzo, 238 mezzo-to-micro, and 1223 micro-to-session entries. All 375 individual card files and all seven root JSON files match the validated working copy after upload. The bundle has no pathway errors or warnings, and every effective philosophy pathway is reachable without dead ends.
 
@@ -483,11 +485,11 @@ Bump `library_version` when the cards change but the schema stays compatible, su
 - Updating references.
 - Changing tags.
 
-Current expectation:
+Initial version examples:
 
-- Schema starts at `1.0.0`.
+- The initial schema example starts at `1.0.0`.
 - The schema can stay stable unless we redefine fields.
-- Library starts at `0.1.0` while content is still draft.
+- The initial draft-library example starts at `0.1.0`. Use the validated current manifest for the active version.
 
 ## Current Source-Of-Truth Structure
 
