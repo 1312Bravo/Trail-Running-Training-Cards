@@ -12,7 +12,7 @@ export function FindSession({ data, filters, onFiltersChange, onClearFilters, pr
   const results = filterCards(data, candidates, filters, profiles, tags);
   return <>
     <section className="mode-toolbar session-toolbar">
-      <CardSearchFilters data={data} type="session" candidates={candidates} value={filters} onChange={onFiltersChange}
+      <CardSearchFilters data={data} type="session" candidates={candidates} value={filters} onChange={onFiltersChange} collapsibleOnMobile
         profiles={profiles} onProfilesChange={onProfilesChange} tags={tags} onToggleTag={onToggleTag} />
       <ResultsSummary total={results.length} noun="sessions" filtered={hasCardFilters(filters, profiles, tags)} onClear={onClearFilters} />
     </section>

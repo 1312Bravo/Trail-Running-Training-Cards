@@ -1,6 +1,6 @@
 @media (max-width: 900px) {
   .mode-navigation { gap: 0.9rem; }
-  .mode-tab { font-size: 0.82rem; }
+  .mode-tab { font-size: var(--ui-text-size); }
   .card-grid { gap: 0.9rem; }
   .pathway-selection { max-width: 100%; }
 }
@@ -14,7 +14,7 @@
   .app-subtitle::before, .app-subtitle::after { width: min(7vw, 1.6rem); }
   .mode-navigation-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .3rem; margin: 1rem 0; }
   .mode-navigation { flex-wrap: wrap; align-items: stretch; gap: .25rem .55rem; width: auto; margin: 0; border: 0; }
-  .mode-tab { min-height: 2.75rem; padding: .35rem .25rem; font-size: .9rem; }
+  .mode-tab { min-height: 2.75rem; padding: .35rem .25rem; font-size: var(--ui-text-size); }
   .mode-navigation .mode-tab { white-space: normal; }
   .scope-tabs { flex-wrap: wrap; gap: .35rem .75rem; overflow: visible; }
   .scope-tab { min-width: 2.75rem; min-height: 2.75rem; }
@@ -23,12 +23,12 @@
   .mode-info-copy { top: 2.9rem; }
   .toolbar-controls { grid-template-columns: minmax(0, 1fr); gap: 0.55rem; margin-top: 0.9rem; }
   .toolbar-controls > input, .search-with-add > input, .library-toolbar > input { height: 2.75rem; font-size: 1rem; }
-  .search-with-add > .plain-button { min-width: 2.75rem; min-height: 2.75rem; font-size: 0.88rem; }
+  .search-with-add > .plain-button { min-width: 2.75rem; min-height: 2.75rem; font-size: var(--ui-text-size); }
   .profile-picker { height: 2.75rem; }
-  .profile-picker > summary { padding-top: 0.7rem; font-size: 0.95rem; }
+  .profile-picker > summary { padding-top: 0.7rem; font-size: var(--ui-text-size); }
   .profile-picker > summary::after { top: 1rem; }
   .profile-picker-menu { gap: 0.2rem; max-height: min(20rem, 45dvh); overscroll-behavior: contain; }
-  .profile-picker-menu label { min-height: 2.75rem; font-size: 0.95rem; }
+  .profile-picker-menu label { min-height: 2.75rem; font-size: var(--ui-text-size); }
   .profile-picker-menu input[type="checkbox"] { width: 1.1rem; height: 1.1rem; flex: 0 0 auto; }
   .profile-picker-menu .plain-button { min-height: 2.75rem; }
   .filter-chip { max-width: 100%; min-height: 2.75rem; overflow-wrap: anywhere; }
@@ -50,7 +50,7 @@
   .preview-footer-tags .tag-link { min-height: 2rem; font-size: 0.72rem; }
   .detail-section-tags .tag-link { min-height: 2.5rem; }
   .pagination { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 0.45rem; }
-  .pagination .button-small { min-height: 2.75rem; font-size: 0.85rem; }
+  .pagination .button-small { min-height: 2.75rem; font-size: var(--ui-text-size); }
   .pagination .button:first-of-type { justify-self: start; }
   .pagination .button:last-of-type { justify-self: end; }
   .pagination-status { grid-column: 1 / -1; }
@@ -63,8 +63,8 @@
   .pathway-step-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.15rem; margin-top: auto; padding-top: 0.35rem; }
   .pathway-step-actions .text-action { padding-right: 0; padding-left: 0; white-space: normal; }
   .pathway-selection .pathway-step-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .1rem; }
-  .pathway-selection .pathway-step-actions .text-action { min-height: 2.75rem; font-size: .76rem; }
-  .clear-pathway { min-height: 2.75rem; font-size: 0.85rem; }
+  .pathway-selection .pathway-step-actions .text-action { min-height: 2.75rem; font-size: var(--ui-text-size); }
+  .clear-pathway { min-height: 2.75rem; font-size: var(--ui-text-size); }
   .pathway-step:nth-child(3) { border-left: 0; }
   .pathway-step:nth-child(n + 3) { border-top: 1px solid #e1e2dd; padding-top: 0.55rem; }
   .library-toolbar { grid-template-columns: minmax(0, 1fr); gap: 0.35rem; }
@@ -75,13 +75,13 @@
   .library-table-head { display: none; }
   .library-group-toggle { min-height: 2.75rem; }
   .library-table-row { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 0.35rem 0.7rem; align-items: start; padding: 0.9rem 0; }
-  .library-card-link { grid-column: 1 / -1; min-height: 2.5rem; font-size: 0.95rem; }
+  .library-card-link { grid-column: 1 / -1; min-height: 2.5rem; font-size: var(--ui-text-size); }
   .library-description { grid-column: 1 / -1; }
   .library-meta:last-child { text-align: right; }
   .philosophy-grid { row-gap: 2.25rem; margin-top: 1rem; }
   .philosophy-card { padding: 1.25rem .25rem; }
   .philosophy-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; max-width: 27rem; margin-inline: auto; }
-  .philosophy-actions .plain-button { min-height: 2.75rem; padding: .3rem .25rem; font-size: .86rem; white-space: normal; }
+  .philosophy-actions .plain-button { min-height: 2.75rem; padding: .3rem .25rem; font-size: var(--ui-text-size); white-space: normal; }
   .philosophy-website:empty { display: none; }
   .philosophy-summary-content { height: auto; overflow: visible; padding-bottom: 1rem; }
   .author-footer { flex-wrap: wrap; gap: .2rem .75rem; margin-top: 2rem; }
@@ -112,5 +112,10 @@
 @media (max-width: 760px) { .session-toolbar .toolbar-controls { grid-template-columns: minmax(0, 1fr); gap: .55rem; } }
 
 @media (max-width: 760px) {
-  .session-type-option { min-height: 2.75rem; font-size: .95rem; }
+  .session-type-option { min-height: 2.75rem; font-size: var(--ui-text-size); }
+}
+@media (max-width: 480px) {
+  .mode-navigation .mode-tab { width: 100%; text-align: center; }
+  .mode-navigation-row .mode-info { align-self: start; }
+  .mode-navigation-row:has(.mode-tab:nth-child(n + 3)[aria-current="page"]) .mode-info { align-self: end; }
 }

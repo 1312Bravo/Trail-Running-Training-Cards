@@ -48,7 +48,7 @@ export function ExploreCards({ data, cardsById, state, onChange, profiles, onPro
           aria-pressed={state.view === "philosophy"} onClick={() => onChange({ ...state, view: "philosophy" })}>By philosophy</button>
       </nav>
       <ScopeTabs data={data} value={state.scope} includeAll={false} onChange={scope => updateFilters({ scope })} />
-      <CardSearchFilters key={type} data={data} type={type} candidates={eligible} value={filters}
+      <CardSearchFilters key={type} data={data} type={type} candidates={eligible} value={filters} collapsibleOnMobile
         onChange={next => updateFilters({ filters: { ...state.filters, [type]: next } })}
         profiles={profiles} onProfilesChange={next => { onProfilesChange(next); updateFilters({}); }}
         tags={tags} onToggleTag={tag => { onToggleTag(tag); updateFilters({}); }} />

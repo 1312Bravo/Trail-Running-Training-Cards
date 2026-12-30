@@ -32,6 +32,7 @@ export function CardDetail({
   onToggleTag: (tag: string) => void;
   selectedTags: string[];
 }) {
+  const sectionId = useId();
   const keyFacts = useMemo(() => {
     const duration =
       asText(card.recommended_duration_weeks) ||
@@ -62,6 +63,14 @@ export function CardDetail({
     <div className={`detail-card detail-${card.card_type}`}>
       <div className={`detail-card-header detail-card-header-${card.card_type}`}>
         <div className="detail-card-title-row"><h2 className="detail-card-title">{card.title}</h2><CardPips type={card.card_type} /></div>
+        {detailFields.length > 2 && <select className="detail-section-jump" aria-label="Jump to card section" value="" onChange={(event) => {
+          const section = document.getElementById(sectionId + "-" + event.target.value);
+          section?.scrollIntoView({ block: "start" });
+          section?.focus({ preventScroll: true });
+        }}>
+          <option value="" disabled>Jump to section</option>
+          {detailFields.map(field => <option key={field} value={field}>{fieldLabel(data, field)}</option>)}
+        </select>}
       </div>
       <div className="detail-card-type-line"><span>{displayLabel(card.card_type)}</span></div>
       {card.summary && <section className="detail-section detail-section-summary"><div className="detail-section-label">{fieldLabel(data, "summary")}</div><div className="detail-section-value"><CenteredText text={card.summary} /></div></section>}
@@ -70,8 +79,8 @@ export function CardDetail({
       </section>}
       {history.length > 0 && <button className="button button-small history-back" type="button" onClick={onBack}>Back to {history[history.length - 1].title}</button>}
       {detailFields.map((field, index) => (
+        <div key={`${card.id}-${field}`} id={sectionId + "-" + field} className="detail-section-anchor" tabIndex={-1}>
         <DetailSection
-          key={`${card.id}-${field}`}
           field={field}
           value={card[field]}
           isLast={index === detailFields.length - 1}
@@ -81,6 +90,7 @@ export function CardDetail({
           onToggleTag={onToggleTag}
           selectedTags={selectedTags}
         />
+        </div>
       ))}
     </div>
   );

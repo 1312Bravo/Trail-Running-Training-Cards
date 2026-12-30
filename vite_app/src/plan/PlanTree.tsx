@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { CardPips, CardPreview, Modal } from "../components";
 import { CARD_TYPES, type CardType, type TrainingCard, type WebLibraryData } from "../types";
-import { coverageDays, planTotals } from "./planActions";
+import { planTotals } from "./planActions";
 import { relativeDay } from "./draft";
-import { durationInUnits } from "./dates";
 import { blockGaps, gapDays } from "./gaps";
 import { readPreference, savePreference, validTreeView, validTreeSize, validLevelFilters } from "./preferences";
 import { dateKey, formatDate, formatDuration } from "./dates";
@@ -11,7 +10,7 @@ import { useDismissableDetails } from "../hooks/useDismissableDetails";
 import { covers, descendantIds, filterPlanPlacements, FULL_PLAN_FILTERS, placementStatus, type PlanLevelFilters, type PlanStatus, type PlanStatusFilter, type Placement } from "./model";
 
 type TreeView = "overview" | "branch" | "full";
-const TREE_VIEWS: { id: TreeView; label: string }[] = [{ id: "overview", label: "Outline" }, { id: "branch", label: "Path" }, { id: "full", label: "Full tree" }];
+const TREE_VIEWS: { id: TreeView; label: string }[] = [{ id: "overview", label: "Compact" }, { id: "branch", label: "Path" }, { id: "full", label: "Full tree" }];
 
 const STATUS_LABELS: Record<PlanStatus, string> = { history: "History", "in-progress": "In progress", future: "Future" };
 const STATUS_FILTERS: { id: PlanStatusFilter; label: string }[] = [
@@ -58,6 +57,25 @@ export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day,
   const [removalError, setRemovalError] = useState("");
   const [focusNotice, setFocusNotice] = useState("");
   const [connectedId, setConnectedId] = useState<string | null>(null);
+  const [moreActionsId, setMoreActionsId] = useState<string | null>(null);
+  useEffect(() => {
+    if (!moreActionsId) return;
+    const dismiss = (event: PointerEvent) => {
+      const group = document.getElementById(`plan-tree-more-group-${moreActionsId}`);
+      if (!group?.contains(event.target as Node)) setMoreActionsId(null);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setMoreActionsId(null);
+      document.getElementById(`plan-tree-more-trigger-${moreActionsId}`)?.focus();
+    };
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [moreActionsId]);
   useEffect(() => { if (!relative) savePreference("tree-view", view); }, [view]);
   useEffect(() => { if (!relative) savePreference("tree-size", treeSize); }, [treeSize]);
   useEffect(() => { if (!relative) savePreference("tree-filters", levelFilters); }, [levelFilters]);
@@ -155,6 +173,7 @@ export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day,
     childrenByParent.set(entry.parentId, siblings);
   }
   function focus(entry: Placement) {
+    setMoreActionsId(null);
     setFocusNotice("");
     setFocusDay(null);
     setFocusId(entry.id);
@@ -207,28 +226,43 @@ export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day,
     const gaps = blockGaps(entry, entries);
     const uncoveredDays = gapDays(gaps);
     const closed = view !== "branch" && collapsed.has(entry.id);
+    const moreOpen = moreActionsId === entry.id;
+    const dates = <div className="plan-tree-dates"><span>{treeDate(entry.start)}{entry.end !== entry.start && <> - {treeDate(entry.end)}</>}</span><small>{formatDuration(entry.start, entry.end)}{entry.level === "session" && entry.completed && <span> · ✓ Completed</span>}</small><span className="plan-tree-status-a11y">{relative ? "" : STATUS_LABELS[status]}</span></div>;
+    function runMoreAction(action: () => void) {
+      document.getElementById(`plan-tree-more-trigger-${entry.id}`)?.focus();
+      setMoreActionsId(null);
+      action();
+    }
     return <li className={`plan-tree-branch${isCurrent ? " is-current-branch" : ""}`} key={entry.id}>
       <div data-plan-id={entry.id} tabIndex={-1} onMouseEnter={() => setConnectedId(entry.id)} onMouseLeave={() => setConnectedId(null)} onFocusCapture={() => setConnectedId(entry.id)} onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setConnectedId(null); }} data-status={status} className={`plan-tree-node${connected.has(entry.id) ? " is-connected" : ""} plan-color-${entry.level}${isCurrent ? " is-current" : ""}${status === "history" ? " is-historical" : ""}${status === "future" ? " is-future" : ""}${activeFocus?.id === entry.id ? " is-focused" : ""}`}>
         <div className="plan-tree-card-content">
-        <div className="plan-tree-dates"><span>{treeDate(entry.start)}{entry.end !== entry.start && <> - {treeDate(entry.end)}</>}</span><small>{formatDuration(entry.start, entry.end)}{entry.level === "session" && entry.completed && <span> · ✓ Completed</span>}</small><span className="plan-tree-status-a11y">{relative ? "" : STATUS_LABELS[status]}</span></div>
-        {entry.level !== "session" && <small className="plan-coverage">{coverageDays(entry, entries)} of {durationInUnits(entry.start, entry.end, "days")} days {childLevel==="session" ? "with sessions" : "covered by "+childLevel+" blocks"}</small>}
-        {view === "overview" ? <div className="plan-tree-summary">
+        {view === "overview" && <div className="plan-tree-summary">
           <button type="button" className="plan-tree-summary-title" onClick={() => focus(entry)} aria-label={`Show branch for ${card?.title ?? "unavailable card"}, ${treeDate(entry.start)}`}>{card?.title ?? "Unavailable card"}</button>
           <div className="plan-tree-summary-level"><span>{entry.level}</span><CardPips type={entry.level} /></div>
-        </div> : card ? <div className="plan-tree-preview-scale"><CardPreview card={card} data={data} onOpen={onOpen} selectedTags={selectedTags} onToggleTag={onToggleTag} /></div>
-          : <p className="plan-notice">Unavailable card</p>}
+        </div>}
+        {view === "overview" ? dates : <>
+          <div className="plan-tree-preview-meta">{dates}</div>
+          {card ? <div className="plan-tree-preview">
+            <CardPreview card={card} data={data} onOpen={onOpen} selectedTags={selectedTags} onToggleTag={onToggleTag} />
+          </div> : <p className="plan-notice">Unavailable card</p>}
+        </>}
         </div>
         <div className="plan-tree-actions">
           <button type="button" className="text-action" onClick={() => focus(entry)}>Show branch</button>
-          <button type="button" className="text-action" disabled={!card} onClick={() => card && onOpen(card)}>Open card</button>
+          {(view === "overview" || !card) && <button type="button" className="text-action" disabled={!card} onClick={() => card && onOpen(card)}>Open card</button>}
           <button type="button" className="text-action" disabled={disabled || !card} onClick={() => onEdit(entry)}>{relative ? "Edit duration" : "Edit dates"}</button>
-          {!relative && entry.level !== "session" && <button type="button" className="text-action" disabled={disabled} onClick={() => onMove(entry)}>Move block</button>}
         </div>
         <div className="plan-tree-branch-actions">
-          {!relative && entry.level === "micro" && <button type="button" className="text-action" disabled={disabled} onClick={() => onDuplicate(entry)}>Duplicate week</button>}
-          {entry.level === "session" && <button type="button" className="text-action" disabled={disabled} onClick={() => onReplace(entry)}>Replace session</button>}
           {view !== "branch" && children.length > 0 && <button className="text-action" aria-expanded={!closed} onClick={() => toggle(entry.id)}>{closed ? `Show ${children.length}` : "Collapse"}</button>}
-          <button type="button" className="text-action" disabled={disabled} onClick={() => setRemoving(entry.id)}>Remove</button>
+          <div className="plan-tree-more" id={`plan-tree-more-group-${entry.id}`} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setMoreActionsId((current) => current === entry.id ? null : current); }}>
+            <button type="button" id={`plan-tree-more-trigger-${entry.id}`} className="text-action plan-tree-more-trigger" aria-expanded={moreOpen} aria-controls={`plan-tree-more-options-${entry.id}`} onClick={() => setMoreActionsId(moreOpen ? null : entry.id)}>More actions <span aria-hidden="true">{moreOpen ? "−" : "+"}</span></button>
+            <div className="plan-tree-more-options" id={`plan-tree-more-options-${entry.id}`} hidden={!moreOpen}>
+              {!relative && entry.level !== "session" && <button type="button" className="text-action" disabled={disabled} onClick={() => runMoreAction(() => onMove(entry))}>Move block</button>}
+              {!relative && entry.level === "micro" && <button type="button" className="text-action" disabled={disabled} onClick={() => runMoreAction(() => onDuplicate(entry))}>Duplicate week</button>}
+              {entry.level === "session" && <button type="button" className="text-action" disabled={disabled} onClick={() => runMoreAction(() => onReplace(entry))}>Replace session</button>}
+              <button type="button" className="text-action plan-tree-remove" disabled={disabled} onClick={() => runMoreAction(() => setRemoving(entry.id))}>Remove</button>
+            </div>
+          </div>
         </div>
       </div>
       {childLevel && <div className={`plan-tree-child-group${closed ? " is-collapsed" : ""}`}>
@@ -247,7 +281,13 @@ export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day,
         <button type="button" className="text-action" onClick={onReturnToEditor}>Return to date selection</button>
       </p>}
     </div>
-    {!relative && !!entries.length && <div className="plan-total-summary"><span>{totals.macros} {totals.macros === 1 ? "phase" : "phases"}</span><span>{Math.floor(totals.days / 7)} weeks{totals.days % 7 ? " + " + totals.days % 7 + " days" : ""} planned</span><span>{totals.sessions} sessions</span><button type="button" className="text-action" onClick={() => { const current = sorted.find(e => e.level === "session" && covers(e,today)) ?? sorted.filter(e => covers(e,today)).sort((a,b) => CARD_TYPES.indexOf(b.level)-CARD_TYPES.indexOf(a.level))[0]; if (current) showSavedCard(current); else setFocusNotice("No blocks planned for today."); }}>Jump to today</button></div>}
+    {!relative && !!entries.length && <div className="plan-total-summary" role="group" aria-label="Plan summary">
+      <div className="plan-total-stats">
+        <span>{totals.macros} {totals.macros === 1 ? "phase" : "phases"}</span>
+        <span>{totals.days >= 7 ? <>{Math.floor(totals.days / 7)} {totals.days < 14 ? "week" : "weeks"}{totals.days % 7 ? ` + ${totals.days % 7} days` : ""}</> : <>{totals.days} {totals.days === 1 ? "day" : "days"}</>} planned</span>
+        {totals.sessions > 0 && <span>{totals.sessions} {totals.sessions === 1 ? "session" : "sessions"}</span>}
+      </div>
+    </div>}
     {recentlySaved && savedHidden && <p className="plan-tree-focus-notice" role="status">{cards.get(recentlySaved.cardId)?.title ?? "Your card"} is saved and hidden in this view. <button type="button" className="text-action" onClick={() => showSavedCard(recentlySaved)}>Show saved card</button></p>}
     {focusNotice && <p className="plan-tree-focus-notice" role="status">{focusNotice}</p>}
     {!entries.length ? <div className="plan-tree-empty"><h3>Start with a {relative ? rootLevel : "macro"} card</h3><p>{relative ? "Set a duration, then add smaller blocks and sessions as you go." : "Choose its dates, then add mezzo blocks, micro blocks and sessions when you need them."}</p><button className="text-action" disabled={disabled} onClick={() => onAdd(null)}>Choose {relative ? rootLevel : "macro"} card</button></div>
@@ -283,7 +323,7 @@ export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day,
               </div>
             </details>
           </div>
-        </div> : view === "full" ? <p className="plan-tree-view-hint">Small previews of every planned card.</p> : null}
+        </div> : view === "full" ? <p className="plan-tree-view-hint">Previews of every planned card. Adjust tree size to fit your view.</p> : null}
         {view === "overview" && levelControls(relative ? rootLevel : "macro")}
         {!relative && <div className="plan-tree-add-root"><button className="text-action" disabled={disabled} onClick={() => onAdd(null)}>+ Add macro</button></div>}
         {!matching.length && <p className="plan-tree-filter-empty">Your plan has saved blocks, but none match these status filters. <button type="button" className="text-action" onClick={showAllStatuses}>Show all statuses</button></p>}

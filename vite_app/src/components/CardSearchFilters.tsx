@@ -19,7 +19,7 @@ function FilterMenu({ label, options, selected, onToggle, onClear, children }: {
 }) {
   const picker = useDismissableDetails();
   const [query, setQuery] = useState("");
-  const [placement, setPlacement] = useState({ above: false, height: 480 });
+  const [placement, setPlacement] = useState({ above: false, right: false, height: 480 });
   useEffect(() => {
     const position = () => {
       if (!picker.current?.open) return;
@@ -27,7 +27,10 @@ function FilterMenu({ label, options, selected, onToggle, onClear, children }: {
       const below = window.innerHeight - rect.bottom - 20;
       const above = rect.top - 20;
       const openAbove = below < 280 && above > below;
-      setPlacement({ above: openAbove, height: Math.max(140, Math.min(480, openAbove ? above : below)) });
+      const menuWidth = Math.min(Math.max(rect.width, 304), window.innerWidth - 32);
+      const gridRight = picker.current.closest(".discovery-filter-grid")?.getBoundingClientRect().right ?? window.innerWidth - 16;
+      const alignRight = rect.left + menuWidth > Math.min(gridRight, window.innerWidth - 16) && rect.right - menuWidth >= 16;
+      setPlacement({ above: openAbove, right: alignRight, height: Math.max(140, Math.min(480, openAbove ? above : below)) });
     };
     const details = picker.current;
     details?.addEventListener("toggle", position);
@@ -48,7 +51,7 @@ function FilterMenu({ label, options, selected, onToggle, onClear, children }: {
       <span className="discovery-filter-label" id={`${id}-label`}>{label}</span>
       <span className="discovery-filter-value" id={`${id}-value`}>{selected.length ? `${selected.length} selected` : "Any"}</span>
     </summary>
-    <div className={"profile-picker-menu discovery-picker-menu" + (placement.above ? " opens-above" : "")} style={{ maxHeight: placement.height }}>
+    <div className={"profile-picker-menu discovery-picker-menu" + (placement.above ? " opens-above" : "") + (placement.right ? " opens-right" : "")} style={{ maxHeight: placement.height }}>
       <div className="discovery-menu-header">
         <span>Choose one or more</span>
         {selected.length > 0 && <button className="text-action" type="button" onClick={onClear}>Clear</button>}
@@ -83,7 +86,7 @@ function CustomDuration({ type, onAdd }: { type: CardType; onAdd: (value: string
   </div>;
 }
 
-export function CardSearchFilters({ data, type, candidates, value, onChange, profiles, onProfilesChange, tags, onToggleTag, parentId }: {
+export function CardSearchFilters({ data, type, candidates, value, onChange, profiles, onProfilesChange, tags, onToggleTag, parentId, collapsibleOnMobile = false }: {
   data: WebLibraryData;
   type: CardType;
   candidates: TrainingCard[];
@@ -94,12 +97,16 @@ export function CardSearchFilters({ data, type, candidates, value, onChange, pro
   tags: string[];
   onToggleTag: (tag: string) => void;
   parentId?: string;
+  collapsibleOnMobile?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [filtersExpanded, setFiltersExpanded] = useState(false);
   const id = useId();
   const options = useMemo(() => cardFilterOptions(data, candidates, value, profiles, tags, parentId), [data, candidates, value, profiles, tags, parentId]);
   const facets = facetsForType(type);
   const selected = (facet: CardFacet) => facet === "focus" ? tags : facet === "profiles" ? profiles : value[facet];
+  const selectedCount = facets.reduce((count, facet) => count + selected(facet).length, 0);
   const setFacet = (facet: CardFacet, next: string[]) => {
     if (facet === "profiles") onProfilesChange(next);
     else if (facet === "focus") {
@@ -127,8 +134,13 @@ export function CardSearchFilters({ data, type, candidates, value, onChange, pro
     </div>
     <p className="discovery-help" id={`${id}-search-help`}>{value.searchIn === "identity"
       ? "Search names, tags, session types and linked training phases."
-      : "Search card guidance, workout options and linked training phases."} Select several options within any filter; different filters work together.</p>
-    <div className="discovery-filter-grid">
+      : "Search card guidance, workout options and linked training phases."}</p>
+    {collapsibleOnMobile && <button className="discovery-filter-toggle" type="button" aria-expanded={filtersExpanded} aria-controls={`${id}-filters`} onClick={() => {
+      if (filtersExpanded) panelRef.current?.querySelectorAll("details[open]").forEach(details => { (details as HTMLDetailsElement).open = false; });
+      setFiltersExpanded(!filtersExpanded);
+    }}><span>Filters {selectedCount > 0 && <span className="discovery-filter-count">· {selectedCount} active</span>}</span><span className="discovery-filter-chevron" aria-hidden="true" /></button>}
+    <div ref={panelRef} id={`${id}-filters`} className={`discovery-filter-panel${collapsibleOnMobile ? " is-mobile-collapsible" : ""}${filtersExpanded ? " is-expanded" : ""}`}>
+    <div className="discovery-filter-grid" data-facets={facets.length}>
       {facets.map(facet => {
         const choices = [...options[facet]];
         for (const item of selected(facet)) {
@@ -142,7 +154,9 @@ export function CardSearchFilters({ data, type, candidates, value, onChange, pro
         </FilterMenu>;
       })}
     </div>
-    {facets.some(facet => selected(facet).length > 0) && <div className="active-filters discovery-active-filters" aria-label="Active filters">
+    </div>
+    {selectedCount > 0 && <div className="active-filters discovery-active-filters" aria-label="Active filters">
+      <span className="discovery-active-label">Active filters</span>
       {facets.flatMap(facet => selected(facet).map(item => <button className="filter-chip" type="button" key={`${facet}:${item}`}
         aria-label={`Remove ${FACET_LABELS[facet].toLowerCase()}: ${labelFor(facet, item)}`} onClick={() => toggle(facet, item)}>
         <span className="discovery-chip-label">{FACET_LABELS[facet]}:</span> {asText(labelFor(facet, item))} <span aria-hidden="true">×</span>

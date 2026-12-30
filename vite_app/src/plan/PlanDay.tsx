@@ -107,12 +107,21 @@ export function PlanDay({ day, entries, cards, data, selectedTags, onToggleTag, 
               {entry.completed ? "Mark incomplete" : "Mark complete"}
             </button>}
           </div>
-          {card ? <CardPreview card={card} data={data} onOpen={onOpen} selectedTags={selectedTags} onToggleTag={onToggleTag} />
-            : <p className="plan-day-help">Unavailable session</p>}
-          <div className="preview-select-row plan-day-session-actions">
-            <button type="button" className="text-action" disabled={disabled || editorOpen} onClick={() => onReplace(entry)}>Replace session</button>
-            <button type="button" className="text-action" disabled={disabled || editorOpen} onClick={() => setRemovingId(entry.id)}>Remove session</button>
+          <div className="plan-day-session-brief">
+            <h4>{title}</h4>
+            {card?.summary && <p>{card.summary}</p>}
           </div>
+          {card && <details className="plan-day-session-details">
+            <summary>Show full card</summary>
+            <CardPreview card={card} data={data} onOpen={onOpen} selectedTags={selectedTags} onToggleTag={onToggleTag} />
+          </details>}
+          <details className="plan-day-session-menu">
+            <summary>Session actions</summary>
+            <div className="plan-day-session-actions">
+              <button type="button" className="text-action" disabled={disabled || editorOpen} onClick={() => onReplace(entry)}>Replace session</button>
+              <button type="button" className="text-action" disabled={disabled || editorOpen} onClick={() => setRemovingId(entry.id)}>Remove session</button>
+            </div>
+          </details>
         </div>;
       })}</div>}
     </section>

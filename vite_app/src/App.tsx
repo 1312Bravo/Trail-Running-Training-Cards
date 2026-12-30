@@ -113,7 +113,7 @@ export default function App() {
   };
 
   return <>
-    <main className="app-shell">
+    <main className={mode === "Explore cards" || mode === "Find a session" ? "app-shell is-discovery-mode" : "app-shell"}>
       <AppHeader mode={mode} planSaveStatus={planSaveStatus} onModeChange={changeMode} />
       <section className="app-content">{renderMode()}</section>
       <AppFooter />
