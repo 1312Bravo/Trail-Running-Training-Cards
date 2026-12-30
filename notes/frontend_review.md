@@ -84,3 +84,9 @@ The scheduled plan now compares the stored value with the last loaded value befo
 Chrome checks on a separate local review origin covered creating a macro, mezzo, micro and session, duplicating a week, replacing a session, moving a branch with its children, cancelling and confirming branch removal, and placing a reusable micro draft with its parents. A two-tab check verified that an unsaved duration remained visible after the other tab saved, and that reloading loaded the newer plan. The preview uses the existing 375-card bundle.
 
 The production build, TypeScript check and planning tests passed. Browser storage failures were reviewed in code and covered where possible by storage helper tests. They were not injected in the browser. The plan's localStorage comparison and write are separate operations, so simultaneous writes can still race. Screen-reader and Firefox/Safari checks remain outstanding.
+
+## Adding a block to a covered parent
+
+New child blocks default to the day after the last scheduled child when a full requested duration fits. The existing gap search can find an earlier free range when needed. A fully covered parent has no automatic date range. The scheduling form lists the blocks occupying the parent, including those hidden by status filters, and offers date editing or a returnable view of the full tree. Explicit overlap choices remain available.
+
+Chrome verification used a disposable plan with four consecutive mezzo blocks. It confirmed the full-parent message, distinct date labels, tree reveal and return after filtering the parent out. Extending the parent explicitly produced a next-day suggestion that saved successfully. TypeScript, 70 planning checks, the production build and `git diff --check` passed. A frontend developer independently reviewed the scheduling and navigation changes.

@@ -117,7 +117,21 @@ test("Hierarchy and storage checks continue to reject invalid structures", () =>
   assert.throws(() => decodePlan(save([...plan, { ...mezzo, id: "duplicate" }])));
 });
 
-const { suggestDates } = await import(await compile("plan/suggestions", { "./dates": dates }));
+const { suggestDates, nextChildStart } = await import(await compile("plan/suggestions", { "./dates": dates }));
+test("Adding a block starts after the last child of the selected parent", () => {
+  assert.equal(nextChildStart(macro, []), macro.start);
+  assert.equal(nextChildStart(macro, plan), "2027-01-15");
+  const other = { ...mezzo, id: "other", parentId: "another-macro", end: "2027-01-31" };
+  assert.equal(nextChildStart(macro, [...plan, other]), "2027-01-15");
+  assert.equal(nextChildStart(macro, [{ ...mezzo, end: macro.end }]), macro.end);
+});
+
+test("A full parent does not suggest an overlapping block", () => {
+  const full = { ...mezzo, end: macro.end };
+  const result = suggestDates({ level: "mezzo", preferredDay: nextChildStart(macro, [full]), durationDays: 7, entries: [macro, full], minDate: macro.start, maxDate: macro.end });
+  assert.equal(result.status, "no-room");
+  assert.equal(result.start, null);
+});
 const suggest = (overrides = {}) => suggestDates({ level: "mezzo", preferredDay: "2027-01-15", durationDays: 14, entries: plan, minDate: macro.start, maxDate: macro.end, ...overrides });
 
 test("A selected day that fits keeps the full duration", () => {

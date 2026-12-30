@@ -8,7 +8,7 @@ import { covers, decodePlan, descendantIds, LEVEL_NAMES, placementConflicts, pla
 import { dateKey, formatDate, parseDay } from "./dates";
 import { PlanCalendar } from "./PlanCalendar";
 import { PlanDay } from "./PlanDay";
-import { suggestDates } from "./suggestions";
+import { nextChildStart, suggestDates } from "./suggestions";
 import { PlanConflicts } from "./PlanConflicts";
 import "./plan.css";
 import { MoveBlockDialog } from "./MoveBlockDialog";
@@ -25,6 +25,13 @@ function scheduleFromPlacement(entry: Placement): BlockSchedule {
   return { cardId: entry.cardId, start: entry.start, end: entry.end, unit, duration: customEnd ? null : duration, customEnd };
 }
 interface PlanEditor { gapEnd?: string; preferredDay?: string; parentId: string | null; cardId?: string; entryId?: string; replacing?: boolean; returnToDay?: boolean; }
+function focusPlanEditor(editor: PlanEditor) {
+  return requestAnimationFrame(() => {
+    const target = document.getElementById(editor.cardId && !editor.replacing ? "plan-schedule-title" : "plan-editor");
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: "start", behavior: "instant" });
+  });
+}
 
 export function MyPlan({ arrival, data, onOpen, selectedTags, onToggleTag, profiles, onProfilesChange, onSaveStatusChange }: {
   arrival?: {id:string;day:string}|null;
@@ -51,6 +58,7 @@ export function MyPlan({ arrival, data, onOpen, selectedTags, onToggleTag, profi
   const [showDay, setShowDay] = useState(false);
   const closeDay = useCallback(() => setShowDay(false), []);
   const [calendarFocus, setCalendarFocus] = useState<{ day: string; planned: boolean } | null>(arrival ? {day:arrival.day,planned:true} : null);
+  const [revealParent, setRevealParent] = useState<{ id: string } | null>(null);
   const [error, setError] = useState("");
   const [duplicateId, setDuplicateId] = useState<string | null>(null);
   const [movingId, setMovingId] = useState<string | null>(null);
@@ -81,6 +89,14 @@ export function MyPlan({ arrival, data, onOpen, selectedTags, onToggleTag, profi
     const timeout = window.setTimeout(() => setFeedback(null), 4500);
     return () => window.clearTimeout(timeout);
   }, [feedback]);
+  useEffect(() => {
+    setRevealParent(null);
+    if (!editor) return;
+    // The picker can be far down the page. After it is replaced by the form,
+    // move focus to the new heading so the browser does not anchor to the calendar.
+    const frame = focusPlanEditor(editor);
+    return () => cancelAnimationFrame(frame);
+  }, [editor]);
   const cards = useMemo(() => new Map(data.cards.map((card) => [card.id, card])), [data]);
   const unavailable = entries.filter((item) => !cards.has(item.cardId)).length;
   const parent = editor?.parentId ? entries.find((item) => item.id === editor.parentId) : undefined;
@@ -135,8 +151,10 @@ export function MyPlan({ arrival, data, onOpen, selectedTags, onToggleTag, profi
 
   function openEditor(next: PlanEditor) {
     rememberPlace();
-    setError(""); setEditor({ ...next, preferredDay: next.preferredDay ?? day });
-    window.setTimeout(() => document.getElementById("plan-editor")?.scrollIntoView({ block: "start", behavior: "smooth" }), 0);
+    const selectedParent = entries.find(entry => entry.id === next.parentId);
+    const preferredDay = next.preferredDay ?? (!next.entryId && selectedParent && selectedParent.level !== "micro"
+      ? nextChildStart(selectedParent, entries) : day);
+    setError(""); setEditor({ ...next, preferredDay });
   }
 
   function selectCalendarDay(next: string) {
@@ -214,7 +232,7 @@ export function MyPlan({ arrival, data, onOpen, selectedTags, onToggleTag, profi
       <button type="button" className="text-action" onClick={() => window.location.reload()}>Reload latest plan</button>
     </div>}
     {unavailable > 0 && <p className="plan-notice">{unavailable} planned card(s) are unavailable in this library. Their dates are kept.</p>}
-    <PlanTree data={data} selectedTags={selectedTags} onToggleTag={onToggleTag} entries={entries} cards={cards} day={day} calendarFocus={calendarFocus} recentlySavedId={recentlySavedId} disabled={Boolean(storageError)}
+    <PlanTree data={data} selectedTags={selectedTags} onToggleTag={onToggleTag} entries={entries} cards={cards} day={day} calendarFocus={calendarFocus} revealParent={revealParent} onReturnToEditor={editor ? () => { setRevealParent(null); focusPlanEditor(editor); } : undefined} recentlySavedId={recentlySavedId} disabled={Boolean(storageError)}
       onAdd={(parentId) => openEditor({ parentId })}
       onEdit={(entry) => openEditor({ parentId: entry.parentId, cardId: entry.cardId, entryId: entry.id })}
       onDuplicate={(entry) => { rememberPlace(); setError(""); setDuplicateId(entry.id); }}
@@ -239,7 +257,7 @@ export function MyPlan({ arrival, data, onOpen, selectedTags, onToggleTag, profi
       setRecentlySavedId(movingId);
       setError(""); return true;
     }} />}
-    {editor && <section id="plan-editor" className="plan-editor" aria-label="Add or edit a planned card">
+    {editor && <section id="plan-editor" tabIndex={-1} className="plan-editor" aria-label="Add or edit a planned card">
       {!activeCard && <div className="plan-editor-heading"><h3>{editor.replacing ? "Replace session" : `Add ${LEVEL_NAMES[level].toLowerCase()}`}{parent && <small>Within {cards.get(parent.cardId)?.title ?? "parent block"}</small>}{editor.replacing && editing && <small>{cards.get(editing.cardId)?.title ?? "Unavailable session"} · {formatDate(editing.start)}</small>}</h3>
         <button className="text-action" onClick={closeEditor}>Close</button></div>}
       {activeCard ? <>
@@ -258,9 +276,13 @@ export function MyPlan({ arrival, data, onOpen, selectedTags, onToggleTag, profi
             <div className="preview-select-row"><button type="button" className="text-action" disabled={Boolean(storageError)} onClick={saveReplacement}>Replace session</button></div>
           </section> : <BlockScheduleForm key={`${editor.entryId ?? "new"}-${activeCard.id}`} card={activeCard} level={activeCard.card_type}
             heading={editing ? "Edit dates" : "Choose dates"} context={parent ? `Within ${cards.get(parent.cardId)?.title ?? "parent block"}` : undefined} onClose={closeEditor}
-            getSuggestion={(durationDays) => suggestDates({ level: activeCard.card_type, preferFreeSessionDay: !editing, preferredDay: editing?.start ?? editor.preferredDay ?? day, durationDays, entries, minDate: parent?.start, maxDate: parent?.end, excludeId: editing?.id })} saved={editing ? scheduleFromPlacement(editing) : undefined}
+            getSuggestion={(durationDays) => suggestDates({ level: activeCard.card_type, preferFreeSessionDay: !editing, preferredDay: editing?.start ?? editor.preferredDay ?? day, durationDays, entries, minDate: editor.gapEnd ? editor.preferredDay : parent?.start, maxDate: editor.gapEnd ?? parent?.end, excludeId: editing?.id })} saved={editing ? scheduleFromPlacement(editing) : undefined}
             getConflicts={(start, end) => placementConflicts({ ...editing, id: editing?.id ?? "", cardId: activeCard.id, level: activeCard.card_type, parentId: editor.parentId, start, end }, entries)}
             getCardTitle={(entry) => cards.get(entry.cardId)?.title ?? "Unavailable card"}
+            scheduledBlocks={entries.filter(entry => entry.id !== editing?.id && entry.level === activeCard.card_type && (!parent || entry.start <= parent.end && entry.end >= parent.start)).sort((a, b) => a.start.localeCompare(b.start))}
+            onEditBlock={(entry) => openEditor({ parentId: entry.parentId, cardId: entry.cardId, entryId: entry.id })}
+            onEditParent={parent ? () => openEditor({ parentId: parent.parentId, cardId: parent.cardId, entryId: parent.id }) : undefined}
+            onShowScheduled={parent ? () => setRevealParent({ id: parent.id }) : undefined}
             minDate={editor.gapEnd ? editor.preferredDay : parent?.start} maxDate={editor.gapEnd ?? parent?.end} disabled={Boolean(storageError)} onSave={saveSchedule} />}
         </div>
       </> : <PlanCardPicker key={editor.parentId ?? "macro"} data={data} level={level} parent={parent ? cards.get(parent.cardId) : undefined}

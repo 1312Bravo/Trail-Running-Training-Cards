@@ -3,6 +3,15 @@ import type { Placement } from "./model";
 import { addDays, parseDay, validDay } from "./dates";
 
 interface Gap { start: string; end?: string; }
+// New blocks begin after the last child of the selected parent when possible.
+// If the parent ends there, let the gap search consider earlier free dates.
+export function nextChildStart(parent: Placement, entries: Placement[]): string {
+  const last = entries.filter(entry => entry.parentId === parent.id)
+    .reduce<string | null>((end, entry) => !end || entry.end > end ? entry.end : end, null);
+  if (!last) return parent.start;
+  const next = addDays(last, 1);
+  return validDay(next) && next <= parent.end ? next : parent.end;
+}
 export interface DateSuggestion {
   status: "available" | "no-room" | "needs-duration";
   start: string | null;

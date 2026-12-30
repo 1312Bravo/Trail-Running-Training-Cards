@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { formatFieldValue } from "../data";
 import type { CardType, TrainingCard } from "../types";
-import { addDays, formatDate, formatDuration, formatDayCount, durationInUnits, validDay } from "./dates";
+import { addDays, formatDate, formatDateRange, formatDuration, formatDayCount, durationInUnits, validDay } from "./dates";
 import type { BlockSchedule, Placement, PlanConflict } from "./model";
 import { DatePicker } from "./DatePicker";
 import { ConflictChoices } from "./ConflictChoices";
@@ -22,7 +22,7 @@ function displayDate(day: string) {
   return validDay(day) ? formatDate(day) : "Choose an end date";
 }
 
-export function BlockScheduleForm({ card, level, getSuggestion, saved, minDate, maxDate, disabled, heading, context, onClose, getConflicts, getCardTitle, onSave }: {
+export function BlockScheduleForm({ card, level, getSuggestion, saved, minDate, maxDate, disabled, heading, context, onClose, getConflicts, getCardTitle, onSave, scheduledBlocks = [], onEditBlock, onEditParent, onShowScheduled }: {
   getConflicts: (start: string, end: string) => PlanConflict[];
   getCardTitle: (entry: Placement) => string;
   heading: string;
@@ -36,6 +36,10 @@ export function BlockScheduleForm({ card, level, getSuggestion, saved, minDate, 
   maxDate?: string;
   disabled: boolean;
   onSave: (schedule: BlockSchedule, allowOverlap?: boolean) => void;
+  scheduledBlocks?: Placement[];
+  onEditBlock?: (entry: Placement) => void;
+  onEditParent?: () => void;
+  onShowScheduled?: () => void;
 }) {
   const unit = level === "micro" || level === "session" ? "days" : "weeks";
   const recommendation = recommendedDuration(card, level);
@@ -55,7 +59,7 @@ export function BlockScheduleForm({ card, level, getSuggestion, saved, minDate, 
   const suggestionNote = suggestion.status === "needs-duration" ? "Enter a duration to find a suitable range."
     : suggestion.status === "no-room" ? suggestion.longestGap
       ? `No free range fits ${formatDayCount(durationDays!)}. Longest gap: ${formatDuration(suggestion.longestGap.start, suggestion.longestGap.end)} (${formatDate(suggestion.longestGap.start)} - ${formatDate(suggestion.longestGap.end)}).`
-      : maxDate ? "This parent is fully planned. Adjust an existing block or extend the parent dates." : "This duration cannot fit within the available dates."
+      : maxDate ? "This date range is fully covered. Review the scheduled blocks or parent dates." : "This duration cannot fit within the available dates."
     : suggestion.reason === "earlier-gap" ? "Suggested in an earlier gap within this block."
     : suggestion.reason === "next-gap" ? level === "session" ? "Suggested on the next day without a session." : "Suggested in the next available gap."
     : suggestion.reason === "parent-start" ? "Suggested within the parent dates."
@@ -88,7 +92,7 @@ export function BlockScheduleForm({ card, level, getSuggestion, saved, minDate, 
   return <form className={`plan-schedule-form${level === "session" ? " plan-schedule-session" : ""}`} onSubmit={submit}>
     <header className="plan-schedule-heading">
       <div className="plan-schedule-heading-row">
-        <h3 className="plan-schedule-title">{level === "session" ? initial ? "Edit date" : "Choose a date" : heading}</h3>
+        <h3 id="plan-schedule-title" tabIndex={-1} className="plan-schedule-title">{level === "session" ? initial ? "Edit date" : "Choose a date" : heading}</h3>
         <button className="text-action" type="button" onClick={onClose}>Close</button>
       </div>
       {context && <p className="plan-schedule-context">{context}</p>}
@@ -124,6 +128,17 @@ export function BlockScheduleForm({ card, level, getSuggestion, saved, minDate, 
     </div>
     {(useSuggestion ? level !== "session" || suggestion.status !== "available" : suggestion.status !== "available" || suggestion.start !== start || suggestion.end !== end) && <div className="plan-schedule-suggestion" aria-live="polite" aria-label="Date suggestion">
       <p>{!useSuggestion && suggestion.start && suggestion.end ? `Suggested: ${formatDate(suggestion.start)}${suggestion.start !== suggestion.end ? ` - ${formatDate(suggestion.end)}` : ""}.` : suggestionNote}</p>
+      {useSuggestion && suggestion.status === "no-room" && <div className="plan-schedule-recovery">
+        {scheduledBlocks.length > 0 && <>
+          <p>Scheduled {level} blocks in this date range</p>
+          <ul>{scheduledBlocks.map(entry => <li key={entry.id}>
+            <span>{getCardTitle(entry)} · {formatDateRange(entry.start, entry.end)}</span>
+            {onEditBlock && <button type="button" className="text-action" onClick={() => onEditBlock(entry)} aria-label={`Edit dates for ${getCardTitle(entry)}, ${formatDateRange(entry.start, entry.end)}`}>Edit dates</button>}
+          </li>)}</ul>
+          {onShowScheduled && <button type="button" className="text-action" onClick={onShowScheduled}>Show all statuses in tree</button>}
+        </>}
+        {onEditParent && <button type="button" className="text-action" onClick={onEditParent}>Edit parent dates</button>}
+      </div>}
       {!useSuggestion && suggestion.status === "available" && !conflicts.some((conflict) => conflict.blocking && isOverlap(conflict)) && <button className="text-action" type="button" onClick={() => { if (customEnd && suggestion.end) setEndDate(suggestion.end); setManualStart(suggestion.start ?? ""); setUseSuggestion(true); setError(""); }}>Use suggested dates</button>}
     </div>}
     {level !== "session" && validDay(start) && <div className="plan-schedule-preview" aria-live="polite" aria-label="Selected dates">

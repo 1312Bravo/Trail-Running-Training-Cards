@@ -20,7 +20,7 @@ const STATUS_FILTERS: { id: PlanStatusFilter; label: string }[] = [
 ];
 const DEFAULT_LEVEL_FILTERS: PlanLevelFilters = { macro: "in-progress", mezzo: "in-progress", micro: "in-progress", session: "in-progress" };
 
-export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day, calendarFocus, disabled, onAdd, onEdit, onOpen, onRemove, onReplace, onMove, onDuplicate, onGap, recentlySavedId, relative = false, rootLevel = "macro" }: {
+export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day, calendarFocus, revealParent, onReturnToEditor, disabled, onAdd, onEdit, onOpen, onRemove, onReplace, onMove, onDuplicate, onGap, recentlySavedId, relative = false, rootLevel = "macro" }: {
   relative?: boolean;
   rootLevel?: CardType;
   recentlySavedId?: string | null;
@@ -31,6 +31,8 @@ export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day,
   cards: Map<string, TrainingCard>;
   day: string;
   calendarFocus: { day: string; planned: boolean } | null;
+  revealParent?: { id: string } | null;
+  onReturnToEditor?: () => void;
   disabled: boolean;
   onAdd: (parentId: string | null) => void;
   onEdit: (entry: Placement) => void;
@@ -60,6 +62,17 @@ export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day,
   useEffect(() => { if (!relative) savePreference("tree-size", treeSize); }, [treeSize]);
   useEffect(() => { if (!relative) savePreference("tree-filters", levelFilters); }, [levelFilters]);
   useEffect(() => {
+    if (!revealParent) return;
+    setLevelFilters({ ...FULL_PLAN_FILTERS });
+    setView("overview"); setFocusId(null); setFocusDay(null); setFocusNotice(""); setCollapsed(new Set());
+    const frame = requestAnimationFrame(() => {
+      const target = Array.from(document.querySelectorAll<HTMLElement>("[data-plan-id]")).find(node => node.dataset.planId === revealParent.id);
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: "start", behavior: "instant" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [revealParent]);
+  useEffect(() => {
     if (!calendarFocus) return;
     if (!calendarFocus.planned) setLevelFilters({ ...FULL_PLAN_FILTERS });
     setFocusNotice("");
@@ -84,6 +97,7 @@ export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day,
   }, [entries, focusDay, focusId, view]);
   const sorted = entries.slice().sort((a, b) => a.start.localeCompare(b.start) || a.id.localeCompare(b.id));
   const entriesById = new Map(sorted.map((entry) => [entry.id, entry]));
+  const revealTarget = revealParent ? entriesById.get(revealParent.id) : undefined;
   const connected = connectedId ? descendantIds(entries, connectedId) : new Set<string>();
   let connectedParent = connectedId ? entriesById.get(connectedId)?.parentId : null;
   while (connectedParent && !connected.has(connectedParent)) {
@@ -227,7 +241,12 @@ export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day,
     </li>;
   }
   return <section id="plan-tree" className={`plan-tree plan-tree-view-${view}`} aria-label="Your training plan">
-    <div className="plan-tree-toolbar"><h2>{relative ? "Your building block" : "Your plan"}</h2></div>
+    <div className="plan-tree-toolbar"><h2>{relative ? "Your building block" : "Your plan"}</h2>
+      {revealParent && onReturnToEditor && <p className="plan-tree-focus-notice">
+        Viewing all statuses{revealTarget ? ` for ${cards.get(revealTarget.cardId)?.title ?? "the selected block"}` : ""}. {" "}
+        <button type="button" className="text-action" onClick={onReturnToEditor}>Return to date selection</button>
+      </p>}
+    </div>
     {!relative && !!entries.length && <div className="plan-total-summary"><span>{totals.macros} {totals.macros === 1 ? "phase" : "phases"}</span><span>{Math.floor(totals.days / 7)} weeks{totals.days % 7 ? " + " + totals.days % 7 + " days" : ""} planned</span><span>{totals.sessions} sessions</span><button type="button" className="text-action" onClick={() => { const current = sorted.find(e => e.level === "session" && covers(e,today)) ?? sorted.filter(e => covers(e,today)).sort((a,b) => CARD_TYPES.indexOf(b.level)-CARD_TYPES.indexOf(a.level))[0]; if (current) showSavedCard(current); else setFocusNotice("No blocks planned for today."); }}>Jump to today</button></div>}
     {recentlySaved && savedHidden && <p className="plan-tree-focus-notice" role="status">{cards.get(recentlySaved.cardId)?.title ?? "Your card"} is saved and hidden in this view. <button type="button" className="text-action" onClick={() => showSavedCard(recentlySaved)}>Show saved card</button></p>}
     {focusNotice && <p className="plan-tree-focus-notice" role="status">{focusNotice}</p>}

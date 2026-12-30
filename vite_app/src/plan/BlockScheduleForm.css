@@ -34,6 +34,10 @@
 .plan-schedule-suggestion { min-width: 0; text-align: center; }
 .plan-schedule-suggestion p { margin: 0; color: var(--muted-ink); font-size: .78rem; line-height: 1.5; }
 .plan-schedule-suggestion .text-action { margin-top: .35rem; font-size: .78rem; }
+.plan-schedule-recovery { display: grid; justify-items: center; gap: .55rem; margin-top: .75rem; }
+.plan-schedule-recovery ul { display: grid; gap: .4rem; width: 100%; margin: 0; padding: 0; list-style: none; text-align: left; }
+.plan-schedule-recovery li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem .65rem; border-top: 1px solid var(--line); padding-top: .35rem; color: var(--muted-ink); font-size: .78rem; }
+.plan-schedule-recovery .text-action { margin-top: 0; }
 
 /* Single-day sessions need one clear date, without a repeated range summary. */
 .plan-schedule-session { gap: .85rem; }
