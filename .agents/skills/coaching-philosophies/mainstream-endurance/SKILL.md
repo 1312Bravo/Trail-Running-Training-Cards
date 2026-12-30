@@ -7,7 +7,7 @@ description: Apply the documented Mainstream Endurance philosophy when discussin
 
 Use this skill for the `mainstream_endurance` training-method profile. The profile is our documented interpretation of its sources and does not establish affiliation with the named system.
 
-Read the [shared coaching foundation](../../../../coaching/coaching_foundation.md) and [profile summary](references/summary.md). Before making detailed training decisions, read the [philosophy](references/philosophy.md) and relevant [source record](references/sources.md), including interpretation boundaries and outstanding review work.
+Read the [shared coaching foundation](../../../../coaching/coaching_foundation.md) and [profile summary](references/summary.md). Before making detailed training decisions, read the [philosophy](references/philosophy.md) and relevant [source record](references/sources.md), including interpretation boundaries and outstanding review work. A listed reference may still await direct review. Use its recorded access and review status when deciding what it supports.
 
 Apply the general endurance-training baseline through specificity, progressive overload, individual response, recovery and appropriately timed race preparation.
 

@@ -18,3 +18,5 @@ CTS is an event-demand-led ultrarunning system. It builds the capacities most re
 ## In this card library
 
 This profile is our practical interpretation of CTS ultrarunning principles. It is not an official CTS programme.
+
+Selected public CTS articles were reviewed in December 2026 for planning, training priorities and workout terminology. Exact prescriptions remain dependent on context. The associated book and remaining catalogue await direct review.

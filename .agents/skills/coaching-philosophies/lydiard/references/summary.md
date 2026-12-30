@@ -2,7 +2,7 @@
 
 ## Status
 
-**Available for card authoring.** This is our documented interpretation of the Lydiard Method as presented by the Lydiard Foundation. It is not official Lydiard material; source limits still apply to exact prescriptions.
+**Reviewed for general library use on 2026-12-30.** Public Foundation principles and guidance were checked. Historical book prescriptions await direct review. This is our documented interpretation of the Lydiard Method as presented by the Lydiard Foundation. It is not official Lydiard material; source limits still apply to exact prescriptions.
 
 ## In Brief
 

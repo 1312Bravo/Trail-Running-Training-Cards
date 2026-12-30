@@ -9,7 +9,7 @@ Use this skill for the `evoke_endurance` training-method profile. The profile is
 
 Read the [shared coaching foundation](../../../../coaching/coaching_foundation.md) and [profile summary](references/summary.md). Before making detailed training decisions, read the [philosophy](references/philosophy.md) and relevant [source record](references/sources.md), including interpretation boundaries and outstanding review work.
 
-Consider aerobic capacity, strength reserve, muscular endurance and later event-specific utilisation in the sequence supported by the documented profile.
+Consider aerobic capacity, strength reserve, muscular endurance and later event-specific utilisation in the sequence supported by the documented profile. Adapt the sequence to the athlete and time available, and preserve recoverable aerobic work when adding a specific layer.
 
 Use the athlete context supplied in the assignment. Explain the decisions this philosophy changes and the observations that would lead to an adjustment. Distinguish documented principles from our interpretation and trail adaptation. Report source gaps when they affect a recommendation. Review a source before attributing an exact workout, progression or numerical rule to it.
 

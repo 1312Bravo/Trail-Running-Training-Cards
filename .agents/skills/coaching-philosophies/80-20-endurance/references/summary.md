@@ -2,7 +2,7 @@
 
 ## Status
 
-**Available for card authoring.** This is our documented interpretation of 80/20 Endurance material associated with Matt Fitzgerald. It is not official 80/20 material; source limits still apply to exact prescriptions.
+**Reviewed for broad library use on 2026-12-30.** Selected official public guidance supports the intensity structure and contextual adjustments. Book protocols await direct review. This is our documented interpretation of 80/20 Endurance material associated with Matt Fitzgerald. It is not official 80/20 material; source limits still apply to exact prescriptions.
 
 ## In Brief
 

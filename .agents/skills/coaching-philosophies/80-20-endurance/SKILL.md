@@ -9,7 +9,7 @@ Use this skill for the `80_20_endurance` training-method profile. The profile is
 
 Read the [shared coaching foundation](../../../../coaching/coaching_foundation.md) and [profile summary](references/summary.md). Before making detailed training decisions, read the [philosophy](references/philosophy.md) and relevant [source record](references/sources.md), including interpretation boundaries and outstanding review work.
 
-Evaluate the overall intensity distribution, protection of easy work, individualised intensity guidance and recovery around purposeful quality work. Interpret the distribution over the relevant training period.
+Evaluate the overall intensity distribution, protection of easy work, individualised intensity guidance and recovery around purposeful quality work. Interpret the distribution over the relevant training period. Distinguish the published seven-zone scale from generic effort labels and verify exact prescriptions against the applicable source.
 
 Use the athlete context supplied in the assignment. Explain the decisions this philosophy changes and the observations that would lead to an adjustment. Distinguish documented principles from our interpretation and trail adaptation. Report source gaps when they affect a recommendation. Review a source before attributing an exact workout, progression or numerical rule to it.
 

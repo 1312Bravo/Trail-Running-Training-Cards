@@ -2,7 +2,7 @@
 
 ## Scope
 
-This record supports our interpretation in `philosophy.md`. It does not reproduce Sharman Ultra material or represent the team officially. Public web sources were reviewed on 2026-08-17. The profile is deliberately cautious because its public material explains coaching stance and influences more fully than a detailed proprietary training model.
+This record supports our interpretation in `philosophy.md`. It does not reproduce Sharman Ultra material or represent the team officially. The three public pages below were revisited on 2026-12-30. The coaching page describes rapport, lifestyle fit, named influences and athlete education. The biography describes experience. The media page indexes material; its linked episodes and articles were not reviewed in this pass. The profile is deliberately cautious because its public material explains coaching stance and influences more fully than a detailed proprietary training model.
 
 ## Reviewed Official Sharman Ultra Material
 

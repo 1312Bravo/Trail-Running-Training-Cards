@@ -2,7 +2,7 @@
 
 ## Status
 
-**Available for card authoring.** This is our summary of CTS ultrarunning coaching material, especially work associated with Jason Koop. It is not an official CTS document; source limits still apply to exact prescriptions.
+**Reviewed for broad library use on 2026-12-30.** Selected public CTS articles support the planning and intensity framework. Book prescriptions remain unverified. This is our summary of CTS ultrarunning coaching material, especially work associated with Jason Koop. It is not an official CTS document; source limits still apply to exact prescriptions.
 
 ## In Brief
 

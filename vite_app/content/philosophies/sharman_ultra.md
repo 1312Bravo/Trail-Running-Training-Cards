@@ -1,5 +1,7 @@
 # Sharman Ultra
 
+The December 2026 review checked public coaching and biographical pages. Individual adjustment and athlete education are central. Linked media and book protocols await direct review.
+
 [Visit the Sharman Ultra website](https://www.sharmanultra.com/)
 
 ## Overview
