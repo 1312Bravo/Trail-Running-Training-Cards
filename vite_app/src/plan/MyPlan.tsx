@@ -37,9 +37,13 @@ export function MyPlan({ arrival, data, onOpen, selectedTags, onToggleTag, profi
   onSaveStatusChange: (status: string) => void;
 }) {
   const [initial] = useState(() => {
-    try { return { entries: decodePlan(localStorage.getItem(STORAGE_KEY)), error: "" }; }
-    catch { return { entries: [] as Placement[], error: "Your saved plan could not be read. Saving is paused. Reload to try again." }; }
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return { raw, entries: decodePlan(raw), error: "" };
+    }
+    catch { return { raw: null, entries: [] as Placement[], error: "Your saved plan could not be read. Saving is paused. Reload to try again." }; }
   });
+  const savedRaw = useRef(initial.raw);
   const [entries, setEntries] = useState(initial.entries);
   const [storageError, setStorageError] = useState(initial.error);
   const [saveStatus, setSaveStatus] = useState("Saved in this browser");
@@ -52,6 +56,7 @@ export function MyPlan({ arrival, data, onOpen, selectedTags, onToggleTag, profi
   const [movingId, setMovingId] = useState<string | null>(null);
   const closeMove = useCallback(() => { setMovingId(null); restorePlace(); }, []);
   const [editor, setEditor] = useState<PlanEditor | null>(null);
+  const hasOpenChanges = Boolean(editor || duplicateId || movingId);
   const [recentlySavedId, setRecentlySavedId] = useState<string | null>(arrival?.id ?? null);
   const [feedback, setFeedback] = useState<{ text: string; time: number } | null>(null);
   const returnPoint = useRef<{ element: HTMLElement | null; top: number; anchor: HTMLElement | null; offset: number } | null>(null);
@@ -92,18 +97,36 @@ export function MyPlan({ arrival, data, onOpen, selectedTags, onToggleTag, profi
     const receive = (event: StorageEvent) => {
       if (event.key !== STORAGE_KEY && event.key !== null) return;
       try {
-        setEntries(decodePlan(event.key === null ? null : event.newValue));
+        // Read the latest value because multiple storage events can be queued.
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw === savedRaw.current) return;
+        if (hasOpenChanges) {
+          const message = "Your plan changed in another tab. Saving is paused and your open edits remain visible. Reload to use the latest plan. Reloading discards these edits.";
+          setStorageError(message); setError(message);
+          return;
+        }
+        const next = decodePlan(raw);
+        savedRaw.current = raw;
+        setEntries(next);
         setDuplicateId(null); setMovingId(null); setEditor(null); setStorageError(""); setSaveStatus("Updated from another tab");
       } catch { setStorageError("A saved plan update could not be read. Reload before making more changes."); }
     };
     window.addEventListener("storage", receive);
     return () => window.removeEventListener("storage", receive);
-  }, []);
+  }, [hasOpenChanges]);
 
   function commit(next: Placement[], message = "Plan updated") {
     if (storageError) return false;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, placements: next }));
+      if (localStorage.getItem(STORAGE_KEY) !== savedRaw.current) {
+        const message = "Your plan changed in another tab. Saving is paused. Reload to use the latest plan. Reloading discards open edits.";
+        setStorageError(message);
+        setError(message);
+        return false;
+      }
+      const raw = JSON.stringify({ version: 1, placements: next });
+      localStorage.setItem(STORAGE_KEY, raw);
+      savedRaw.current = raw;
       setEntries(next); setSaveStatus("Saved in this browser");
       setFeedback({ text: message, time: Date.now() });
       return true;
@@ -187,7 +210,9 @@ export function MyPlan({ arrival, data, onOpen, selectedTags, onToggleTag, profi
 
   return <div className="my-plan">
     <div className={`plan-feedback${feedback ? " is-visible" : ""}`} role="status" aria-live="polite" aria-atomic="true">{feedback && <><span aria-hidden="true">✓</span> {feedback.text}</>}</div>
-    {storageError && <p className="plan-error" role="alert">{storageError}</p>}
+    {storageError && <div className="plan-error" role="alert"><p>{storageError}</p>
+      <button type="button" className="text-action" onClick={() => window.location.reload()}>Reload latest plan</button>
+    </div>}
     {unavailable > 0 && <p className="plan-notice">{unavailable} planned card(s) are unavailable in this library. Their dates are kept.</p>}
     <PlanTree data={data} selectedTags={selectedTags} onToggleTag={onToggleTag} entries={entries} cards={cards} day={day} calendarFocus={calendarFocus} recentlySavedId={recentlySavedId} disabled={Boolean(storageError)}
       onAdd={(parentId) => openEditor({ parentId })}

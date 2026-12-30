@@ -23,6 +23,11 @@ const session = { id: "session", cardId: "session-card", level: "session", paren
 const plan = [macro, mezzo, micro, session];
 const save = (placements) => JSON.stringify({ version: 1, placements });
 
+test("An absent plan is empty while an unreadable stored plan is rejected", () => {
+  assert.deepEqual(decodePlan(null), []);
+  assert.throws(() => decodePlan(""));
+});
+
 test("Parent/child overlap is expected at every level", () => {
   for (const entry of plan) {
     assert.deepEqual(placementConflicts(entry, plan), []);
@@ -480,6 +485,10 @@ test("New sessions suggest a free day while edits can retain a busy day", () => 
 });
 
 const { DRAFT_KEY, draftError, draftPlacements, decodeDraft, recommendedDays, writeDraftIfCurrent } = await import(await compile("plan/draft", { "../types":types, "./dates":dates, "./model":await compile("plan/model", {"../types":types,"./dates":dates}) }));
+  test("An absent draft is empty while an unreadable stored draft is rejected", () => {
+   assert.deepEqual(decodeDraft(null), []);
+   assert.throws(() => decodeDraft(""));
+  });
 const weekDraft=[{id:"week",cardId:"micro-card",level:"micro",parentId:null,offset:0,days:7},{id:"run",cardId:"session-card",level:"session",parentId:"week",offset:2,days:1}];
 test("Reusable drafts can start at any block level",()=>{
  for(const level of ["macro","mezzo","micro"]) assert.equal(draftError([{...weekDraft[0],level}]),"");

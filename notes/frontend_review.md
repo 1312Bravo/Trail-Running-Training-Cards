@@ -74,3 +74,13 @@ TypeScript checking, 23 discovery checks, 66 planning checks, and the production
 A fresh frontend_developer agent independently reviewed the implementation and relevant callers, then verified all three original bugs in Chrome. It found no material regression in the checked scope. Its placement check preserved a selected Base Development parent, an edited 13-week duration, the Linked source and an Aerobic search across preview Escape and close-button dismissal. The latter was repeated at 380 × 820 with no page overflow. It also checked the lower panel's inert state and modal semantics, native picker Tab navigation through Today and Close, the two-step Escape behavior, and both focus boundaries around collapsed philosophy notes. The viewport override was reset. These checks complement the coordinating agent's card-reference boundary checks above.
 
 Verification remains limited to Chrome and the documented flows. No automated DOM regression suite or cross-browser run was added. The original broader review limits still apply outside these fixes.
+
+## Tree clarity and planning reliability review
+
+The Outline view now groups each placement's dates, coverage, title and level inside a lightly bordered card. Actions sit below a divider in muted text. Historical cards remain visually distinct. Path and Full tree retain their existing layouts. The frontend developer reviewed the tree in Chrome and checked keyboard Tab order.
+
+The scheduled plan now compares the stored value with the last loaded value before saving. A change from another tab updates an idle plan. If an editor or move or duplicate dialog is open, the current edits stay visible and saving pauses until the user reloads the latest plan. Reloading discards those edits. An empty stored string is treated as unreadable for both plans and drafts. Removal confirmation stays open if saving the removal fails.
+
+Chrome checks on a separate local review origin covered creating a macro, mezzo, micro and session, duplicating a week, replacing a session, moving a branch with its children, cancelling and confirming branch removal, and placing a reusable micro draft with its parents. A two-tab check verified that an unsaved duration remained visible after the other tab saved, and that reloading loaded the newer plan. The preview uses the existing 375-card bundle.
+
+The production build, TypeScript check and planning tests passed. Browser storage failures were reviewed in code and covered where possible by storage helper tests. They were not injected in the browser. The plan's localStorage comparison and write are separate operations, so simultaneous writes can still race. Screen-reader and Firefox/Safari checks remain outstanding.

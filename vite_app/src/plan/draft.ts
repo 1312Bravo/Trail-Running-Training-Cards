@@ -42,7 +42,7 @@ export function draftError(blocks: DraftBlock[]): string {
     return "";
 }
 export function decodeDraft(raw: string | null): DraftBlock[] {
-    if (!raw)
+    if (raw === null)
         return [];
     const saved = JSON.parse(raw);
     if (saved?.version !== 1 || !Array.isArray(saved.blocks))

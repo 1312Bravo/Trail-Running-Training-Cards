@@ -38,7 +38,7 @@ export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day,
   onDuplicate: (entry: Placement) => void;
   onGap: (parentId: string, start: string, end: string) => void;
   onOpen: (card: TrainingCard) => void;
-  onRemove: (id: string) => void;
+  onRemove: (id: string) => boolean | Promise<boolean>;
   onReplace: (entry: Placement) => void;
 }) {
   const today = relative ? "2000-01-01" : dateKey(new Date());
@@ -52,6 +52,8 @@ export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day,
   const [focusDay, setFocusDay] = useState<string | null>(null);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [removing, setRemoving] = useState<string | null>(null);
+  const [removalPending, setRemovalPending] = useState(false);
+  const [removalError, setRemovalError] = useState("");
   const [focusNotice, setFocusNotice] = useState("");
   const [connectedId, setConnectedId] = useState<string | null>(null);
   useEffect(() => { if (!relative) savePreference("tree-view", view); }, [view]);
@@ -90,7 +92,7 @@ export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day,
   }
   const removalTarget = removing ? entriesById.get(removing) : undefined;
   const removalCount = removalTarget ? descendantIds(entries, removalTarget.id).size - 1 : 0;
-  const closeRemoval = useCallback(() => setRemoving(null), []);
+  const closeRemoval = useCallback(() => { setRemoving(null); setRemovalError(""); }, []);
   // A selected path includes every ancestor regardless of its status.
   const matching = view === "branch" ? sorted : filterPlanPlacements(sorted, levelFilters, today);
   const plannedParents = new Set(sorted.map((entry) => entry.parentId));
@@ -193,6 +195,7 @@ export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day,
     const closed = view !== "branch" && collapsed.has(entry.id);
     return <li className={`plan-tree-branch${isCurrent ? " is-current-branch" : ""}`} key={entry.id}>
       <div data-plan-id={entry.id} tabIndex={-1} onMouseEnter={() => setConnectedId(entry.id)} onMouseLeave={() => setConnectedId(null)} onFocusCapture={() => setConnectedId(entry.id)} onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setConnectedId(null); }} data-status={status} className={`plan-tree-node${connected.has(entry.id) ? " is-connected" : ""} plan-color-${entry.level}${isCurrent ? " is-current" : ""}${status === "history" ? " is-historical" : ""}${status === "future" ? " is-future" : ""}${activeFocus?.id === entry.id ? " is-focused" : ""}`}>
+        <div className="plan-tree-card-content">
         <div className="plan-tree-dates"><span>{treeDate(entry.start)}{entry.end !== entry.start && <> - {treeDate(entry.end)}</>}</span><small>{formatDuration(entry.start, entry.end)}{entry.level === "session" && entry.completed && <span> · ✓ Completed</span>}</small><span className="plan-tree-status-a11y">{relative ? "" : STATUS_LABELS[status]}</span></div>
         {entry.level !== "session" && <small className="plan-coverage">{coverageDays(entry, entries)} of {durationInUnits(entry.start, entry.end, "days")} days {childLevel==="session" ? "with sessions" : "covered by "+childLevel+" blocks"}</small>}
         {view === "overview" ? <div className="plan-tree-summary">
@@ -200,6 +203,7 @@ export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day,
           <div className="plan-tree-summary-level"><span>{entry.level}</span><CardPips type={entry.level} /></div>
         </div> : card ? <div className="plan-tree-preview-scale"><CardPreview card={card} data={data} onOpen={onOpen} selectedTags={selectedTags} onToggleTag={onToggleTag} /></div>
           : <p className="plan-notice">Unavailable card</p>}
+        </div>
         <div className="plan-tree-actions">
           <button type="button" className="text-action" onClick={() => focus(entry)}>Show branch</button>
           <button type="button" className="text-action" disabled={!card} onClick={() => card && onOpen(card)}>Open card</button>
@@ -273,9 +277,17 @@ export function PlanTree({ data, selectedTags, onToggleTag, entries, cards, day,
       <h2>{removalCount ? "Remove branch?" : "Remove card?"}</h2>
       <p className="confirmation-dates">{treeDate(removalTarget.start)}{removalTarget.end !== removalTarget.start && <> - {treeDate(removalTarget.end)}</>}</p>
       <p id="plan-removal-description"><strong>{cards.get(removalTarget.cardId)?.title ?? "Unavailable card"}</strong>{removalCount ? ` and its ${removalCount} planned child card${removalCount === 1 ? "" : "s"}` : ""} will be removed from your plan.</p>
-      <div className="confirmation-actions">
+        {removalError && <p className="plan-error" role="alert">{removalError}</p>}
+        <div className="confirmation-actions">
         <button type="button" className="text-action" onClick={closeRemoval}>Keep</button>
-        <button type="button" className="text-action" disabled={disabled} onClick={() => { onRemove(removalTarget.id); closeRemoval(); }}>Remove{removalCount ? " branch" : " card"}</button>
+          <button type="button" className="text-action" disabled={disabled || removalPending} onClick={async () => {
+            setRemovalPending(true); setRemovalError("");
+            try {
+              if (await onRemove(removalTarget.id)) closeRemoval();
+              else setRemovalError("The card could not be removed. Close this dialog to review the save message.");
+            } catch { setRemovalError("The card could not be removed. Try again."); }
+            finally { setRemovalPending(false); }
+          }}>Remove{removalCount ? " branch" : " card"}</button>
       </div>
     </Modal>}
   </section>;

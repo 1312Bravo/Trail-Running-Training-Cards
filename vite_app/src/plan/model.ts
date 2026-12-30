@@ -130,7 +130,7 @@ export function placementError(entry: Placement, entries: Placement[]): string {
 
 // Reject unreadable saves without silently overwriting them on mount.
 export function decodePlan(raw: string | null): Placement[] {
-  if (!raw) return [];
+  if (raw === null) return [];
   const saved: unknown = JSON.parse(raw);
   if (!saved || typeof saved !== "object" || !("version" in saved) || saved.version !== 1 || !("placements" in saved) || !Array.isArray(saved.placements)) throw new Error("Unsupported saved plan.");
   const entries: Placement[] = saved.placements.map((value: unknown) => {
