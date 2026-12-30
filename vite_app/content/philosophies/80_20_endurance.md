@@ -1,5 +1,7 @@
 # 80/20 Endurance
 
+The December 2026 review checked public guidance on zones, workout structure, course adjustments and recovery. Interpret the intensity balance over the relevant training period and account for individual recovery. Book protocols await direct review.
+
 [Visit the 80/20 Endurance website](https://www.8020endurance.com/)
 
 ## Overview

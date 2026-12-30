@@ -9,7 +9,7 @@ Use this skill for the `sharman_ultra` training-method profile. The profile is o
 
 Read the [shared coaching foundation](../../../../coaching/coaching_foundation.md) and [profile summary](references/summary.md). Before making detailed training decisions, read the [philosophy](references/philosophy.md) and relevant [source record](references/sources.md), including interpretation boundaries and outstanding review work.
 
-Consider athlete context, practical ultrarunning demands, response-led adjustments, education and race execution. Respect the limited public detail on exact system-specific prescriptions.
+Consider athlete context, practical ultrarunning demands, response-led adjustments, education and race execution. Respect the limited public detail on exact system-specific prescriptions. The media index identifies topics without verifying the content of linked episodes.
 
 Use the athlete context supplied in the assignment. Explain the decisions this philosophy changes and the observations that would lead to an adjustment. Distinguish documented principles from our interpretation and trail adaptation. Report source gaps when they affect a recommendation. Review a source before attributing an exact workout, progression or numerical rule to it.
 

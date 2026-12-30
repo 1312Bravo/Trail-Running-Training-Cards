@@ -1,5 +1,7 @@
 # Evoke Endurance
 
+Selected public Evoke articles were reviewed in December 2026. Capacity and utilisation are useful planning distinctions with flexible timing. Field drift assessments depend on comparable conditions and do not establish a laboratory threshold. Book protocols await direct review.
+
 [Visit the Evoke Endurance website](https://evokeendurance.com/)
 
 ## Overview

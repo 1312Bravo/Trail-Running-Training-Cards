@@ -2,7 +2,7 @@
 
 ## Status
 
-**Available for card authoring.** This is our documented interpretation of Evoke Endurance and its shared Uphill Athlete lineage, principally associated with Scott Johnston. It is not official Evoke material; source limits still apply to exact prescriptions.
+**Reviewed for broad library use on 2026-12-30.** Selected public Evoke articles support the layered approach. Exact book protocols remain unverified. This is our documented interpretation of Evoke Endurance and its shared Uphill Athlete lineage, principally associated with Scott Johnston. It is not official Evoke material; source limits still apply to exact prescriptions.
 
 ## In Brief
 

@@ -2,7 +2,7 @@
 
 ## Status
 
-**Available for card authoring.** This is our documented interpretation of Some Work, All Play (SWAP), associated with David and Megan Roche. It is not official SWAP material; source limits still apply to exact prescriptions.
+**Reviewed for broad library use on 2026-12-30.** Public overview and selected excerpts support the broad priorities. Detailed protocols remain unverified. This is our documented interpretation of Some Work, All Play (SWAP), associated with David and Megan Roche. It is not official SWAP material; source limits still apply to exact prescriptions.
 
 ## In Brief
 

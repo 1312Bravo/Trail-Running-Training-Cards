@@ -1,5 +1,7 @@
 # Lydiard
 
+The public Foundation principles and FAQ were reviewed in December 2026. They support sequential preparation, flexible schedules and recovery based on the runner's response. Historical book and course prescriptions await direct review.
+
 [Visit the Lydiard Foundation website](https://www.lydiardfoundation.org/)
 
 ## Overview

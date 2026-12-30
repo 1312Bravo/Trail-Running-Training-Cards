@@ -2,9 +2,11 @@
 
 ## Status
 
-**Available for card authoring after review.** This is our documented interpretation of mainstream evidence-informed endurance training: the broad exercise-science and coaching-education model commonly taught through university sport science, exercise physiology, strength and conditioning, and athletics-coaching pathways.
+**Reviewed for general library use on 2026-12-30.** This is our documented interpretation of mainstream evidence-informed endurance training: the broad exercise-science and coaching-education model commonly taught through university sport science, exercise physiology, strength and conditioning, and athletics-coaching pathways.
 
 It is not a branded coaching system, a proprietary plan, or a claim that one universal programme fits every runner. It is the general training-method baseline that sits between the shared coaching foundation and the named philosophy profiles.
+
+The review checked selected research summaries and public guidance. It supports the broad training principles below. Textbooks and other listed background references still need direct content review before supporting exact prescriptions.
 
 ## In Brief
 

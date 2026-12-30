@@ -1,5 +1,7 @@
 # Some Work, All Play
 
+The December 2026 review checked the public overview, podcast descriptions and an indexed article excerpt. These support the broad coaching emphasis on economy, enjoyment and long term development. Detailed protocols await direct review.
+
 [Visit the Some Work, All Play website](https://swaprunning.com/)
 
 ## Overview

@@ -6,7 +6,7 @@ This file documents our interpretation of mainstream evidence-informed endurance
 
 This is not an official document from ACSM, NSCA, World Athletics, USATF, Human Kinetics, or any university. It is not a branded coaching system. It should not be used to smuggle in the methods of CTS, Evoke Endurance, Some Work, All Play, Sharman Ultra, 80/20 Endurance, Lydiard, Daniels, Pfitzinger, or another named school. Those systems may overlap with mainstream principles, but they are not primary sources for this profile.
 
-The profile is available for card authoring once reviewed. Its role is to describe the broad training logic that would be considered normal in an evidence-informed endurance curriculum: overload, specificity, progression, individualisation, recovery, variation, aerobic development, purposeful intensity, periodisation, tapering, and support work. Exact prescriptions, percentages, field tests, phase lengths, and workout formulas require source-specific review before being written into cards.
+Selected research summaries and public guidance were checked on 2026-12-30. The profile is usable for broad library decisions within the access and transfer limits recorded in `sources.md`. Textbook chapters and uninspected references remain background material pending direct review. Its role is to describe the broad training logic that would be considered normal in an evidence-informed endurance curriculum: overload, specificity, progression, individualisation, recovery, variation, aerobic development, purposeful intensity, periodisation, tapering, and support work. Exact prescriptions, percentages, field tests, phase lengths, and workout formulas require source-specific review before being written into cards.
 
 ## Philosophy In Brief
 
@@ -38,9 +38,9 @@ Cards should use threshold language carefully. A threshold estimate can guide se
 
 ### Economy Converts Fitness Into Speed Or Efficiency
 
-Running economy describes the energy cost of running at a given speed or effort. It is influenced by biomechanics, stiffness, strength, coordination, footwear, surface, fatigue, and training history. Mainstream coaching gives economy a legitimate place because a runner can become better not only by enlarging the engine, but also by using less energy for the same task.
+Running economy describes the energy demand at a specified submaximal running speed under comparable conditions. It is influenced by biomechanics, stiffness, strength, coordination, footwear, surface, fatigue, and training history. Mainstream coaching gives economy a legitimate place because a runner can become better not only by enlarging the engine, but also by using less energy for the same task.
 
-Economy work does not need to be complicated. Strides, relaxed faster running, hill form, strength training, plyometrics where appropriate, drills, and technical-terrain skill can all support more economical movement. The useful version is specific enough to transfer and controlled enough to preserve quality. If the runner is too fatigued to move well, the economy stimulus has probably been lost.
+Strength methods can improve measured running economy in some running populations, with effects depending on method and test speed. Strides, relaxed faster running, hill form, drills, and technical-terrain practice are also useful coaching choices for coordination and movement skill. Their inclusion does not establish the same measured economy benefit as the strength interventions reviewed in the source record. The useful version is specific enough to transfer and controlled enough to preserve quality. If the runner is too fatigued to move well, the economy stimulus has probably been lost.
 
 ### Durability And Fatigue Resistance Are Practical Outcomes
 
@@ -302,7 +302,7 @@ If a card only follows the shared foundation without making a specific training-
 
 ### Avoid Named-System Drift
 
-This profile must not become a quiet duplicate of 80/20, Lydiard, CTS, Evoke, SWAP, or Sharman Ultra. If a card depends on a low-intensity-heavy distribution as a distinctive organizing principle, use `80_20_endurance`. If it depends on base-first sequential timing and inner-coach response in the Lydiard sense, use `lydiard`. If it depends on mountain layered capacity and muscular endurance, use `evoke_endurance`. If it depends on event-demand-led ultrarunning specificity, use `cts`. If it depends on SWAP's economy, speed, fulfilment, and fatigue-resistance framing, use `swap`. If it depends on Sharman Ultra's adaptive ultra-execution coaching, use `sharman_ultra`.
+This profile must not become a quiet duplicate of 80/20, Lydiard, CTS, Evoke, SWAP, or Sharman Ultra. Use `80_20_endurance` when the branded method's deliberate intensity distribution and zone discipline materially shape the decision. A large amount of easy training alone also fits mainstream evidence and does not establish that provenance. If it depends on base-first sequential timing and inner-coach response in the Lydiard sense, use `lydiard`. If it depends on mountain layered capacity and muscular endurance, use `evoke_endurance`. If it depends on event-demand-led ultrarunning specificity, use `cts`. If it depends on SWAP's economy, speed, fulfilment, and fatigue-resistance framing, use `swap`. If it depends on Sharman Ultra's adaptive ultra-execution coaching, use `sharman_ultra`.
 
 `mainstream_endurance` should be the neutral academic baseline, not the label for every good idea.
 

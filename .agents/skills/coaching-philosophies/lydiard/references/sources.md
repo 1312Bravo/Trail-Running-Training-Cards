@@ -16,6 +16,8 @@ This record supports our interpretation in `philosophy.md`. It does not reproduc
 - **Lydiard Foundation, "Frequently Asked Questions."** Supports the view that the method includes all paces sequentially and adapts to available time and training frequency. [Read](https://www.lydiardfoundation.org/faq)
 - **Lydiard Foundation, "Stepping Out: A Free Starter Plan."** Supports gradual progression, response-regulated recovery, and time-on-feet principles for beginners. [Read](https://www.lydiardfoundation.org/free-starter-plans)
 
+The public Foundation principles, FAQ and starter-plan page were revisited on 2026-12-30. The principles and FAQ support sequential development, flexible schedules and recovery response. The starter page supports gradual entry. Historical book and course prescriptions remain unverified.
+
 ## Interpretation Boundaries
 
 - Pipeline review, 2026-11-22: rechecked the [Foundation's sequence principles](https://www.lydiardfoundation.org/about-us/). The library now distinguishes hill preparation, anaerobic development, and later integration. The new stage is conditional on the goal and recovery, and reuses controlled existing interval work. It does not reproduce a historical anaerobic schedule or claim that the energy systems operate separately.

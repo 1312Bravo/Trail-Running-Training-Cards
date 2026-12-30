@@ -2,7 +2,7 @@
 
 ## Scope And Status
 
-This is our documented interpretation of Evoke Endurance's published mountain-endurance method and its shared Uphill Athlete lineage. It is not an official Evoke document, a substitute for the underlying books, or a licence to reproduce exact programmes. The profile is available for card authoring; its source limits still apply to exact protocols and numerical prescriptions.
+This is our documented interpretation of Evoke Endurance's published mountain-endurance method and its shared Uphill Athlete lineage. It is not an official Evoke document, a substitute for the underlying books, or a licence to reproduce exact programmes. Selected public articles were reviewed on 2026-12-30. The profile is usable for broad card decisions within the source limits recorded in sources.md.
 
 Evoke's work covers mountain runners alongside mountaineers, ski mountaineers, and other endurance athletes. This profile extracts the parts that transfer to running while preserving the shared rule that running comes first and trail or mountain demands modify the prescription when they materially matter.
 
@@ -66,7 +66,7 @@ For card authoring, the capacity-versus-utilisation distinction should be operat
 
 Evoke uses an ordered development model: aerobic capacity supports strength and muscular endurance; those layers support higher utilisation and event-specific work; tapering lets the athlete express rather than bury that preparation. The order gives the athlete and coach a reason to defer a session, and it prevents the plan from becoming a collection of disconnected quality days.
 
-The sequence is not a universal calendar. A veteran mountain runner, a novice runner, a climber transitioning to running, and an athlete with twelve weeks rather than a year do not start in the same place. The practical application is to identify the most limiting layer, decide what can be improved in the available time, and avoid implying that the athlete has completed a phase merely because a date has passed.
+The sequence is not a universal calendar. Johnston also allows higher intensity when an approaching objective requires it despite an incomplete aerobic base. Choose the most useful recoverable work for the time available and keep building the foundation. A veteran mountain runner, a novice runner, a climber transitioning to running, and an athlete with twelve weeks rather than a year do not start in the same place. The practical application is to identify the most limiting layer, decide what can be improved in the available time, and avoid implying that the athlete has completed a phase merely because a date has passed.
 
 ### Let Recovery Determine Whether The Dose Was Productive
 

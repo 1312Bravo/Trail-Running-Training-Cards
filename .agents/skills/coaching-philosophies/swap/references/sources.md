@@ -2,12 +2,14 @@
 
 ## Scope
 
-This record supports our interpretation in `philosophy.md`. It does not reproduce SWAP material or represent SWAP officially. Public web sources were reviewed on 2026-08-17. The profile is intentionally more cautious than the source-rich systems until long-form SWAP primary material is reviewed directly.
+This record supports our interpretation in `philosophy.md`. It does not reproduce SWAP material or represent SWAP officially. The public overview and podcast descriptions were checked on 2026-12-30. Previous public web review was recorded on 2026-08-17. The profile is intentionally more cautious than the source-rich systems until long-form SWAP primary material is reviewed directly.
 
 ## Reviewed Official SWAP Material
 
-- **SWAP, "About Us."** Supports the stated use of science, research, and training theory for long-term growth; the emphasis on running economy and speed; unconditional support; long-term fulfilment; consistency; joyful adventures; and the identified science topics. [Read](https://swaprunning.com/about-us-1)
-- **SWAP Podcast, "Endurance Performance and the Wild Science of Fatigue Resistance."** Supports fatigue resistance as a coaching and research question, not a settled universal protocol. [Read](https://swaprunning.com/podcast)
+- SWAP, [About Us](https://swaprunning.com/about-us-1), public overview inspected 2026-12-30. States long term growth, science informed coaching, economy and speed as priorities, alongside support and fulfilment. It does not specify a universal workout dose.
+- SWAP, [Podcast](https://swaprunning.com/podcast), episode 83 description inspected 2026-12-30. Presents fatigue resistance as an emerging question about performance deterioration. The audio and underlying studies were not reviewed in this pass. The description cannot establish a protocol.
+- David Roche, [The Science And Theory About Training For Steep Trails](https://www.trailrunnermag.com/training/trail-tips-training/the-science-and-theory-about-training-for-steep-trails/), published 2021-07-27. Search excerpt inspected 2026-12-30. Supports considering general speed and aerobic development alongside modest specific steep work. Full page access was unavailable.
+- SWAP, [The Connections Between Overtraining and Underfueling](https://podcasts.apple.com/us/podcast/the-connections-between-overtraining-and-underfueling/id1521532868?i=1000541630393), published 2021-11-12. Episode description inspected 2026-12-30. Identifies underfueling as a possible contributor to poor recovery. Audio and study were not reviewed. Avoid diagnostic claims.
 
 ## Direct Sources To Review
 
