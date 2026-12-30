@@ -89,7 +89,7 @@ export function BlockScheduleForm({ card, level, getSuggestion, saved, minDate, 
     onSave({ cardId: card.id, start, end, unit, duration: customEnd ? null : durationValue, customEnd }, accepted);
   }
 
-  return <form className={`plan-schedule-form${level === "session" ? " plan-schedule-session" : ""}`} onSubmit={submit}>
+  return <form className={`plan-schedule-form plan-schedule-dated${level === "session" ? " plan-schedule-session" : ""}`} onSubmit={submit}>
     <header className="plan-schedule-heading">
       <div className="plan-schedule-heading-row">
         <h3 id="plan-schedule-title" tabIndex={-1} className="plan-schedule-title">{level === "session" ? initial ? "Edit date" : "Choose a date" : heading}</h3>

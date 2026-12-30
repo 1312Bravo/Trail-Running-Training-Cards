@@ -47,7 +47,8 @@
 .plan-schedule-session .date-picker-trigger { justify-content: center; gap: .8rem; min-height: 3.25rem; font-size: 1.25rem; text-align: center; font-variant-numeric: tabular-nums; }
 .plan-schedule-session .date-picker-trigger svg { width: 18px; height: 18px; }
 .plan-schedule-session .plan-schedule-save { margin-top: .5rem; }
-.plan-schedule-form { max-width: 440px; padding: 1.2rem; border: 1px solid transparent; border-radius: 12px; background: transparent; }
+.plan-schedule-form { max-width: 440px; padding: 1.2rem; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
 .plan-schedule-heading { padding-bottom: .7rem; border-bottom: 1px solid var(--line); }
-.plan-schedule-preview { padding: .75rem .4rem; border: 1px solid transparent; border-radius: 8px; background: transparent; }
+.plan-schedule-preview { padding: .75rem .4rem; border: 1px solid rgb(185 154 63 / 38%); border-radius: 8px; background: #fffdf7; }
+.plan-schedule-dated, .plan-schedule-dated .plan-schedule-preview { border-color: transparent; background: transparent; }
 @media (max-width: 760px) { .plan-schedule-form { padding: .9rem; } }
