@@ -1,6 +1,6 @@
 # Shared component rules
 
-Read [UI style rules](UI_STYLE_GUIDE.md) and [interaction rules](INTERACTION_GUIDE.md) before adding a component. Inspect the existing implementation and its callers first.
+Read [UI style rules](ui_style_guide.md) and [interaction rules](interaction_guide.md) before adding a component. Inspect the existing implementation and its callers first.
 
 | Need | Existing component | Use |
 | --- | --- | --- |

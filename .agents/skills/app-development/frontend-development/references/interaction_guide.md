@@ -1,6 +1,6 @@
 # Interaction rules
 
-Read this alongside [UI style rules](UI_STYLE_GUIDE.md) before changing interactions. The existing views are the reference for behavior.
+Read this alongside [UI style rules](ui_style_guide.md) before changing interactions. The existing views are the reference for behavior.
 
 ## Navigation and state
 
