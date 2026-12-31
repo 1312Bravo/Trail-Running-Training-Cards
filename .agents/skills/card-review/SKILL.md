@@ -5,7 +5,7 @@ description: Review an individual macro, mezzo, micro or session training card f
 
 # Card review
 
-Use this skill with the relevant [philosophy skill](../coaching-philosophies/README.md). Read the [coaching foundation](../../../coaching/coaching_foundation.md), [authoring guidance](../../../coaching/card_authoring_guidance.md) and relevant [hierarchy guidance](../../../coaching/card_hierarchy.md). These remain the maintained coaching standards.
+Use this skill with the relevant [philosophy skill](../coaching-philosophies/README.md). Read the [coaching foundation](../coaching-philosophies/references/coaching_foundation.md), [authoring guidance](../card-authoring/references/card_authoring_guidance.md) and relevant [hierarchy guidance](../card-authoring/references/card_hierarchy.md). These remain the maintained coaching standards.
 
 Establish the requested cards, athlete and goal context, philosophy, review scope and whether corrections are authorized. Use supplied drafts or current Drive-backed material. Identify the version or working copy reviewed and any missing context. Read neighbouring cards when they are needed to understand placement, overlap or a proposed correction. Keep the assessment proportional to the assignment.
 

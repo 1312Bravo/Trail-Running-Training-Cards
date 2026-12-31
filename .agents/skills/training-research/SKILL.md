@@ -5,7 +5,7 @@ description: Research coaching sources to build or update philosophy profiles, v
 
 # Training research
 
-Use this skill alongside the relevant [philosophy skill](../coaching-philosophies/README.md) when researching a method, updating its evidence or checking a specific training claim. Follow the [shared coaching foundation](../../../coaching/coaching_foundation.md) and the philosophy collection's source and interpretation standards.
+Use this skill alongside the relevant [philosophy skill](../coaching-philosophies/README.md) when researching a method, updating its evidence or checking a specific training claim. Follow the [shared coaching foundation](../coaching-philosophies/references/coaching_foundation.md) and the philosophy collection's source and interpretation standards.
 
 Start with the research question and the assignment's scope. Identify the method, claim or gap to investigate, the relevant athlete and event context, and whether the requested result is advice, an evidence note or an update to maintained files. Read the selected profile's `references/summary.md`, `references/philosophy.md` and `references/sources.md`, including the existing review status and outstanding source work. Build on that record and preserve relevant knowledge outside the requested change.
 

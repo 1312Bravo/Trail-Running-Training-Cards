@@ -7,7 +7,7 @@ The active card source is Google Drive JSON. The local cache is downloaded into 
 ## Project Structure
 
 - `training_cards/`: importable Python package with schemas, registry, JSON/Drive sync, scripts, and card-authoring examples.
-- `coaching/` contains the shared coaching foundation, card-authoring guidance and hierarchy notes.
+- `.agents/skills/coaching-philosophies/` contains the shared coaching foundation and philosophy profiles. Card guidance lives in `.agents/skills/card-authoring/references/`.
 - [Philosophy skills](.agents/skills/coaching-philosophies/README.md) contain each method's skill entry point, interpretation and source record.
 - App development uses [frontend development](.agents/skills/app-development/frontend-development/SKILL.md) for design and browser behavior and [backend development](.agents/skills/app-development/backend-development/SKILL.md) for Python logic and data contracts. Their inherited guides live under the corresponding `references/` folders.
 - `notes/` contains shared feature, structure and testing guidance, project decisions and rebuild notes.

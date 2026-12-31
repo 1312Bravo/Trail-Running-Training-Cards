@@ -5,7 +5,7 @@ description: Review how training cards work together through hierarchy, sequenci
 
 # Pathway review
 
-Use this skill with the relevant [philosophy skill](../coaching-philosophies/README.md), [coaching foundation](../../../coaching/coaching_foundation.md), [hierarchy guidance](../../../coaching/card_hierarchy.md) and [authoring standards](../../../coaching/card_authoring_guidance.md). Use [card-review](../card-review/SKILL.md) when an individual card's quality needs assessment, loading the references relevant to the cards in scope.
+Use this skill with the relevant [philosophy skill](../coaching-philosophies/README.md), [coaching foundation](../coaching-philosophies/references/coaching_foundation.md), [hierarchy guidance](../card-authoring/references/card_hierarchy.md) and [authoring standards](../card-authoring/references/card_authoring_guidance.md). Use [card-review](../card-review/SKILL.md) when an individual card's quality needs assessment, loading the references relevant to the cards in scope.
 
 Establish the goal, athlete context, philosophy, entry card or branch, planning levels and review scope. Identify the supplied drafts or current Drive-backed working copy. Review relationships and reuse metadata together, and preserve unsynced work if refreshing the cache through the [library-sync workflow](../library-sync/SKILL.md). State missing material before concluding that a pathway is complete or suitable.
 

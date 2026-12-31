@@ -17,7 +17,7 @@ The project has three main responsibilities. Keep code with the responsibility i
 - `training_cards/cloud_store.py` coordinates explicit cloud transfers through the Drive client. Local UI work should not trigger cloud writes.
 - Reuse and pathway modules own card relationships. Keep those rules separate from app presentation and storage transport.
 - `training_cards/scripts/` provides thin commands grouped by cache, cloud, authoring, workflow and reporting tasks. Shared behavior belongs in package modules.
-- `coaching/` owns shared coaching guidance, `.agents/skills/coaching-philosophies/` owns philosophy skills and their interpretation/source references, and `training_cards/cards/card_matrix.md` owns card taxonomy. Source code organization should not change those decisions.
+- `.agents/skills/coaching-philosophies/` owns shared coaching guidance and philosophy interpretation/source references. `.agents/skills/card-authoring/references/` owns authoring and hierarchy guidance. `training_cards/cards/card_matrix.md` owns card taxonomy. Source code organization should not change those decisions.
 
 ## Browser boundaries
 

@@ -4,14 +4,16 @@ This folder holds skills and documented interpretations of actual training-metho
 
 Profiles are not official material from, endorsements by, or claims to represent the named team or platform. They are our own structured interpretation of the source material for use in this training-card library.
 
-Every card must follow `coaching/coaching_foundation.md`. The foundation is always-on library guidance, not a card-level philosophy profile.
+Every card must follow `.agents/skills/coaching-philosophies/references/coaching_foundation.md`. The foundation is always-on library guidance, not a card-level philosophy profile.
 
 ## What Belongs Here
 
-- The shared rules that apply to every card live in `coaching/coaching_foundation.md`, not in a philosophy profile.
+- The shared rules that apply to every card live in `.agents/skills/coaching-philosophies/references/coaching_foundation.md`, not in a philosophy profile.
 - Each profile describes a distinct training method or coaching system and how we interpret its principles for this library.
 - A profile may explain how that system approaches training load, intensity, progression, trail-specific preparation, athlete feedback, and decision-making.
 - Each profile records the material that informed it, along with concise notes about what each source supports.
+
+For provenance rules and historical library snapshots, consult the [card philosophy inventory](references/card_philosophy_inventory.md).
 
 ## Profile Structure
 
@@ -70,6 +72,6 @@ Use the shared [training-research skill](../training-research/SKILL.md) when inv
 | `80_20_endurance` | [80-20-endurance](80-20-endurance/SKILL.md) |
 | `lydiard` | [lydiard](lydiard/SKILL.md) |
 
-The [coaching systems catalogue](coaching_systems.md) provides orientation across the methods. Their references determine the actual interpretation and evidence status. Shared standards remain in the [coaching foundation](../../../coaching/coaching_foundation.md) and [card-authoring guidance](../../../coaching/card_authoring_guidance.md).
+The [coaching systems catalogue](coaching_systems.md) provides orientation across the methods. Their references determine the actual interpretation and evidence status. Shared standards remain in the [coaching foundation](references/coaching_foundation.md) and [card-authoring guidance](../card-authoring/references/card_authoring_guidance.md).
 
 The app resolves these reference paths in `vite_app/philosophy_content.py` using the same underscore-to-hyphen convention. Existing philosophy material was relocated here without a new evidence review. Its recorded review dates, uncertainty and outstanding primary-source work still apply. Each philosophy has a coach definition under `.codex/agents/coaching-philosophies/`. The [coach routing guidance](../../../AGENTS.md#philosophy-coaches) maps coaches to skills and explains assignments and handoffs.

@@ -4,9 +4,9 @@ This note explains how to write and review training cards once the shared coachi
 
 Use this file with:
 
-- `coaching/coaching_foundation.md`
-- `coaching/card_hierarchy.md`
-- `coaching/card_storage_architecture.md`
+- `.agents/skills/coaching-philosophies/references/coaching_foundation.md`
+- `.agents/skills/card-authoring/references/card_hierarchy.md`
+- `.agents/skills/library-sync/references/card_storage_architecture.md`
 - `.agents/skills/coaching-philosophies/<skill-name>/references/philosophy.md`
 - `.agents/skills/coaching-philosophies/<skill-name>/references/sources.md`
 
@@ -16,8 +16,8 @@ Treat the current schema as the working container for card content. Do not redes
 
 Before writing or rebuilding a card, check:
 
-- the intended card level in `coaching/card_hierarchy.md`
-- the shared coach identity and standards in `coaching/coaching_foundation.md`
+- the intended card level in `.agents/skills/card-authoring/references/card_hierarchy.md`
+- the shared coach identity and standards in `.agents/skills/coaching-philosophies/references/coaching_foundation.md`
 - the selected coaching approach in `.agents/skills/coaching-philosophies/<skill-name>/references/philosophy.md`
 - any relevant source record in `.agents/skills/coaching-philosophies/<skill-name>/references/sources.md`
 - the `philosophy_profile_ids` value: use the canonical IDs from `training_cards/philosophy_profiles.py` for every training method that materially shaped the card

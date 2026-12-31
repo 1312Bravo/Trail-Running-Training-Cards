@@ -4,9 +4,9 @@
 This repository contains the standalone Training Cards library.
 
 ## Working Principles
-- For browser interactions and shared components, read `.agents/skills/app-development/frontend-development/references/INTERACTION_GUIDE.md`, `.agents/skills/app-development/frontend-development/references/COMPONENT_GUIDE.md` and `.agents/skills/app-development/frontend-development/references/ACCESSIBILITY_GUIDE.md` alongside the UI style guide.
+- For browser interactions and shared components, read `.agents/skills/app-development/frontend-development/references/interaction_guide.md`, `.agents/skills/app-development/frontend-development/references/component_guide.md` and `.agents/skills/app-development/frontend-development/references/accessibility_guide.md` alongside the UI style guide.
 - For new features or structural changes, consult `notes/feature_development.md` and `notes/project_structure.md`. Select checks using `notes/testing_guide.md`.
-- Before changing the app UI, read `.agents/skills/app-development/frontend-development/references/UI_STYLE_GUIDE.md` and the relevant existing components and styles. Follow the guide and document any necessary exceptions.
+- Before changing the app UI, read `.agents/skills/app-development/frontend-development/references/ui_style_guide.md` and the relevant existing components and styles. Follow the guide and document any necessary exceptions.
 - Treat Google Drive JSON as the source of truth for card content.
 - Use training_cards/local_cache/ only as a temporary downloaded working copy.
 - Use training_cards/cards/examples/ as Python authoring references only; do not maintain a full duplicate Python seed-card library beside the Drive JSON library.
@@ -18,7 +18,7 @@ This repository contains the standalone Training Cards library.
   - CSS or card-layout styling changes usually need app preview; run focused checks only when Python rendering logic changes.
   - Python renderer, catalog, or cloud-sync changes should get a focused compile or targeted test.
   - Full test runs are for larger checkpoints, schema/content changes, or deployment prep.
-- Consult `coaching/coaching_foundation.md`, `coaching/card_authoring_guidance.md`, and the relevant philosophy skill under `.agents/skills/coaching-philosophies/` before changing card content, schemas, or coaching logic. Each skill's `references/` contains its summary, philosophy and source record.
+- Consult `.agents/skills/coaching-philosophies/references/coaching_foundation.md`, `.agents/skills/card-authoring/references/card_authoring_guidance.md`, and the relevant philosophy skill under `.agents/skills/coaching-philosophies/` before changing card content, schemas, or coaching logic. Each skill's `references/` contains its summary, philosophy and source record.
 - Keep code readable and avoid unnecessary abstraction.
 - Preserve secrets and local cache files out of git.
 

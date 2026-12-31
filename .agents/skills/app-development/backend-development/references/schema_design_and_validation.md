@@ -7,8 +7,8 @@ These notes explain the current card-class structure, reference model, validatio
 Before changing schemas or creating cards, consult:
 
 ```text
-coaching/coaching_foundation.md
-coaching/card_authoring_guidance.md
+.agents/skills/coaching-philosophies/references/coaching_foundation.md
+.agents/skills/card-authoring/references/card_authoring_guidance.md
 .agents/skills/coaching-philosophies/<skill-name>/references/philosophy.md
 ```
 

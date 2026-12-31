@@ -14,7 +14,7 @@ This inventory records the card-level philosophy provenance model and historical
 
 ## Recorded Drive/Cache Library
 
-The earlier snapshot recorded below contained the accepted 365-card macro, mezzo, micro and session library. The [later Drive/readback checkpoint](../.agents/skills/library-sync/references/cloud_library_storage_workflow.md#recorded-google-drive-library-state) records 375 cards on 2026-11-22. The status table and counts below preserve the earlier record.
+The earlier snapshot recorded below contained the accepted 365-card macro, mezzo, micro and session library. The [later Drive/readback checkpoint](../../library-sync/references/cloud_library_storage_workflow.md#recorded-google-drive-library-state) records 375 cards on 2026-11-22. The status table and counts below preserve the earlier record.
 
 | Level | Status |
 | --- | --- |

@@ -14,5 +14,5 @@ This folder holds durable project notes. Keep each file focused so workflow, sch
 
 - [Backend development](../.agents/skills/app-development/backend-development/SKILL.md) owns the inherited schema and validation reference. [Frontend development](../.agents/skills/app-development/frontend-development/SKILL.md) owns the inherited style, interaction, component and accessibility guides.
 - Card taxonomy and coach review decisions belong in `training_cards/cards/card_matrix.md`.
-- Shared coaching guidance belongs in `coaching/`, and philosophy interpretation and sources belong in `.agents/skills/coaching-philosophies/`.
+- Shared coaching guidance and philosophy interpretation live in `.agents/skills/coaching-philosophies/` and `.agents/skills/card-authoring/references/`.
 - [Library sync](../.agents/skills/library-sync/SKILL.md) owns storage and transfer workflow, with the detailed reference under that skill's `references/` directory.

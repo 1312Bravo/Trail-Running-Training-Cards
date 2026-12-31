@@ -5,7 +5,7 @@ description: Prepare and validate the Drive-backed training-card library, perfor
 
 # Library sync
 
-Read the [storage and sync reference](references/cloud_library_storage_workflow.md) for configuration, command meanings, storage structure, versioning, authoring helpers and recorded library history. Google Drive JSON is the source of truth. The local cache is a temporary working copy. Use the assignment to establish whether work includes inspection, download, local preparation, upload or readback. Carry forward authorization already given for those operations.
+Read the [card storage architecture](references/card_storage_architecture.md) and the [storage and sync reference](references/cloud_library_storage_workflow.md) for configuration, command meanings, storage structure, versioning, authoring helpers and recorded library history. Google Drive JSON is the source of truth. The local cache is a temporary working copy. Use the assignment to establish whether work includes inspection, download, local preparation, upload or readback. Carry forward authorization already given for those operations.
 
 Inspect the configured target in [cloud_config.py](../../../training_cards/cloud_config.py) and the existing [storage helpers](../../../training_cards/cloud_store.py) before selecting an operation. Treat recorded counts and versions as dated context. Use the current configuration, inspected files and validation results to describe the actual state. Coordinate with the main agent and the coaches providing the intended card changes.
 
